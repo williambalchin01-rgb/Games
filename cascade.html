@@ -18,12 +18,27 @@
 
   /* One goal per chip: the swatch says which piece, the number says how many
      are left. Reading the goal has to be quicker than counting the board. */
-  .goals{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 10px;border-bottom:1px solid var(--line)}
-  .goal{
-    display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:20px;
-    padding:5px 11px 5px 6px;font-size:13px;font-variant-numeric:tabular-nums;
+  /* the page is lit from above in the level's colour, faintly */
+  body{
+    background:
+      radial-gradient(90% 55% at 50% 0%, color-mix(in srgb, var(--tint, #4FA88B) 14%, transparent), transparent 70%),
+      radial-gradient(70% 40% at 50% 100%, rgba(74,134,209,.07), transparent 70%),
+      var(--ground);
+    background-attachment:fixed;
   }
-  .goal svg{width:21px;height:21px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+  .moves{color:var(--ink)}
+  .goals{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:2px 0 4px}
+  .goal{
+    display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;row-gap:5px;
+    background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+    border:1px solid #33424F;border-radius:12px;
+    padding:7px 12px 8px 8px;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .goal svg{grid-row:1 / span 2}
+  .goal .bar{display:block;width:44px;height:4px;border-radius:2px;background:#2C3945;overflow:hidden}
+  .goal .bar i{display:block;height:100%;background:var(--accent);border-radius:2px;transition:width .3s ease}
+  .goal svg{width:26px;height:26px;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
   .goal[data-done="true"]{border-color:var(--accent);color:var(--accent)}
   /* swap the count for a tick: the number is collapsed rather than removed so
      the chip keeps its width, and the tick sets its own size back */
@@ -37,20 +52,25 @@
   /* a soft pool of light behind the board, so the page is not a flat slab */
   .wrap::before{
     content:"";position:absolute;inset:-10% -20%;pointer-events:none;
-    background:radial-gradient(52% 40% at 50% 50%, rgba(79,168,139,.09), transparent 70%);
+    background:radial-gradient(52% 40% at 50% 50%, color-mix(in srgb, var(--tint, #4FA88B) 16%, transparent), transparent 70%);
   }
 
   /* Tiles are absolutely placed and moved with transforms, so a fall is one
      transition rather than a redraw. Percentages in a translate are of the
      tile's own size, which keeps the whole thing resolution-independent. */
   .board{
-    position:relative;width:min(100%, 48vh);aspect-ratio:1;margin:0 auto;
-    touch-action:none;overflow:hidden;border-radius:14px;
-    /* a lit panel rather than a flat one: the pieces sit on something */
+    position:relative;width:min(100%, 54vh);aspect-ratio:1;margin:0 auto;
+    touch-action:none;overflow:hidden;border-radius:18px;
+    /* a lit panel in a frame: the pieces sit in a tray, not on a slab */
     background:
-      radial-gradient(120% 90% at 50% 0%, #26333F 0%, #1B242D 55%, #161E26 100%);
-    border:1px solid #303E4B;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 10px 30px rgba(0,0,0,.35);
+      radial-gradient(120% 90% at 50% 0%, #2A3846 0%, #1C2630 55%, #151D25 100%);
+    border:1px solid #3A4A58;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.07),
+      inset 0 0 0 5px rgba(10,15,20,.35),
+      0 0 0 1px rgba(0,0,0,.5),
+      0 0 40px color-mix(in srgb, var(--tint, #4FA88B) 18%, transparent),
+      0 16px 36px rgba(0,0,0,.45);
   }
   /* the squares of the board, so a piece has somewhere to be rather than
      floating in the dark */
@@ -58,10 +78,13 @@
     position:absolute;top:0;left:0;width:12.5%;height:12.5%;padding:1.5%;
     pointer-events:none;
   }
-  .sq i{display:block;width:100%;height:100%;border-radius:5px;background:rgba(255,255,255,.028)}
-  .sq[data-alt="1"] i{background:rgba(255,255,255,.055)}
+  .sq i{
+    display:block;width:100%;height:100%;border-radius:8px;background:rgba(255,255,255,.035);
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.35), inset 0 -1px 0 rgba(255,255,255,.04);
+  }
+  .sq[data-alt="1"] i{background:rgba(255,255,255,.06)}
   .tile{
-    position:absolute;top:0;left:0;width:12.5%;height:12.5%;padding:2.5%;
+    position:absolute;top:0;left:0;width:12.5%;height:12.5%;padding:1.9%;
     transition:transform .19s cubic-bezier(.3,.7,.4,1);will-change:transform;
   }
   .tile.nofall{transition:none}
@@ -70,8 +93,8 @@
     transition:transform .13s ease, opacity .13s ease;
   }
   .face svg{
-    width:100%;height:100%;display:block;transform:scale(1.13);
-    filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));
+    width:100%;height:100%;display:block;transform:scale(1.16);
+    filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));
   }
   .defs{position:absolute;width:0;height:0;overflow:hidden}
   .tile[data-held="true"] .face{transform:scale(1.16)}
@@ -502,7 +525,12 @@
            + "</radialGradient>"
         // the highlight has to be cut to the piece, or it hangs off the corners
         // of a triangle as a smudge that looks like a rendering fault
-           + '<clipPath id="cp' + i + '">' + pc.shape + "</clipPath>";
+           + '<clipPath id="cp' + i + '">' + pc.shape + "</clipPath>"
+        // the table of the cut: a lighter face in the middle of the gem
+           + '<linearGradient id="f' + i + '" x1="0" y1="0" x2="0" y2="1">'
+           +   '<stop offset="0%" stop-color="' + shade(pc.colour, 0.55) + '"/>'
+           +   '<stop offset="100%" stop-color="' + shade(pc.colour, 0.05) + '"/>'
+           + "</linearGradient>";
     });
     out += '<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">'
          +   '<stop offset="0%" stop-color="#fff" stop-opacity=".55"/>'
@@ -514,11 +542,15 @@
   function faceMarkup(t){
     if(t.crate) return '<svg viewBox="0 0 24 24" aria-hidden="true">' + CRATE + "</svg>";
     if(t.special === "rainbow") return '<div class="rainbow"></div>';
-    var svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="url(#g' + t.p + ')">'
-            + PIECES[t.p].shape + "</g>"
+    var pc = PIECES[t.p];
+    var svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="url(#g' + t.p + ')" stroke="' + shade(pc.colour, -0.45) + '" stroke-width=".9" stroke-linejoin="round">'
+            + pc.shape + "</g>"
+            // a smaller copy of the outline, lit, reads as the gem's cut face
+            + '<g fill="url(#f' + t.p + ')" opacity=".5" transform="translate(12 12.4) scale(.56) translate(-12 -12)">' + pc.shape + "</g>"
             + '<g clip-path="url(#cp' + t.p + ')">'
-            +   '<ellipse cx="10" cy="7" rx="6.4" ry="4.2" fill="url(#gloss)" opacity=".55"/>'
-            + "</g>";
+            +   '<ellipse cx="9.6" cy="6.4" rx="6.8" ry="3.8" fill="url(#gloss)" opacity=".6"/>'
+            + "</g>"
+            + '<path d="M7.6 4.6 l.7 1.6 1.6 .7 -1.6 .7 -.7 1.6 -.7 -1.6 -1.6 -.7 1.6 -.7 Z" fill="#fff" opacity=".55"/>';
     // arrows, a fuse, a rotor: each marking says what the thing will do
     if(t.special === "row")
       svg += '<rect x="1" y="9.6" width="22" height="4.8" rx="2.4" fill="#F7FAFC" opacity=".95"/>'
@@ -669,6 +701,8 @@
     m.dataset.low = moves <= 3 ? "true" : "false";
     el("best").textContent = best[level] ? best[level] : "—";
 
+    var first = spec.goals[0], tint = first.p === "crate" ? "#8A7154" : PIECES[first.p].colour;
+    document.body.style.setProperty("--tint", tint);
     var g = el("goals");
     g.innerHTML = "";
     spec.goals.forEach(function(goal, k){
@@ -681,7 +715,8 @@
         ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + CRATE + "</svg>"
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="url(#g' + goal.p + ')">'
           + PIECES[goal.p].shape + "</g></svg>";
-      chip.innerHTML = art + '<span class="n">' + left + "</span>";
+      var pct = Math.round(Math.min(1, progress[k] / goal.n) * 100);
+      chip.innerHTML = art + '<span class="n">' + left + '</span><span class="bar"><i style="width:' + pct + '%"></i></span>';
       g.appendChild(chip);
     });
   }
