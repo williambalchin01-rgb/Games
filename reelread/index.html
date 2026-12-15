@@ -209,11 +209,29 @@ function poster(it,extra=''){
 
 /* ---------- search APIs (no keys needed) ---------- */
 function jsonp(url){return new Promise((res,rej)=>{const cb='cb'+uid();const s=document.createElement('script');const t=setTimeout(()=>{cleanup();rej(new Error('timeout'))},10000);function cleanup(){clearTimeout(t);delete window[cb];s.remove()}window[cb]=d=>{cleanup();res(d)};s.onerror=()=>{cleanup();rej(new Error('jsonp'))};s.src=url+'&callback='+cb;document.head.append(s)})}
-async function searchFilms(q){
+async function searchItunes(q){
  const u=`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=movie&entity=movie&limit=30&country=gb`;
  let d;try{const r=await fetch(u);d=await r.json()}catch(e){d=await jsonp(u)}
  return (d.results||[]).map(r=>({id:'it:'+r.trackId,type:'film',title:r.trackName,year:(r.releaseDate||'').slice(0,4),creator:r.artistName||'',genre:r.primaryGenreName||'',
   cover:(r.artworkUrl100||'').replace(/\/\d+x\d+bb\./,'/600x900bb.'),desc:r.longDescription||r.shortDescription||'',src:r.trackViewUrl||''}));
+}
+/* Films come from Wikipedia (every article with a film infobox): far wider coverage than any shop catalogue. */
+async function searchWiki(q){
+ const p=new URLSearchParams({action:'query',generator:'search',gsrsearch:`${q} hastemplate:"Infobox film"`,gsrlimit:'20',gsrnamespace:'0',
+  prop:'pageimages|description|extracts',piprop:'thumbnail',pithumbsize:'500',pilicense:'any',exintro:'1',explaintext:'1',exsentences:'4',exlimit:'20',
+  format:'json',formatversion:'2',origin:'*'});
+ const d=await (await fetch('https://en.wikipedia.org/w/api.php?'+p)).json();
+ return ((d.query&&d.query.pages)||[]).sort((a,b)=>a.index-b.index).map(pg=>{
+  const de=pg.description||'',tm=pg.title.match(/^(.*?)\s*\(((\d{4})\s+)?[^)]*film\)$/);
+  const year=(tm&&tm[3])||(de.match(/\b(18|19|20)\d\d\b/)||[''])[0];
+  const dir=(de.match(/\bby ([^,;(]+)/)||['',''])[1].trim();
+  return {id:'wp:'+pg.pageid,type:'film',title:tm?tm[1]:pg.title,year,creator:dir,genre:'',cover:pg.thumbnail?pg.thumbnail.source:'',
+   desc:(pg.extract||'').trim(),src:'https://en.wikipedia.org/wiki/'+encodeURIComponent(pg.title.replace(/ /g,'_'))};
+ });
+}
+async function searchFilms(q){
+ try{const r=await searchWiki(q);if(r.length)return r}catch(e){}
+ return searchItunes(q);
 }
 async function searchBooks(q){
  const u=`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=30&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median,subject`;
@@ -303,7 +321,7 @@ function search(){
  const body=searching?'<div class="spin"></div>':results.length?`<div class="results">${results.map((r,i)=>{const ex=Object.values(S.items).find(x=>x.id===r.id||(x.type===r.type&&norm(x.title)===norm(r.title)&&String(x.year)===String(r.year)));const lr=ex&&latestRating(ex.id);const seen=ex&&logsFor(ex.id).length;
   return `<button class="res" data-pick="${i}">${poster(r)}<span class="t"><b>${esc(r.title)}</b><span>${esc([r.year,r.creator].filter(Boolean).join(' · '))}</span>${seen?`<div class="cap">${word(r.type).verb} ${lr?`<span class="stars">${starTxt(lr)}</span>`:''}</div>`:''}</span></button>`}).join('')}</div>`
   :q?`<div class="empty"><b>No matches</b>Try another spelling, or add it by hand.<div class="btns" style="justify-content:center;margin-top:10px"><button class="btn" id="manual">Add “${esc(q)}” manually</button></div></div>`
-  :`<div class="empty"><b>Search ${qType==='film'?'films':'books'}</b>${qType==='film'?'Film data from the iTunes catalogue.':'Book data from Open Library.'}</div>`;
+  :`<div class="empty"><b>Search ${qType==='film'?'films':'books'}</b>${qType==='film'?'Film data from Wikipedia.':'Book data from Open Library.'}</div>`;
  return `<div style="position:sticky;top:calc(var(--sat) + 58px);background:var(--bg);z-index:5;padding:6px 0 10px">
   ${typeSeg(qType,'data-qtype',false)}
   <form class="search" id="sform" style="margin-top:10px">${ic('search')}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${qType==='film'?'Film title…':'Book title or author…'}" value="${esc(q)}"></form></div>
@@ -465,7 +483,7 @@ function openItem(id){
    </div>
    ${ls.length?`<h3 style="margin:20px 0 4px">Your activity</h3>${ls.map(l=>`<button class="review" data-edit="${l.id}"><div class="row">${esc(fmt(l.date))} <span class="stars">${starTxt(l.rating)}</span>${l.liked?'<span class="heart">♥</span>':''}${l.re?`<span class="chip">${ic('re',11)} ${w.re}</span>`:''}<span style="margin-left:auto">Edit</span></div>${l.review?`<p>${esc(l.review)}</p>`:''}</button>`).join('')}`:''}
    ${myLists.map(l=>{const i=l.items.indexOf(id);return `<div class="row" style="margin-top:10px;font-size:14px"><span style="flex:1">In <b>${esc(l.name)}</b>${l.ranked?` · #${i+1}`:''}</span><button class="btn" data-mv="${l.id}:-1" ${i===0?'disabled':''} aria-label="Move up">↑</button><button class="btn" data-mv="${l.id}:1" ${i===l.items.length-1?'disabled':''} aria-label="Move down">↓</button><button class="btn" data-rm="${l.id}" aria-label="Remove from list">✕</button></div>`}).join('')}
-   <div class="row" style="margin-top:18px;justify-content:space-between">${it.src?`<a class="link" href="${esc(it.src)}" target="_blank" rel="noopener">${it.type==='film'?'View on Apple TV':'View on Open Library'} ↗</a>`:'<span></span>'}${!ls.length&&!inWant(id)&&!inNow(id)&&!myLists.length?'':`<button class="link" id="forget">Remove everything</button>`}</div>`;
+   <div class="row" style="margin-top:18px;justify-content:space-between">${it.src?`<a class="link" href="${esc(it.src)}" target="_blank" rel="noopener">${it.type==='film'?(it.src.includes('wikipedia')?'View on Wikipedia':'View on Apple TV'):'View on Open Library'} ↗</a>`:'<span></span>'}${!ls.length&&!inWant(id)&&!inNow(id)&&!myLists.length?'':`<button class="link" id="forget">Remove everything</button>`}</div>`;
   const d=el.querySelector('#desc');if(d)d.onclick=()=>d.classList.toggle('clamp');
   el.querySelector('#logIt').onclick=()=>logSheet(id,null,()=>draw(el,close));
   el.querySelector('#wantIt').onclick=()=>{if(inWant(id))S.want=S.want.filter(x=>x.id!==id);else{S.want.push({id,added:today()});toast(`Added to ${w.want.toLowerCase()}`)}save();draw(el,close);render()};

@@ -1,4 +1,4 @@
-var SHELL = "reelread-v1", IMG = "reelread-img";
+var SHELL = "reelread-v2", IMG = "reelread-img";
 var FILES = ["./index.html","./manifest.json","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(SHELL).then(function(c){ return Promise.all(FILES.map(function(f){ return c.add(f).catch(function(){}); })); }));
