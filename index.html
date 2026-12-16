@@ -89,7 +89,7 @@
     </svg>
     <div>
       <h2>Cascade</h2>
-      <p>Swipe pieces into threes, earn blasters and clear each level before the moves run out.</p>
+      <p>Recover the six stones of the Queen's shattered crown, one gem-filled realm at a time.</p>
       <div class="meta" id="cascade-meta"></div>
     </div>
   </a>
@@ -361,14 +361,18 @@
     document.getElementById("sudoku-meta").textContent = sb.join("  \u00B7  ");
   }
 
-  var cs = read("arcade.cascade.v1");
-  if(cs){
+  var cs = read("arcade.cascade.v2");
+  if(cs && cs.unlocked){
     var cb = [];
-    if(cs.level) cb.push("Level " + cs.level);
-    var cleared = cs.best ? Object.keys(cs.best).length : 0;
-    if(cleared) cb.push(cleared + " cleared");
+    var chapters = ["Ember Coast","Sapphire Deeps","Verdant Wilds","Amber Dunes","Amethyst Peaks","Copper Forge"];
+    var at = cs.unlocked > 48 ? "The Royal Vault" : chapters[Math.floor((Math.min(cs.unlocked, 48) - 1) / 8)];
+    cb.push(at);
+    var st = 0;
+    Object.keys(cs.stars || {}).forEach(function(k){ st += cs.stars[k]; });
+    if(st) cb.push("\u2605 " + st);
     document.getElementById("cascade-meta").textContent = cb.join("  \u00B7  ");
   }
+
 
   var hx = read("arcade.hatchery.v1");
   if(hx && hx.dragons){

@@ -25,6 +25,7 @@
       radial-gradient(70% 40% at 50% 100%, rgba(74,134,209,.07), transparent 70%),
       var(--ground);
     background-attachment:fixed;
+    overflow-x:hidden;
   }
   .moves{color:var(--ink)}
   .goals{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:2px 0 4px}
@@ -51,7 +52,7 @@
   }
   /* a soft pool of light behind the board, so the page is not a flat slab */
   .wrap::before{
-    content:"";position:absolute;inset:-10% -20%;pointer-events:none;
+    content:"";position:absolute;inset:-10% 0;pointer-events:none;
     background:radial-gradient(52% 40% at 50% 50%, color-mix(in srgb, var(--tint, #4FA88B) 16%, transparent), transparent 70%);
   }
 
@@ -171,6 +172,71 @@
     100%{transform:translate(var(--tx),calc(var(--ty) - 34px)) scale(1);opacity:0}
   }
 
+
+  .where{text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:-2px 0 6px}
+  .over{
+    position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:rgba(8,12,16,.55);
+  }
+  .ocard{
+    max-width:380px;width:100%;text-align:center;border-radius:18px;padding:20px 18px 14px;
+    background:linear-gradient(180deg,#25313D,#1A232C);border:1px solid #3A4A58;box-shadow:0 20px 50px rgba(0,0,0,.5);
+  }
+  .ocard h2{margin:0 0 4px;font-size:20px;font-weight:400}
+  .ocard p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .oacts{display:flex;gap:8px}
+  .oacts .ctrl{max-width:none}
+  .oacts .ctrl[data-primary="true"]{border-color:var(--accent);color:var(--accent)}
+  .olink{margin-top:10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:6px}
+  /* ---- the journey ---- */
+  #gameview{flex:1;display:flex;flex-direction:column}
+  #mapview{display:flex;flex-direction:column;gap:10px;padding:4px 0 10px}
+  .crown{text-align:center;padding:6px 0 2px}
+  .crown svg{filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+  .ctitle{font-size:22px;font-weight:300;letter-spacing:-.01em;margin-top:6px}
+  .csub{font-size:12px;color:var(--muted);letter-spacing:.06em;margin-top:2px}
+  .gold{color:#E8CF5C}
+  .cont{max-width:none;width:100%;border-color:var(--accent);color:var(--accent)}
+  .realm{
+    border:1px solid #33424F;border-radius:14px;padding:10px 12px 12px;
+    background:linear-gradient(160deg, var(--bg) 0%, #1A222B 75%);
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+  }
+  .realm[data-open="false"]{opacity:.55}
+  .rhead{display:flex;align-items:center;gap:10px}
+  .rname{flex:1;font-size:15px}
+  .rname small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .rstars{font-size:12px;color:#E8CF5C;font-variant-numeric:tabular-nums}
+  .nodes{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:10px}
+  .node{
+    display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 4px;border-radius:10px;
+    border:1px solid #3A4A58;background:rgba(0,0,0,.18);
+  }
+  .node b{font-size:14px;font-weight:500}
+  .node span{font-size:8px;letter-spacing:-1px;line-height:1}
+  .node[data-state="done"]{border-color:color-mix(in srgb, var(--gc) 55%, #3A4A58)}
+  .node[data-state="now"]{border-color:var(--gc);box-shadow:0 0 0 2px color-mix(in srgb, var(--gc) 35%, transparent);animation:glow 1.8s ease-in-out infinite}
+  .node[data-state="locked"]{opacity:.35}
+  @keyframes glow{50%{box-shadow:0 0 0 4px color-mix(in srgb, var(--gc) 20%, transparent)}}
+  .stars i{font-style:normal;color:#3A4652}
+  .stars i[data-on="true"], .node i[data-on="true"]{color:#E8CF5C}
+  .node i{font-style:normal;color:#3A4652}
+  #over-title .stars{display:block;font-size:26px;letter-spacing:4px;margin-bottom:4px}
+  .vault .ctrl{max-width:none;width:100%;margin-top:10px}
+
+  .scene{
+    position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:rgba(8,12,16,.78);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  }
+  .scard{
+    max-width:420px;width:100%;text-align:center;border-radius:18px;padding:22px 20px 18px;
+    background:linear-gradient(180deg,#25313D,#1A232C);border:1px solid #3A4A58;box-shadow:0 20px 50px rgba(0,0,0,.5);
+  }
+  .sart svg{filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+  .seyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+  .scard h2{margin:4px 0 10px;font-size:22px;font-weight:300}
+  .scard p{margin:0 0 10px;font-size:14px;line-height:1.55;color:#C9D2DA}
+  .scard .ctrl{max-width:none;width:100%;margin-top:6px;border-color:var(--accent);color:var(--accent)}
   .toast{
     position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
     background:rgba(21,28,36,.92);border:1px solid var(--line);border-radius:var(--radius);
@@ -182,31 +248,57 @@
 
 <header>
   <a class="back" href="./index.html">&larr; Arcade</a>
-  <button class="chip" id="new-game">New</button>
+  <button class="chip" id="tomap">Map</button>
 </header>
 
+<!-- the gems' gradients live out here: a gradient inside a hidden view
+     stops working, and the map is shown while the board is hidden -->
+<svg class="defs" id="defs" aria-hidden="true"><defs></defs></svg>
+
+<div id="mapview" hidden></div>
+
+<div id="gameview">
 <div class="statline">
   <span class="big" id="moves">0<span class="lbl">moves left</span></span>
-  <span class="mid">Level <span id="lvl">1</span> &middot; <span id="score">0</span> pts</span>
+  <span class="mid"><span id="lvl">1</span> &middot; <span id="score">0</span> pts</span>
   <span class="eyebrow">Best <span id="best">&mdash;</span></span>
 </div>
 
+<div class="where" id="where"></div>
 <div class="goals" id="goals"></div>
 
 <div class="wrap">
   <div class="board" id="board"></div>
-  <svg class="defs" id="defs" aria-hidden="true"><defs></defs></svg>
   <p class="howto">Swipe a piece into its neighbour. Four in a line makes a stripe, a 2&times;2 block makes a bomb, an L makes a flyer.</p>
 </div>
 
-<div class="win" id="over" hidden>
-  <h2 id="over-title"></h2>
-  <p id="over-text"></p>
+<div class="over" id="over" hidden>
+  <div class="ocard">
+    <h2 id="over-title"></h2>
+    <p id="over-text"></p>
+    <div class="oacts">
+      <button class="ctrl" id="o-again">Play again</button>
+      <button class="ctrl" id="o-next" data-primary="true" hidden>Next level</button>
+    </div>
+    <button class="olink" id="o-map">Back to the map</button>
+  </div>
 </div>
 
 <div class="controls">
   <button class="ctrl" id="primary">Restart</button>
   <button class="ctrl" id="secondary" hidden>Next level</button>
+</div>
+
+</div>
+
+<div class="scene" id="scene" hidden>
+  <div class="scard">
+    <div class="sart" id="scene-art"></div>
+    <div class="seyebrow" id="scene-eyebrow"></div>
+    <h2 id="scene-title"></h2>
+    <div id="scene-text"></div>
+    <button class="ctrl" id="scene-go">Continue</button>
+  </div>
 </div>
 
 <p class="note" id="note" hidden>Storage is blocked here, so your progress won't be saved.</p>
@@ -216,7 +308,7 @@
   "use strict";
 
   var COLS = 8, ROWS = 8, CELLS = COLS * ROWS;
-  var KEY = "arcade.cascade.v1";
+  var KEY = "arcade.cascade.v2", OLD_KEY = "arcade.cascade.v1";
 
   /* Six pieces, each its own shape as well as its own colour, so the board is
      still readable if the colours are not. */
@@ -232,43 +324,121 @@
             + '<path d="M2.5 12 H21.5 M12 2.5 V21.5" stroke="#4A3D2E" stroke-width="2.2"/>'
             + '<rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="none" stroke="#8A7154" stroke-width="1.6"/>';
 
-  /* Handmade for the first dozen, then generated so it never runs out. Each
-     level names the pieces in play, the moves allowed, and what has to go.
-     Five is the floor for colours: on a board this size four of them refill
-     into fresh matches so often that the cascades never stop and the level
-     clears itself in a handful of moves. Going the other way, the sixth colour
-     costs far more than the sixth of the board it takes - matches are rarer
-     and the cascades behind them shorter - so the six-colour levels ask for
-     roughly a third less than the five-colour ones do. Crates are the slowest
-     goal of all - they only break when a match lands beside them, and they
-     sink to the floor where only the top layer is reachable - so a crate level
-     gets both a smaller pile and more moves to work through it. */
-  var LEVELS = [
-    { colours:5, moves:22, goals:[{ p:0, n:20 }] },
-    { colours:5, moves:20, goals:[{ p:0, n:18 }, { p:1, n:18 }] },
-    { colours:5, moves:22, crates:8,  goals:[{ p:2, n:32 }, { p:"crate", n:8 }] },
-    { colours:5, moves:20, goals:[{ p:3, n:32 }] },
-    { colours:5, moves:20, goals:[{ p:0, n:22 }, { p:1, n:22 }, { p:2, n:22 }] },
-    { colours:5, moves:18, crates:16, goals:[{ p:"crate", n:16 }] },
-    { colours:6, moves:22, crates:8,  goals:[{ p:4, n:18 }, { p:"crate", n:8 }] },
-    { colours:6, moves:20, goals:[{ p:0, n:20 }, { p:3, n:20 }] },
-    { colours:6, moves:22, crates:12, goals:[{ p:"crate", n:12 }] },
-    { colours:6, moves:22, goals:[{ p:5, n:22 }, { p:4, n:22 }] },
-    { colours:6, moves:20, goals:[{ p:0, n:16 }, { p:1, n:16 }, { p:2, n:16 }] },
-    { colours:6, moves:22, crates:12, goals:[{ p:3, n:16 }, { p:"crate", n:12 }] }
-  ];
+  /* ---------------------------------------------------------------------
+     THE SHATTERED CROWN
 
+     The Queen's crown broke on the night of the long storm and its six
+     stones were scattered across the kingdom. You are Old Tamsin's
+     apprentice, sent with her loupe and her tools to bring them home. Each
+     realm is a chapter of eight levels built round its own stone - its
+     colour is the one most often asked for - and each ends with the stone
+     set back in the crown. After the sixth comes the Royal Vault, which
+     never runs out.
+     --------------------------------------------------------------------- */
+  var PER = 8;
+  var CHAPTERS = [
+    { name:"Ember Coast", stone:"the Ruby", gem:0, bg:"#3A1C1A",
+      levels:["Driftwood Beach","The Salt Caves","Lantern Pier","Cinder Cove","The Smugglers' Stair","Red Tide","Glassblowers' Row","The Burning Shoal"],
+      intro:["The road begins where the cliffs glow red. The fishermen say the ruby fell into the tide caves on the night of the storm, and the sea has been warm ever since.",
+             "Match three alike to lift them from the board. Four in a line makes a stripe, a square of four makes a bomb, and an L makes a flyer."],
+      outro:["The ruby comes up out of the surf still warm in your hand. Somewhere far to the north, Tamsin will feel it settle into its place.","One stone home. Five to go."] },
+    { name:"Sapphire Deeps", stone:"the Sapphire", gem:1, bg:"#17263D",
+      levels:["Harbour Steps","The Sunken Market","Barnacle Hold","The Drowned Chapel","Kelp Gardens","The Captain's Cabin","Whalebone Arch","The Royal Wreck"],
+      intro:["Under the harbour lie the wrecks of a hundred ships, and the sapphire went down with one of them.",
+             "Old cargo crates block the passages. They cannot be moved - make a match right beside one to break it open."],
+      outro:["Behind the last crate, stamped with the royal seal, the sapphire shines like a small sea of its own.","Two stones home."] },
+    { name:"Verdant Wilds", stone:"the Emerald", gem:2, bg:"#1A2E1E",
+      levels:["The Old Gate","Mossway","Toadstool Ring","The Hollow Oak","Briar Maze","Firefly Glade","The Wandering Path","The Green Heart"],
+      intro:["The forest has grown wild around the emerald, and the paths change when nobody is looking.",
+             "There are more colours of stone in the Wilds than on the coast. Matches come less easily - spend your moves with care."],
+      outro:["At the heart of the forest the oldest tree opens its roots and gives the emerald up, as if it had only been keeping it safe.","Three stones home. Halfway."] },
+    { name:"Amber Dunes", stone:"the Topaz", gem:3, bg:"#3A2F16",
+      levels:["Caravan Rest","The Singing Sands","Oasis of Bells","Scorpion Pass","The Buried Library","Mirage Court","The Sun Steps","The Golden Tomb"],
+      intro:["Past the forest the land turns to sand, and the sand hums at night. The topaz was carried off by a caravan that never reached the city.",
+             "The traders say the old tombs are full of sealed crates. Bring your patience."],
+      outro:["In the deepest tomb, among a dead king's treasure, the topaz is the only thing still warm with sunlight.","Four stones home."] },
+    { name:"Amethyst Peaks", stone:"the Amethyst", gem:4, bg:"#2A1E3A",
+      levels:["Shepherd's Bridge","Frostfall","The Echo Mines","Eagle's Ledge","The Crystal Stair","The Hermit's Lamp","Avalanche Road","The Violet Summit"],
+      intro:["The mountains are the colour of a bruise at dusk. A hermit at the summit is said to keep a purple stone in his lamp.",
+             "The air is thin and the way is steep. These are hard levels."],
+      outro:["The hermit hands you the amethyst without a word. \"It was never mine,\" he says at last, \"and the lamp burns just as well without it.\"","Five stones home. One left."] },
+    { name:"Copper Forge", stone:"the Sunstone", gem:5, bg:"#3A2414",
+      levels:["The Smelting Yards","Bellows Hall","Rivet Street","The Slag Heaps","The Great Furnace","Anvil Square","The Molten Gate","The Heart of the Forge"],
+      intro:["The last stone fell into the great forge city, where the furnaces have not gone out in a thousand years.",
+             "Everything you have learned, all at once. Bring the sunstone home."],
+      outro:["The forge-masters pull the sunstone from the furnace with long tongs. It does not cool. It never will."] }
+  ];
+  var PROLOGUE = { eyebrow:"Prologue", title:"The Shattered Crown",
+    text:["On the night of the long storm the Queen's crown fell from its cushion and broke, and its six stones flew out across the kingdom.",
+          "Old Tamsin, the royal jeweller, is too frail to travel. She has sent you, her apprentice, with her loupe, her tools and a note in her spidery hand:",
+          "\u201CMatch like with like, and the stones will come to you.\u201D"] };
+  var EPILOGUE = { eyebrow:"Epilogue", title:"The Crown Restored",
+    text:["Six stones, one crown. Tamsin sets the last of them with shaking hands, then holds the crown up to the window and laughs until she cries.",
+          "The Queen asks you to stay on as royal jeweller. There is a vault beneath the palace, she says, full of broken things that have waited a very long time.",
+          "The Royal Vault is open. It never runs out."] };
+  var STORY_LEVELS = CHAPTERS.length * PER;
+
+  function chapterOf(n){ return n <= STORY_LEVELS ? Math.floor((n - 1) / PER) : null; }
+  function levelName(n){
+    var c = chapterOf(n);
+    if(c === null) return "The Royal Vault " + (n - STORY_LEVELS);
+    return CHAPTERS[c].levels[(n - 1) % PER];
+  }
+  function levelLabel(n){
+    var c = chapterOf(n);
+    return c === null ? "Vault " + (n - STORY_LEVELS) : (c + 1) + "-" + ((n - 1) % PER + 1);
+  }
+
+  /* Each chapter's eight levels follow one shape, wound up a little per
+     chapter: a warm-up on the realm's stone, a pair, crates, a long single,
+     three at once, a crate clearance, stone and crates together, and a
+     finale. Five colours in the first two realms and for the start of the
+     third; six after that, which is why the counts drop when it arrives -
+     matches are rarer with six and the cascades shorter. Crates only from
+     the second realm, which is where the story introduces them. The numbers
+     stay inside what the original handmade levels showed to be fair. */
   function levelFor(n){
-    if(n <= LEVELS.length) return LEVELS[n - 1];
-    // past the handmade run: same shape of level, wound up a notch at a time
-    var over = n - LEVELS.length;
-    var rng = mulberry(n * 2654435761);
+    var c = chapterOf(n);
+    if(c === null) return vaultLevel(n - STORY_LEVELS);
+    var k = (n - 1) % PER, g = CHAPTERS[c].gem;
+    var six = c >= 3 || (c === 2 && k >= 3);
+    var cols = six ? 6 : 5;
+    var pool = [];
+    for(var i = 0; i < cols; i++) if(i !== g) pool.push(i);
+    var h = pool[(n * 7) % pool.length], j = pool[(n * 7 + 3) % pool.length];
+    if(j === h) j = pool[(n * 7 + 1) % pool.length];
+    var crates = c >= 1;
+    switch(k){
+      case 0: return { colours:cols, moves:22, goals:[{ p:g, n:(six ? 20 : 18) + c }] };
+      case 1: return { colours:cols, moves:20, goals:[{ p:g, n:(six ? 15 : 16) + c }, { p:h, n:(six ? 15 : 16) + c }] };
+      case 2: return crates ? { colours:cols, moves:22, crates:8, goals:[{ p:g, n:(six ? 16 : 20) + c }, { p:"crate", n:8 }] }
+                            : { colours:cols, moves:22, goals:[{ p:g, n:24 }] };
+      case 3: return { colours:cols, moves:20, goals:[{ p:g, n:(six ? 22 : 26) + c }] };
+      case 4: return { colours:cols, moves:20, goals:[{ p:g, n:six ? 14 + (c >> 1) : 18 + c }, { p:h, n:six ? 14 + (c >> 1) : 18 + c }, { p:j, n:six ? 14 + (c >> 1) : 18 + c }] };
+      case 5: return crates ? { colours:cols, moves:six ? 22 : 20, crates:10 + c, goals:[{ p:"crate", n:10 + c }] }
+                            : { colours:cols, moves:20, goals:[{ p:g, n:18 }, { p:h, n:18 }] };
+      case 6: return crates ? { colours:cols, moves:22, crates:8, goals:[{ p:g, n:(six ? 16 : 18) + c }, { p:"crate", n:8 }] }
+                            : { colours:cols, moves:22, goals:[{ p:g, n:28 }] };
+      default: return crates ? { colours:cols, moves:24, crates:8, goals:[{ p:g, n:(six ? 16 : 20) + c }, { p:h, n:(six ? 16 : 20) + c }, { p:"crate", n:8 }] }
+                             : { colours:cols, moves:24, goals:[{ p:g, n:22 }, { p:h, n:22 }] };
+    }
+  }
+  // the vault: the old endless run, a notch harder each time round
+  function vaultLevel(over){
+    var rng = mulberry(over * 2654435761);
     var kind = over % 3;
     var step = Math.floor(over / 3);
     if(kind === 2) return { colours:6, moves:22, crates:12 + step * 2, goals:[{ p:"crate", n:12 + step * 2 }] };
     var a = Math.floor(rng() * 6), b = (a + 1 + Math.floor(rng() * 5)) % 6;
     if(kind === 0) return { colours:6, moves:20, goals:[{ p:a, n:24 + step * 2 }] };
     return { colours:6, moves:20, crates:8, goals:[{ p:a, n:18 + step * 2 }, { p:b, n:18 + step * 2 }, { p:"crate", n:8 }] };
+  }
+
+  /* Stars for how much was left over: a level scraped through on the last
+     move is one star, a level with a quarter of the moves to spare is three. */
+  function starsFor(left, total){
+    var f = left / total;
+    return f >= 0.25 ? 3 : f >= 0.1 ? 2 : 1;
   }
 
   function mulberry(seed){
@@ -288,6 +458,8 @@
   var nextId = 1;
   var level, spec, score, moves, progress, busy = false, finished = null;
   var held = null, best = {}, storable = true;
+  // the journey: how far you have got, the stars for each level, the scenes seen
+  var unlocked = 1, stars = {}, seen = {};
 
   var boardEl = document.getElementById("board");
   var el = function(id){ return document.getElementById(id); };
@@ -694,7 +866,9 @@
   }
 
   function paintStatus(){
-    el("lvl").textContent = level;
+    el("lvl").textContent = levelLabel(level);
+    var cw = chapterOf(level);
+    el("where").textContent = (cw === null ? "The Royal Vault" : CHAPTERS[cw].name) + "  \u00b7  " + levelName(level);
     el("score").textContent = score;
     var m = el("moves");
     m.firstChild.nodeValue = String(moves);
@@ -817,6 +991,112 @@
         if(t && nodes[t.id]){ nodes[t.id].dataset.hint = "true"; hinted.push(t); }
       });
     }, 6000);
+  }
+
+  /* ---------------------------------------------------------------- views */
+  function show(which){
+    el("mapview").hidden = which !== "map";
+    el("gameview").hidden = which !== "game";
+    el("tomap").textContent = which === "map" ? (level ? "Back to level" : "Map") : "Map";
+    el("tomap").hidden = which === "map" && !level;
+    if(which === "map") renderMap();
+  }
+  function starRow(n, of){
+    var out = "";
+    for(var i = 0; i < (of || 3); i++) out += '<i data-on="' + (i < n) + '">\u2605</i>';
+    return out;
+  }
+  function gemSvg(p, size, dim){
+    return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" aria-hidden="true">'
+      + (dim ? '<g fill="none" stroke="#4A5866" stroke-width="1.4" stroke-dasharray="2 2">' + PIECES[p].shape + "</g>"
+             : '<g fill="url(#g' + p + ')" stroke="' + shade(PIECES[p].colour, -0.45) + '" stroke-width=".9">' + PIECES[p].shape + "</g>"
+               + '<g fill="url(#f' + p + ')" opacity=".5" transform="translate(12 12.4) scale(.56) translate(-12 -12)">' + PIECES[p].shape + "</g>")
+      + "</svg>";
+  }
+  function cap(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
+  function chapterDone(c){ return unlocked > (c + 1) * PER; }
+
+  /* A page of the story, over whatever is underneath. */
+  function scene(sc, then){
+    el("scene-eyebrow").textContent = sc.eyebrow || "";
+    el("scene-title").textContent = sc.title;
+    el("scene-art").innerHTML = sc.gem !== undefined ? gemSvg(sc.gem, 64) : crownSvg(76);
+    el("scene-text").innerHTML = sc.text.map(function(t){ return "<p>" + t + "</p>"; }).join("");
+    el("scene").hidden = false;
+    el("scene-go").onclick = function(){ el("scene").hidden = true; if(then) then(); };
+  }
+
+  /* The crown, with a socket for each stone - empty until its realm is done. */
+  function crownSvg(w){
+    var out = '<svg viewBox="0 0 120 64" width="' + w + '" aria-hidden="true">'
+      + '<path d="M8 54 L14 16 L36 34 L60 8 L84 34 L106 16 L112 54 Z" fill="#C9A24A" stroke="#8A6A2A" stroke-width="2" stroke-linejoin="round"/>'
+      + '<rect x="8" y="50" width="104" height="10" rx="3" fill="#B08A3A" stroke="#8A6A2A" stroke-width="1.6"/>'
+      + '<path d="M14 16 L36 34 L60 8 L84 34 L106 16" fill="none" stroke="#E8CC7A" stroke-width="1.2" opacity=".7"/>';
+    var spots = [[20,40],[38,44],[56,40],[74,44],[92,40],[60,24]];
+    CHAPTERS.forEach(function(ch, c){
+      var x = spots[c][0], y = spots[c][1];
+      out += '<g transform="translate(' + (x - 8) + " " + (y - 8) + ') scale(.667)">'
+        + (chapterDone(c)
+            ? '<g fill="url(#g' + ch.gem + ')" stroke="' + shade(PIECES[ch.gem].colour, -0.45) + '" stroke-width="1">' + PIECES[ch.gem].shape + "</g>"
+            : '<circle cx="12" cy="12" r="8" fill="#5E4A22" stroke="#8A6A2A" stroke-width="1.5"/>')
+        + "</g>";
+    });
+    return out + "</svg>";
+  }
+
+  function renderMap(){
+    var m = el("mapview"), total = 0;
+    Object.keys(stars).forEach(function(k){ if(+k <= STORY_LEVELS) total += stars[k]; });
+    var done = CHAPTERS.filter(function(ch, c){ return chapterDone(c); }).length;
+    var next = Math.min(unlocked, STORY_LEVELS + 1 + Math.max(0, unlocked - STORY_LEVELS - 1));
+    var html = '<div class="crown">' + crownSvg(150) + '<div class="ctitle">The Shattered Crown</div>'
+      + '<div class="csub">' + done + " of 6 stones home \u00b7 <span class=\"gold\">\u2605 " + total + "</span> of " + STORY_LEVELS * 3 + "</div></div>"
+      + '<button class="ctrl cont" id="cont">' + (unlocked === 1 && !stars[1] ? "Begin the journey" : "Continue \u00b7 " + levelLabel(next) + " " + levelName(next)) + "</button>";
+    CHAPTERS.forEach(function(ch, c){
+      var first = c * PER + 1, open = unlocked >= first;
+      var got = 0;
+      for(var i = 0; i < PER; i++) got += stars[first + i] || 0;
+      html += '<section class="realm" data-open="' + open + '" style="--bg:' + ch.bg + ";--gc:" + PIECES[ch.gem].colour + '">'
+        + '<div class="rhead">' + gemSvg(ch.gem, 30, !chapterDone(c)) + '<div class="rname">' + (c + 1) + ". " + ch.name
+        + "<small>" + (open ? (chapterDone(c) ? cap(ch.stone) + " recovered" : "Seeking " + ch.stone.toLowerCase()) : "Recover " + (c ? CHAPTERS[c - 1].stone.toLowerCase() : "") + " first") + "</small></div>"
+        + '<div class="rstars">\u2605 ' + got + "/" + PER * 3 + "</div></div>";
+      if(open){
+        html += '<div class="nodes">';
+        for(var k = 0; k < PER; k++){
+          var n = first + k, st = stars[n] || 0, state = n < unlocked || st ? "done" : n === unlocked ? "now" : "locked";
+          html += '<button class="node" data-n="' + n + '" data-state="' + state + '"' + (state === "locked" ? " disabled" : "") + ">"
+            + "<b>" + (k + 1) + "</b><span>" + starRow(st) + "</span></button>";
+        }
+        html += "</div>";
+      }
+      html += "</section>";
+    });
+    if(chapterDone(CHAPTERS.length - 1)){
+      var v = Math.max(1, unlocked - STORY_LEVELS);
+      html += '<section class="realm vault" data-open="true" style="--bg:#2A2A33;--gc:#C9A24A"><div class="rhead">' + crownSvg(40)
+        + '<div class="rname">The Royal Vault<small>Endless. Deepest so far: vault ' + v + "</small></div></div>"
+        + '<button class="ctrl" id="vault">Enter vault ' + v + "</button></section>";
+    }
+    m.innerHTML = html;
+    el("cont").onclick = function(){ playLevel(Math.max(1, next)); };
+    [].forEach.call(m.querySelectorAll(".node"), function(b){ b.onclick = function(){ playLevel(+b.dataset.n); }; });
+    if(el("vault")) el("vault").onclick = function(){ playLevel(STORY_LEVELS + Math.max(1, unlocked - STORY_LEVELS)); };
+  }
+
+  /* Starting a level may first need a page of the story: the prologue
+     before the very first, a realm's opening before its first level, and
+     the epilogue before the vault opens. */
+  function playLevel(n){
+    var c = chapterOf(n);
+    if(n === 1 && !seen.prologue){ seen.prologue = 1; save(); return scene(PROLOGUE, function(){ playLevel(n); }); }
+    if(c !== null && (n - 1) % PER === 0 && !seen["in" + c]){
+      seen["in" + c] = 1; save();
+      return scene({ eyebrow:"Chapter " + (c + 1), title:CHAPTERS[c].name, gem:CHAPTERS[c].gem, text:CHAPTERS[c].intro }, function(){ playLevel(n); });
+    }
+    if(c === null && !seen.epilogue){ seen.epilogue = 1; save(); return scene(EPILOGUE, function(){ playLevel(n); }); }
+    show("game");
+    startLevel(n);
+    toast(levelLabel(n) + "  \u00b7  " + levelName(n), 1300);
   }
 
   function startLevel(n){
@@ -969,6 +1249,7 @@
 
   async function endLevel(won){
     finished = won ? "won" : "lost";
+    var left0 = moves;
     if(won){
       // moves you did not need are still worth something
       if(moves > 0){
@@ -977,9 +1258,14 @@
         paintStatus();
       }
       if(!best[level] || score > best[level]) best[level] = score;
-      el("over-title").textContent = "Level " + level + " cleared";
-      el("over-text").textContent = score + " points.";
+      var got = starsFor(left0, spec.moves);
+      stars[level] = Math.max(stars[level] || 0, got);
+      unlocked = Math.max(unlocked, level + 1);
+      var c = chapterOf(level), last = c !== null && (level - 1) % PER === PER - 1;
+      el("over-title").innerHTML = '<span class="stars">' + starRow(got) + "</span>" + levelName(level) + " cleared";
+      el("over-text").textContent = score + " points." + (last ? " " + cap(CHAPTERS[c].stone) + " is yours." : "");
       el("secondary").hidden = false;
+      el("secondary").textContent = last ? "Bring it home" : "Next level";
       el("primary").textContent = "Play again";
     } else {
       el("over-title").textContent = "Out of moves";
@@ -1166,11 +1452,14 @@
     return {
       level: level,
       best: best,
+      unlocked: unlocked,
+      stars: stars,
+      seen: seen,
       score: score,
       moves: moves,
-      progress: progress.slice(),
+      progress: progress ? progress.slice() : [],
       finished: finished,
-      overTitle: el("over-title").textContent,
+      overTitle: el("over-title").innerHTML,
       overText: el("over-text").textContent,
       board: board.map(function(t){
         if(!t) return 0;
@@ -1223,9 +1512,11 @@
 
     render();
     el("over").hidden = !finished;
-    el("over-title").textContent = s.overTitle || "";
+    el("over-title").innerHTML = s.overTitle || "";
     el("over-text").textContent = s.overText || "";
     el("secondary").hidden = finished !== "won";
+    var cc = chapterOf(n);
+    el("secondary").textContent = cc !== null && (n - 1) % PER === PER - 1 ? "Bring it home" : "Next level";
     el("primary").textContent = finished === "won" ? "Play again"
       : (finished ? "Try again" : "Restart");
     paintStatus();
@@ -1235,26 +1526,68 @@
   function load(){
     try{
       var raw = localStorage.getItem(KEY);
-      if(!raw) return null;
-      return JSON.parse(raw);
+      if(raw) return JSON.parse(raw);
+      /* A save from before the story: the levels have all changed, so the
+         board cannot carry over, but how far you got does - the old level
+         number becomes how far into the journey you may go. */
+      var old = localStorage.getItem(OLD_KEY);
+      if(old){
+        var o = JSON.parse(old);
+        var reached = Math.max(o.level || 1, 1 + Object.keys(o.best || {}).reduce(function(m, k){ return Math.max(m, +k); }, 0));
+        return { migrated:true, unlocked:Math.min(reached, STORY_LEVELS), level:1 };
+      }
+      return null;
     }catch(e){ storable = false; el("note").hidden = false; return null; }
   }
 
   el("primary").addEventListener("click", function(){ if(!busy) startLevel(level); });
-  // the header chip means the same on every game: deal this one again
-  el("new-game").addEventListener("click", function(){ if(!busy) startLevel(level); });
-  el("secondary").addEventListener("click", function(){ if(!busy) startLevel(level + 1); });
+  el("o-again").addEventListener("click", function(){ el("primary").click(); });
+  el("o-next").addEventListener("click", function(){ el("secondary").click(); });
+  el("o-map").addEventListener("click", function(){ if(!busy){ save(); show("map"); } });
+  // the result card copies whatever the controls underneath currently say
+  function mirror(){
+    if(el("o-again").textContent !== el("primary").textContent) el("o-again").textContent = el("primary").textContent;
+    if(el("o-next").textContent !== el("secondary").textContent) el("o-next").textContent = el("secondary").textContent;
+    if(el("o-next").hidden !== el("secondary").hidden) el("o-next").hidden = el("secondary").hidden;
+  }
+  new MutationObserver(mirror).observe(document.querySelector(".controls"), { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:["hidden"] });
+  el("tomap").addEventListener("click", function(){
+    if(busy) return;
+    if(el("mapview").hidden){ save(); show("map"); }
+    else if(level) show("game");
+  });
+  el("secondary").addEventListener("click", function(){
+    if(busy) return;
+    var c = chapterOf(level);
+    if(c !== null && (level - 1) % PER === PER - 1){
+      // the chapter's last level: the stone goes home, then the map shows it set
+      return scene({ eyebrow:CHAPTERS[c].name, title:cap(CHAPTERS[c].stone) + " recovered", gem:CHAPTERS[c].gem, text:CHAPTERS[c].outro }, function(){ show("map"); });
+    }
+    playLevel(level + 1);
+  });
 
   buildGradients();
   var saved = load();
   best = (saved && saved.best) || {};
-  if(!restoreLevel(saved)) startLevel((saved && saved.level) || 1);
+  unlocked = (saved && saved.unlocked) || 1;
+  stars = (saved && saved.stars) || {};
+  seen = (saved && saved.seen) || {};
+  // a level half-played comes back as it was; otherwise you arrive at the map
+  if(saved && !saved.migrated && !saved.finished && restoreLevel(saved)) show("game");
+  else {
+    level = (saved && saved.level) || 0;
+    if(saved && !saved.migrated && saved.finished) restoreLevel(saved);
+    show("map");
+    if(!seen.prologue){ seen.prologue = 1; save(); scene(PROLOGUE, function(){}); }
+  }
 
   /* A swipe that leaves the page gives no warning, so the board is written
      down on the way out as well as after every move. Never mid-cascade: the
      last thing saved is then a settled board from before the move, which is
      consistent, where a half-resolved one would not be. */
   window.addEventListener("pagehide", function(){ if(!busy) save(); });
+  window.__cascade = { state:function(){ return { level:level, unlocked:unlocked, stars:stars, moves:moves }; },
+                       win:function(){ progress = spec.goals.map(function(g){ return g.n; }); return endLevel(true); } };
   document.addEventListener("visibilitychange", function(){ if(document.hidden && !busy) save(); });
 
 })();
