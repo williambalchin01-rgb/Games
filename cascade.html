@@ -86,28 +86,21 @@
   .sq[data-alt="1"] i{background:rgba(255,255,255,.06)}
   .tile{
     position:absolute;top:0;left:0;width:12.5%;height:12.5%;padding:1.9%;
-    transition:transform .19s cubic-bezier(.3,.7,.4,1);will-change:transform;
+    will-change:transform;
   }
-  .tile.nofall{transition:none}
   .face{
     width:100%;height:100%;position:relative;
-    transition:transform .13s ease, opacity .13s ease;
+    transition:transform .22s cubic-bezier(.3,1.5,.5,1);
   }
   .face svg{
     width:100%;height:100%;display:block;transform:scale(1.16);
     filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));
   }
   .defs{position:absolute;width:0;height:0;overflow:hidden}
-  .tile[data-held="true"] .face{transform:scale(1.16)}
+  .tile[data-held="true"]{z-index:2}
+  .tile[data-held="true"] .face{transform:scale(1.12)}
   .tile[data-hint="true"] .face{animation:nudge 1.1s ease-in-out infinite}
-  .tile.clearing{z-index:3}
-  .tile.clearing .face{transform:scale(1.45) rotate(14deg);opacity:0}
-  .tile.wrong{animation:wrong .26s ease}
   @keyframes nudge{0%,70%,100%{transform:scale(1)}82%{transform:scale(1.14)}}
-  @keyframes wrong{0%,100%{transform:translate(var(--tx),var(--ty))}
-    25%{transform:translate(calc(var(--tx) + 6%),var(--ty))}
-    75%{transform:translate(calc(var(--tx) - 6%),var(--ty))}}
-
   /* A rainbow has no shape of its own - it stands for all of them. */
   .rainbow{
     width:100%;height:100%;border-radius:50%;
@@ -150,11 +143,14 @@
   /* the flyer actually crosses the board, which is the whole point of it */
   .plane{
     width:12.5%;height:12.5%;
-    transition:transform var(--fly) cubic-bezier(.4,0,.5,1);
     z-index:4;
   }
   .plane svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
   .plane .rotor{transform-origin:12px 12px;animation:spin .22s linear infinite}
+
+  /* splinters thrown off a gem as it goes */
+  .shard{width:12.5%;height:12.5%;display:flex;align-items:center;justify-content:center}
+  .shard::before{content:"";width:17%;height:17%;background:var(--c);transform:rotate(45deg);border-radius:18%}
 
   /* sized to a cell like the other effects, because a percentage translate is
      of the element's own box - a bare text node would land nowhere near the
@@ -240,8 +236,16 @@
   .toast{
     position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
     background:rgba(21,28,36,.92);border:1px solid var(--line);border-radius:var(--radius);
-    padding:10px 16px;font-size:13px;pointer-events:none;
+    padding:10px 16px;font-size:13px;pointer-events:none;z-index:5;white-space:nowrap;
   }
+
+  /* screens arrive rather than appear */
+  @keyframes fade{from{opacity:0}}
+  @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}}
+  #mapview,#gameview{animation:fade .32s ease both}
+  .over,.scene{animation:fade .28s ease both}
+  .ocard,.scard{animation:rise .42s cubic-bezier(.2,.9,.3,1.1) both}
+  .goal .n{display:inline-block}
 </style>
 </head>
 <body>
@@ -751,6 +755,7 @@
       n.className = "tile";
       n.innerHTML = '<div class="face">' + faceMarkup(t) + "</div>";
       n.dataset.look = look(t);
+      n._r = n._c = 0;
       nodes[t.id] = n;
       boardEl.appendChild(n);
     } else if(n.dataset.look !== look(t)){
@@ -825,20 +830,156 @@
       + '<circle cx="12" cy="12" r="2.6" fill="' + colour + '"/></svg>';
     var d = Math.abs(rowOf(f.to) - rowOf(f.from)) + Math.abs(colOf(f.to) - colOf(f.from));
     var ms = Math.round(210 + Math.min(d, 14) * 26);
-    n.style.setProperty("--fly", ms + "ms");
-    n.style.transform = "translate(" + (colOf(f.from) * 100) + "%," + (rowOf(f.from) * 100) + "%)";
+    // up and over in an arc, larger at the top of it, rather than along a ruler
+    var x0 = colOf(f.from), y0 = rowOf(f.from), x1 = colOf(f.to), y1 = rowOf(f.to);
+    var bow = Math.min(2.2, 0.5 + d * 0.2) * (x1 >= x0 ? 1 : -1);
+    var mx = (x0 + x1) / 2 + (y1 - y0) / (d || 1) * bow, my = (y0 + y1) / 2 - Math.abs(x1 - x0) / (d || 1) * Math.abs(bow);
+    var frames = [];
+    for(var k = 0; k <= 14; k++){
+      var u = k / 14, e = u < 0.5 ? 2 * u * u : 1 - Math.pow(2 - 2 * u, 2) / 2;
+      var x = (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * mx + e * e * x1;
+      var y = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * my + e * e * y1;
+      frames.push({ transform: pos(y, x) + " scale(" + (1 + Math.sin(Math.PI * e) * 0.45) + ")" });
+    }
+    n.style.transform = pos(y1, x1);
     boardEl.appendChild(n);
-    // one frame at the start point, or the browser has nothing to move from
-    boardEl.offsetHeight;
-    n.style.transform = "translate(" + (colOf(f.to) * 100) + "%," + (rowOf(f.to) * 100) + "%)";
+    anim(n, frames, ms);
     setTimeout(function(){ n.remove(); }, ms + 90);
     return ms;
   }
 
+  /* ---------- motion ----------
+
+     Tiles are moved by the Web Animations API rather than by transitions, so
+     each movement can have its own length and shape: a gem that drops five
+     rows takes longer than one that drops one, speeds up on the way and
+     gives a little when it lands. The style always holds where the tile
+     belongs, and the animation only covers the journey there, so nothing can
+     be left stranded part-way if one is cut short. A node remembers where it
+     was last put (_r, _c, in squares, fractions allowed), which is what lets
+     a swap carry on from under a finger. */
+  var CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var DROP = 138;                          // ms to fall one square from rest
+  var SPEEDUP = "cubic-bezier(.33,0,.67,.33)";   // exactly distance = time squared
+  var SLOWDOWN = "cubic-bezier(.33,.67,.67,1)";  // the same curve, going up
+  var GLIDE = "cubic-bezier(.22,.8,.3,1)";
+
+  function anim(node, frames, ms, delay){
+    if(!node.animate) return null;
+    return node.animate(frames, CALM ? { duration: 1 }
+      : { duration: Math.max(1, ms), delay: delay || 0, fill: "backwards" });
+  }
+  function pos(r, c){ return "translate(" + (c * 100) + "%," + (r * 100) + "%)"; }
+
   function place(n, r, c){
-    n.style.setProperty("--tx", (c * 100) + "%");
-    n.style.setProperty("--ty", (r * 100) + "%");
-    n.style.transform = "translate(" + (c * 100) + "%," + (r * 100) + "%)";
+    if(n._move){ n._move.cancel(); n._move = null; }
+    n._r = r; n._c = c;
+    n.style.transform = pos(r, c);
+  }
+
+  // slide a tile to a square; returns how long that takes
+  function glide(n, r, c, ms, ease){
+    var from = pos(n._r, n._c);
+    place(n, r, c);
+    n._move = anim(n, [{ transform: from, easing: ease || GLIDE }, { transform: pos(r, c) }], ms);
+    return ms;
+  }
+
+  // let a tile fall; returns when it hits, not when it has finished settling
+  function dropTo(n, r, c, delay){
+    var r0 = n._r, d = r - r0, t = DROP * Math.sqrt(d);
+    var up = Math.min(0.1, 0.03 + d * 0.014), half = DROP * Math.sqrt(up) * 1.35, all = t + half * 2;
+    place(n, r, c);
+    n._move = anim(n, [
+      { transform: pos(r0, c), easing: SPEEDUP },
+      { transform: pos(r, c), offset: t / all, easing: SLOWDOWN },
+      { transform: pos(r - up, c), offset: (t + half) / all, easing: SPEEDUP },
+      { transform: pos(r, c) }
+    ], all, delay);
+    var give = Math.min(0.13, 0.05 + d * 0.016);
+    anim(n.firstChild, [
+      { transform: "none", easing: "ease-out" },
+      { transform: "translateY(" + give * 42 + "%) scale(" + (1 + give) + "," + (1 - give) + ")", offset: 0.3, easing: "ease-in-out" },
+      { transform: "translateY(" + -give * 12 + "%) scale(" + (1 - give * 0.35) + "," + (1 + give * 0.35) + ")", offset: 0.66, easing: "ease-in-out" },
+      { transform: "none" }
+    ], 270, delay + t);
+    return delay + t;
+  }
+
+  /* Send every tile to its square. In a column the lowest goes first and the
+     rest peel away after it, and columns nearer the action start sooner, so
+     the board pours rather than dropping as a slab. */
+  function pour(nearCol, rowGap, colGap){
+    var last = 0;
+    for(var c = 0; c < COLS; c++){
+      var k = 0, wait = Math.min(90, Math.abs(c - nearCol) * colGap);
+      for(var r = ROWS - 1; r >= 0; r--){
+        var t = board[idx(r, c)], n = t && nodeFor(t);
+        if(!n || (n._r === r && n._c === c)) continue;
+        if(n._c === c && n._r < r) last = Math.max(last, dropTo(n, r, c, wait + k++ * rowGap));
+        else last = Math.max(last, glide(n, r, c, 220));
+      }
+    }
+    return CALM ? 60 : last;
+  }
+
+  var shardsOut = 0;
+  function shardsAt(r, c, colour, delay){
+    if(CALM || shardsOut > 60) return;
+    for(var k = 0; k < 4; k++){
+      var a = Math.PI * 2 * (k + Math.random() * 0.8) / 4, far = 60 + Math.random() * 55;
+      var n = document.createElement("div");
+      n.className = "fx shard";
+      n.style.setProperty("--c", colour);
+      n.style.opacity = "0";
+      boardEl.appendChild(n);
+      shardsOut++;
+      var x = c * 100, y = r * 100, dx = Math.cos(a) * far, dy = Math.sin(a) * far;
+      // out quickly, then over and down as gravity gets hold of it
+      anim(n, [
+        { transform: "translate(" + x + "%," + y + "%) scale(1)", opacity: 1, easing: "cubic-bezier(.15,.7,.5,1)" },
+        { transform: "translate(" + (x + dx) + "%," + (y + dy) + "%) scale(.85)", opacity: 0.9, offset: 0.5, easing: "cubic-bezier(.5,0,.9,.6)" },
+        { transform: "translate(" + (x + dx * 1.35) + "%," + (y + dy + 55) + "%) scale(.2)", opacity: 0 }
+      ], 460 + Math.random() * 140, delay);
+      setTimeout(function(n){ n.remove(); shardsOut--; }, 640 + delay, n);
+    }
+  }
+
+  /* A gem going: a small breath in, then away - or, if it is being spent to
+     make a blaster, drawn into the square the blaster will stand on. The
+     node leaves the books at once so the board can start to refill while it
+     is still disappearing. */
+  function vanish(i, delay, into){
+    var t = board[i], n = t && nodes[t.id];
+    if(!n) return;
+    delete nodes[t.id];
+    n.style.zIndex = 3;
+    var ms = 230;
+    if(into !== undefined){
+      n._move = anim(n, [{ transform: pos(n._r, n._c), easing: "cubic-bezier(.5,-.2,.7,.4)" },
+                         { transform: pos(rowOf(into), colOf(into)) }], ms, delay);
+      anim(n.firstChild, [{ transform: "none", opacity: 1 }, { transform: "scale(.8)", opacity: 1, offset: 0.7 },
+                          { transform: "scale(.45)", opacity: 0 }], ms, delay);
+    } else {
+      anim(n.firstChild, [
+        { transform: "none", opacity: 1, easing: "ease-out" },
+        { transform: "scale(1.17)", opacity: 1, offset: 0.34, easing: "ease-in" },
+        { transform: "scale(.15)", opacity: 0 }
+      ], ms, delay);
+      var colour = t.crate ? "#8A7154" : PIECES[t.p].colour, r = rowOf(i), c = colOf(i);
+      setTimeout(function(){ burstAt(i, t); shardsAt(r, c, colour, 0); }, delay + 90);
+    }
+    setTimeout(function(){ n.remove(); }, CALM ? 0 : delay + ms - 12);
+  }
+
+  function appear(t, delay){
+    var n = nodeFor(t);
+    anim(n.firstChild, [
+      { transform: "scale(.55)", easing: "cubic-bezier(.2,.8,.4,1)" },
+      { transform: "scale(1.26)", offset: 0.45, easing: "ease-in-out" },
+      { transform: "scale(.95)", offset: 0.76, easing: "ease-in-out" },
+      { transform: "none" }
+    ], 380, delay);
   }
 
   function buildCells(){
@@ -860,16 +1001,25 @@
     }
   }
 
-  function drop(t){
-    var n = nodes[t.id];
-    if(n){ n.remove(); delete nodes[t.id]; }
+  /* The score runs up to its new figure instead of jumping to it. */
+  var shownScore = 0, scoreRun = 0;
+  function paintScore(){
+    cancelAnimationFrame(scoreRun);
+    if(CALM || score <= shownScore){ shownScore = score; el("score").textContent = score; return; }
+    var from = shownScore, to = score, t0 = performance.now();
+    (function step(now){
+      var k = Math.min(1, Math.max(0, (now - t0) / 420));
+      shownScore = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      el("score").textContent = shownScore;
+      if(k < 1) scoreRun = requestAnimationFrame(step);
+    })(t0);
   }
 
   function paintStatus(){
     el("lvl").textContent = levelLabel(level);
     var cw = chapterOf(level);
     el("where").textContent = (cw === null ? "The Royal Vault" : CHAPTERS[cw].name) + "  \u00b7  " + levelName(level);
-    el("score").textContent = score;
+    paintScore();
     var m = el("moves");
     m.firstChild.nodeValue = String(moves);
     m.dataset.low = moves <= 3 ? "true" : "false";
@@ -878,20 +1028,32 @@
     var first = spec.goals[0], tint = first.p === "crate" ? "#8A7154" : PIECES[first.p].colour;
     document.body.style.setProperty("--tint", tint);
     var g = el("goals");
-    g.innerHTML = "";
+    // built once a level and then only updated: a bar that is thrown away and
+    // made again each time has nothing to grow from
+    if(g._spec !== spec){
+      g._spec = spec;
+      g.innerHTML = "";
+      spec.goals.forEach(function(goal){
+        var chip = document.createElement("div");
+        chip.className = "goal";
+        // the same lit fill the board uses, so a chip and its piece match
+        var art = goal.p === "crate"
+          ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + CRATE + "</svg>"
+          : '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="url(#g' + goal.p + ')">'
+            + PIECES[goal.p].shape + "</g></svg>";
+        chip.innerHTML = art + '<span class="n"></span><span class="bar"><i style="width:0"></i></span>';
+        g.appendChild(chip);
+      });
+    }
     spec.goals.forEach(function(goal, k){
-      var left = Math.max(0, goal.n - progress[k]);
-      var chip = document.createElement("div");
-      chip.className = "goal";
-      chip.dataset.done = left === 0 ? "true" : "false";
-      // the same lit fill the board uses, so a chip and its piece match
-      var art = goal.p === "crate"
-        ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + CRATE + "</svg>"
-        : '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="url(#g' + goal.p + ')">'
-          + PIECES[goal.p].shape + "</g></svg>";
-      var pct = Math.round(Math.min(1, progress[k] / goal.n) * 100);
-      chip.innerHTML = art + '<span class="n">' + left + '</span><span class="bar"><i style="width:' + pct + '%"></i></span>';
-      g.appendChild(chip);
+      var chip = g.children[k], n = chip.querySelector(".n");
+      var left = String(Math.max(0, goal.n - progress[k]));
+      chip.dataset.done = left === "0" ? "true" : "false";
+      if(n.textContent !== left){
+        if(n.textContent) anim(chip.firstChild, [{ transform: "none" }, { transform: "scale(1.28)", offset: 0.35 }, { transform: "none" }], 320);
+        n.textContent = left;
+      }
+      chip.querySelector("i").style.width = Math.round(Math.min(1, progress[k] / goal.n) * 100) + "%";
     });
   }
 
@@ -900,7 +1062,13 @@
     t.className = "toast";
     t.textContent = text;
     boardEl.appendChild(t);
-    return sleep(ms || 800).then(function(){ t.remove(); });
+    ms = ms || 800;
+    var at = "translate(-50%,-50%)";
+    anim(t, [{ opacity: 0, transform: at + " scale(.9)", easing: "ease-out" },
+             { opacity: 1, transform: at, offset: 180 / ms },
+             { opacity: 1, transform: at, offset: 1 - 220 / ms, easing: "ease-in" },
+             { opacity: 0, transform: at + " translateY(-8px)" }], ms);
+    return sleep(ms - 10).then(function(){ t.remove(); });
   }
 
   // ---------------------------------------------------------------- setup
@@ -1099,6 +1267,7 @@
     toast(levelLabel(n) + "  \u00b7  " + levelName(n), 1300);
   }
 
+  var deal = 0;
   function startLevel(n){
     level = n;
     spec = levelFor(n);
@@ -1113,13 +1282,19 @@
     buildCells();
     fillBoard();
     while(!anyMove()) reshuffle();
-    render();
+    // the board is poured in, a column at a time, bottom row first
+    var i, r, c, mine = ++deal, down0 = 0;
+    for(i = 0; i < CELLS; i++) if(board[i]) place(nodeFor(board[i]), rowOf(i) - ROWS, colOf(i));
+    for(c = 0; c < COLS; c++) for(r = ROWS - 1; r >= 0; r--)
+      down0 = Math.max(down0, dropTo(nodeFor(board[idx(r, c)]), r, c, c * 26 + (ROWS - 1 - r) * 24));
+    busy = true;
+    setTimeout(function(){ if(mine === deal){ busy = false; armHint(); } }, CALM ? 0 : down0);
+    shownScore = 0;
     el("over").hidden = true;
     el("secondary").hidden = true;
     el("primary").textContent = "Restart";
     paintStatus();
     save();
-    armHint();
   }
 
   // ---------------------------------------------------------------- turn
@@ -1157,18 +1332,10 @@
     return fresh;
   }
 
-  async function settle(fresh){
-    // put the new pieces above the board first, then let one frame of layout
-    // turn the move into a fall rather than a jump
-    fresh.forEach(function(f){
-      var n = nodeFor(f.tile);
-      n.classList.add("nofall");
-      place(n, f.from, f.col);
-    });
-    boardEl.offsetHeight;
-    fresh.forEach(function(f){ nodes[f.tile.id].classList.remove("nofall"); });
-    render();
-    await sleep(200);
+  async function settle(fresh, nearCol){
+    // new pieces wait above the board, stacked, and pour in with the rest
+    fresh.forEach(function(f){ place(nodeFor(f.tile), f.from, f.col); });
+    await sleep(pour(nearCol, 15, 11) + 45);
   }
 
   /* One pass of the cascade: work out everything that goes, hand out the
@@ -1180,15 +1347,17 @@
       if(!groups.length && !(seeds && seeds.length)) break;
       chain++;
 
-      var clear = new Set(), made = [];
+      var clear = new Set(), made = [], into = {}, start = swapIdx;
       flights = []; beams = []; shocks = [];
       groups.forEach(function(g){
         var kind = blasterFor(g);
         if(kind){
           var spot = (swapIdx !== null && g.cells.indexOf(swapIdx) !== -1)
             ? swapIdx : g.cells[(g.cells.length / 2) | 0];
-          if(!made.some(function(m){ return m.at === spot; }))
+          if(!made.some(function(m){ return m.at === spot; })){
             made.push({ at: spot, kind: kind, p: board[g.cells[0]].p });
+            g.cells.forEach(function(i){ into[i] = spot; });
+          }
         }
         g.cells.forEach(function(i){ clear.add(i); });
       });
@@ -1226,29 +1395,42 @@
       shocks.forEach(shockAt);
       scorePop(Array.from(clear), gained * chain, chain);
 
+      // the clearing ripples out from the move that caused it
+      if(start === null || start === undefined || !clear.size) start = clear.values().next().value;
+      if(start === undefined) start = made[0].at;
+      var lead = 0;
       clear.forEach(function(i){
         var t = board[i];
-        if(t && nodes[t.id]) nodes[t.id].classList.add("clearing");
-        burstAt(i, t);
-      });
-      await sleep(chain === 1 ? 200 : 170);
-      clear.forEach(function(i){
-        if(board[i]){ drop(board[i]); board[i] = null; }
+        if(!t) return;
+        var far = Math.sqrt(Math.pow(rowOf(i) - rowOf(start), 2) + Math.pow(colOf(i) - colOf(start), 2));
+        var late = CALM ? 0 : Math.min(170, far * 24);
+        lead = Math.max(lead, late);
+        vanish(i, late, t.crate || t.special ? undefined : into[i]);
+        board[i] = null;
       });
       // the piece that earned it becomes the blaster in place - replacing it
       // with a new tile would strand the old one's node on the board
       made.forEach(function(m){
         var t = board[m.at];
-        if(t && !t.crate){ t.p = m.p; t.special = m.kind; }
+        if(t && !t.crate){
+          setTimeout(function(){
+            if(nodes[t.id]) appear(t, 0);
+          }, CALM ? 0 : lead + 150);
+          t.p = m.p; t.special = m.kind;
+        }
       });
+      // the refill starts while the last of them are still going
+      await sleep(CALM ? 60 : lead + (made.length ? 210 : 135));
 
-      await settle(fall());
+      await settle(fall(), colOf(start));
     }
     return chain;
   }
 
   async function endLevel(won){
     finished = won ? "won" : "lost";
+    // a beat for the last pieces to come to rest before the result covers them
+    if(!CALM) await sleep(420);
     var left0 = moves;
     if(won){
       // moves you did not need are still worth something
@@ -1280,6 +1462,13 @@
     save();
   }
 
+  // two blasters run into each other rather than trading places
+  async function meet(ta, tb){
+    var na = nodeFor(ta), nb = nodeFor(tb), r = (na._r + nb._r) / 2, c = (na._c + nb._c) / 2;
+    glide(na, r, c, 150, "ease-in"); glide(nb, r, c, 150, "ease-in");
+    await sleep(CALM ? 60 : 145);
+  }
+
   async function playSwap(a, b){
     var ta = board[a], tb = board[b];
     // crates are scenery: they fall and they break, but they never trade places
@@ -1289,6 +1478,7 @@
 
     if(ta.special === "rainbow" || tb.special === "rainbow"){
       // a rainbow takes out whatever it was traded with
+      await meet(ta, tb);
       var rainbowAt = ta.special === "rainbow" ? a : b;
       var other = rainbowAt === a ? tb : ta;
       var clear = new Set();
@@ -1305,14 +1495,19 @@
       seeds = Array.from(clear);
     } else if(ta.special && tb.special){
       seeds = [a, b];
+      await meet(ta, tb);
     } else {
       board[a] = tb; board[b] = ta;
       if(!anyMatch()){
         board[a] = ta; board[b] = tb;
         return false;
       }
-      render();
-      await sleep(170);
+      // carry on from wherever the finger left them
+      var na = nodeFor(ta), nb = nodeFor(tb);
+      var ms = 90 + 130 * (Math.abs(na._r - rowOf(b)) + Math.abs(na._c - colOf(b)));
+      glide(na, rowOf(b), colOf(b), ms);
+      glide(nb, rowOf(a), colOf(a), ms);
+      await sleep(CALM ? 60 : ms * 0.8);
     }
 
     moves--;
@@ -1323,8 +1518,8 @@
     while(!anyMove() && shuffles++ < 8){
       await toast("No moves \u2014 reshuffling", 700);
       reshuffle();
-      render();
-      await sleep(220);
+      for(var q = 0; q < CELLS; q++) if(board[q]) glide(nodeFor(board[q]), rowOf(q), colOf(q), 520, "cubic-bezier(.6,0,.25,1)");
+      await sleep(CALM ? 60 : 500);
       await cascade(null, null);
     }
     // a board with nothing playable left cannot be shuffled out of; end the
@@ -1370,14 +1565,24 @@
       nodes[board[held].id].dataset.held = "true";
   }
 
-  function refuse(i){
-    var t = board[i];
+  /* A swap that makes nothing: the two change places far enough to see that
+     it would not work, and swing back. With nowhere to go it is a tug. */
+  function refuse(i, j){
+    var t = board[i], u = j === undefined ? null : board[j];
     if(!t || !nodes[t.id]) return;
-    var n = nodes[t.id];
-    n.classList.remove("wrong");
-    n.offsetWidth;
-    n.classList.add("wrong");
-    setTimeout(function(){ n.classList.remove("wrong"); }, 280);
+    swing(nodes[t.id], i, u && matchable(u) && matchable(t) ? j : -1);
+    if(u && matchable(u) && matchable(t) && nodes[u.id]) swing(nodes[u.id], j, i);
+  }
+  function swing(n, home, to){
+    var r = rowOf(home), c = colOf(home), r0 = n._r, c0 = n._c;
+    var dr = to < 0 ? 0 : rowOf(to) - r, dc = to < 0 ? 0 : colOf(to) - c;
+    var got = Math.abs(r0 - r) + Math.abs(c0 - c);
+    place(n, r, c);
+    var f = [{ transform: pos(r0, c0), easing: "ease-out" }];
+    if(to >= 0) f.push({ transform: pos(r + dr * Math.max(0.72, got), c + dc * Math.max(0.72, got)), offset: 0.36, easing: "cubic-bezier(.5,0,.4,1)" });
+    else if(got < 0.05) f.push({ transform: pos(r, c + 0.07), offset: 0.3 });
+    f.push({ transform: pos(r - dr * 0.05, c - dc * 0.05 - (to < 0 && got < 0.05 ? 0.05 : 0)), offset: 0.8, easing: "ease-out" }, { transform: pos(r, c) });
+    n._move = anim(n, f, to < 0 ? 240 : 380);
   }
 
   function adjacent(a, b){
@@ -1391,47 +1596,89 @@
     if(hintTimer) clearTimeout(hintTimer);
     setHeld(null);
     var ok = await playSwap(a, b);
-    if(!ok) refuse(a);
+    if(!ok){ refuse(a, b); armHint(); }
     busy = false;
+    // a swipe made while the board was still falling is not lost
+    var q = queued;
+    queued = null;
+    if(q && !finished && performance.now() - q.t < 900) attempt(q.a, q.b);
   }
 
-  var down = null;
+  /* The piece under a finger follows it, and the neighbour it is heading for
+     moves out of the way by the same amount, so a swap is something you do
+     rather than something you ask for. Past half-way it is committed. */
+  var down = null, queued = null;
+
+  function letGo(d){
+    if(!d || !d.pair) return;
+    d.pair.forEach(function(p){
+      if(board[p.i] && nodes[board[p.i].id]) glide(nodes[board[p.i].id], rowOf(p.i), colOf(p.i), 260, "cubic-bezier(.3,1.35,.5,1)");
+    });
+    d.pair = null;
+  }
+  function step(i, dr, dc){
+    var r = rowOf(i) + dr, c = colOf(i) + dc;
+    return inBoard(r, c) ? idx(r, c) : -1;
+  }
 
   boardEl.addEventListener("pointerdown", function(e){
-    if(busy || finished) return;
+    if(finished || down) return;
     var i = cellAt(e.clientX, e.clientY);
     if(i < 0) return;
     // remember what was selected before this press: the press itself lights the
     // piece up for feedback, so comparing against the live selection on release
     // would read every first tap as a tap on something already chosen
-    down = { i: i, x: e.clientX, y: e.clientY, moved: false, prev: held };
-    boardEl.setPointerCapture(e.pointerId);
-    if(held === null || !adjacent(held, i)) setHeld(i);
+    down = { i: i, x: e.clientX, y: e.clientY, prev: held, id: e.pointerId, early: busy };
+    try{ boardEl.setPointerCapture(e.pointerId); }catch(err){}
+    if(!busy && (held === null || !adjacent(held, i))) setHeld(i);
     e.preventDefault();
   });
 
   boardEl.addEventListener("pointermove", function(e){
-    if(!down || down.moved || busy) return;
-    var box = boardEl.getBoundingClientRect(), unit = box.width / COLS;
-    var dx = e.clientX - down.x, dy = e.clientY - down.y;
-    if(Math.abs(dx) < unit * 0.4 && Math.abs(dy) < unit * 0.4) return;
-    down.moved = true;
-    var r = rowOf(down.i), c = colOf(down.i);
-    if(Math.abs(dx) > Math.abs(dy)) c += dx > 0 ? 1 : -1;
-    else r += dy > 0 ? 1 : -1;
-    var target = down.i;
-    down = null;
-    if(inBoard(r, c)) attempt(target, idx(r, c));
-    else { setHeld(null); refuse(target); }
+    if(!down || e.pointerId !== down.id || finished) return;
+    var unit = boardEl.getBoundingClientRect().width / COLS;
+    var dx = (e.clientX - down.x) / unit, dy = (e.clientY - down.y) / unit;
+    var across = Math.abs(dx) > Math.abs(dy), far = Math.max(Math.abs(dx), Math.abs(dy));
+    var dr = across ? 0 : (dy > 0 ? 1 : -1), dc = across ? (dx > 0 ? 1 : -1) : 0;
+    var j = step(down.i, dr, dc);
+
+    if(busy){
+      if(far > 0.5){ if(j >= 0) queued = { a: down.i, b: j, t: performance.now() }; down = null; }
+      return;
+    }
+    if(far < 0.08){ letGo(down); return; }
+    if(down.to !== j){ letGo(down); down.to = j; }
+    if(!board[down.i] || !matchable(board[down.i])) return;
+
+    var open = j >= 0 && matchable(board[j]), go = open ? Math.min(1, far) : Math.min(0.16, far * 0.2);
+    var a = nodes[board[down.i].id];
+    place(a, rowOf(down.i) + dr * go, colOf(down.i) + dc * go);
+    down.pair = [{ i: down.i }];
+    if(open){
+      place(nodes[board[j].id], rowOf(j) - dr * go, colOf(j) - dc * go);
+      down.pair.push({ i: j });
+      if(far > 0.55){
+        var from = down.i;
+        down = null;
+        attempt(from, j);
+      }
+    }
   });
 
   function release(e){
-    if(!down) return;
+    if(!down || e.pointerId !== down.id) return;
     var start = down;
     down = null;
-    if(start.moved || busy || finished) return;
-    var i = cellAt(e.clientX, e.clientY);
-    if(i < 0) i = start.i;
+    if(busy || finished || start.early) return;
+    var unit = boardEl.getBoundingClientRect().width / COLS;
+    var far = Math.max(Math.abs(e.clientX - start.x), Math.abs(e.clientY - start.y)) / unit;
+    if(start.pair){
+      // let go a good part of the way over counts; less than that springs back
+      if(start.pair.length === 2 && far > 0.26) attempt(start.i, start.pair[1].i);
+      else { letGo(start); setHeld(null); }
+      return;
+    }
+    var i = start.i;
     // a tap on a neighbour of the piece already chosen is the same as swiping
     // into it; tapping that piece again puts it back down
     if(start.prev !== null && start.prev !== i && adjacent(start.prev, i)) attempt(start.prev, i);
@@ -1439,7 +1686,10 @@
     else setHeld(i);
   }
   boardEl.addEventListener("pointerup", release);
-  boardEl.addEventListener("pointercancel", function(){ down = null; });
+  boardEl.addEventListener("pointercancel", function(){
+    if(down && !busy){ letGo(down); setHeld(null); }
+    down = null;
+  });
 
   // ---------------------------------------------------------------- storage
 
@@ -1488,7 +1738,7 @@
 
     level = n;
     spec = sp;
-    score = s.score || 0;
+    score = shownScore = s.score || 0;
     moves = s.moves;
     progress = s.progress.slice();
     finished = s.finished || null;
@@ -1586,7 +1836,16 @@
      last thing saved is then a settled board from before the move, which is
      consistent, where a half-resolved one would not be. */
   window.addEventListener("pagehide", function(){ if(!busy) save(); });
-  window.__cascade = { state:function(){ return { level:level, unlocked:unlocked, stars:stars, moves:moves }; },
+  window.__cascade = {
+    // every piece has one tile, standing on its own square, and nothing else is left on the board
+    tidy:function(){
+      var bad = 0, n = 0;
+      for(var i = 0; i < CELLS; i++){ var t = board[i], d = t && nodes[t.id]; n++; if(!d || d._r !== rowOf(i) || d._c !== colOf(i) || !d.isConnected) bad++; }
+      return { bad:bad, tiles:boardEl.querySelectorAll(".tile").length, nodes:Object.keys(nodes).length, busy:busy };
+    },
+    move:function(){ return findMove(); },
+    put:function(i, kind){ board[i].special = kind; render(); },
+    state:function(){ return { level:level, unlocked:unlocked, stars:stars, moves:moves }; },
                        win:function(){ progress = spec.goals.map(function(g){ return g.n; }); return endLevel(true); } };
   document.addEventListener("visibilitychange", function(){ if(document.hidden && !busy) save(); });
 

@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151C24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arcade">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="./icon-192.png">
+<title>Lamplight</title>
+<link rel="stylesheet" href="./app.css">
+<style>
+  body{
+    background:
+      radial-gradient(80% 45% at 50% 0%, rgba(232,180,92,var(--warm,.05)), transparent 70%),
+      radial-gradient(90% 50% at 50% 100%, rgba(74,134,209,.08), transparent 70%),
+      var(--ground);
+    background-attachment:fixed;overflow-x:hidden;
+  }
+  @keyframes fade{from{opacity:0}}
+  @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}}
+
+  /* ---- the town ---- */
+  #town{display:flex;flex-direction:column;gap:10px;padding:2px 0 14px;animation:fade .35s ease both}
+  .head{text-align:center;padding:2px 0 4px}
+  .head h1{margin:0;font-size:24px;font-weight:300;letter-spacing:-.01em}
+  .head p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+  .go{width:100%;max-width:none;border-color:#E8B45C;color:#E8B45C}
+  .street{
+    border:1px solid #2E3A47;border-radius:14px;overflow:hidden;
+    background:linear-gradient(180deg,#111923 0%,#1A232E 60%,#222C38 100%);
+  }
+  .street[data-open="false"]{opacity:.5}
+  .street header{padding:11px 13px 0;align-items:baseline}
+  .street h2{margin:0;font-size:15px;font-weight:500}
+  .street .n{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .street .line{margin:2px 13px 0;font-size:12px;color:var(--muted)}
+  .houses{
+    display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px 8px 0;align-items:end;
+    background:linear-gradient(#2A3441,#2A3441) bottom/100% 20px no-repeat;
+  }
+  .house{display:block;padding:0;position:relative;min-height:62px}
+  .house svg{display:block;width:100%;height:auto;overflow:visible}
+  .house .wall{fill:#2B3745} .house .roof{fill:#3B4859}
+  .house .pane{fill:#141C25;transition:fill .6s ease}
+  .house b{display:block;padding:4px 0 5px;font-size:11px;font-weight:500;line-height:1;color:#93A1AE}
+  .house[data-lit="true"] .wall{fill:#4A4B52} .house[data-lit="true"] .roof{fill:#6A5A4C}
+  .house[data-lit="true"] .pane{fill:#FFD27A}
+  .house[data-lit="true"] .halo{opacity:.55}
+  .house[data-lit="true"] b{color:#D9C08B}
+  .house .halo{opacity:0;fill:url(#halo);transition:opacity .6s ease}
+  .house .star{fill:#FFE9B8;opacity:0}
+  .house[data-perfect="true"] .star{opacity:1}
+  .house[data-now="true"] .door{fill:#E8B45C;animation:beckon 1.8s ease-in-out infinite}
+  .house .door{fill:#141C25}
+  .house:disabled{opacity:.55}
+  @keyframes beckon{50%{opacity:.35}}
+
+  /* ---- a puzzle ---- */
+  #play{flex:1;display:flex;flex-direction:column;animation:fade .3s ease both}
+  .where{text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:-2px 0 0}
+  .stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:10px 0}
+  #board{
+    display:block;width:min(100%,58vh);aspect-ratio:1;margin:0 auto;touch-action:none;border-radius:16px;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    box-shadow:0 0 0 1px #33424F,0 16px 36px rgba(0,0,0,.45);
+  }
+  .controls .ctrl:disabled{opacity:.45}
+
+  .veil{
+    position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:rgba(8,12,16,.66);animation:fade .3s ease both;
+  }
+  .page{
+    max-width:400px;width:100%;text-align:center;border-radius:18px;padding:22px 20px 18px;
+    background:linear-gradient(180deg,#25313D,#1A232C);border:1px solid #3A4A58;box-shadow:0 20px 50px rgba(0,0,0,.5);
+    animation:rise .45s cubic-bezier(.2,.9,.3,1.1) both;
+  }
+  .page .eyebrow{margin-top:6px}
+  .page h2{margin:4px 0 10px;font-size:22px;font-weight:300}
+  .page p{margin:0 0 10px;font-size:14px;line-height:1.55;color:#C9D2DA}
+  .page .acts{display:flex;gap:8px;margin-top:14px}
+  .page .ctrl{max-width:none}
+  .page svg{display:block;margin:0 auto}
+  .link{margin-top:10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:6px}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="./index.html">&larr; Arcade</a>
+  <button class="chip" id="totown" hidden>Town</button>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="halo"><stop offset="0" stop-color="#FFC65C" stop-opacity=".75"/><stop offset="1" stop-color="#FFC65C" stop-opacity="0"/></radialGradient>
+</defs></svg>
+
+<div id="town" hidden></div>
+
+<div id="play" hidden>
+  <div class="statline">
+    <span class="big" id="joined">0/0<span class="lbl">Lamps</span></span>
+    <span class="mid" id="label"></span>
+    <span class="big" id="lit">0%<span class="lbl">Lit</span></span>
+  </div>
+  <div class="where" id="where"></div>
+  <div class="stage">
+    <canvas id="board" aria-label="The street, seen from above. Drag from a lamp to its twin."></canvas>
+    <p class="howto" id="howto"></p>
+  </div>
+  <div class="controls">
+    <button class="ctrl" id="undo">Undo</button>
+    <button class="ctrl" id="hint">Hint</button>
+    <button class="ctrl" id="clear">Clear</button>
+  </div>
+</div>
+
+<div class="veil" id="veil" hidden></div>
+<p class="note" id="note" hidden>Storage is blocked here, so your progress won't be saved.</p>
+
+<script src="./sw-boot.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------------------------------------------------------------
+     THE PUZZLES
+
+     Join each lamp to its twin, and leave no cobble dark. Every board here
+     was made offline and counted: each has exactly one way to do that. A
+     board is written as the colour of each cobble in its finished state,
+     in reading order. No line ever brushes against itself, so the lamps
+     are simply the cobbles with one neighbour of their own colour and
+     nothing else has to be stored.
+     --------------------------------------------------------------------- */
+  var STORY = [
+    "aaaabcdddbcdebbceebcccccc",
+    "aaaaaabbbbcccccddddddeeee",
+    "abbbcaacccdaceedaccedaaae",
+    "aaabbacccbadbcbadbbbadddd",
+    "aabbbabbabaaaacdddccdeeee",
+    "aabccdabbcdadbcdddbcccccc",
+    "aaaaabbccdcbbcdccccdddddd",
+    "aaaaabbbbaccaaadcccdddddd",
+    "aaaaaaabbbccdbebcfdbeeefdbbbefdddeef",
+    "aaaaabacccabacdccbccdebbcddebfddeeff",
+    "aaaaaaabbbbaaacccadaeeeadaedeaddddea",
+    "aaaaaaabcdddabcdeeabccceaaafceffffcc",
+    "aaabbbacabdbacabdbccaddbcaadebaaeeeb",
+    "abbbbbabcccbabcdddaccdedaceeedaaeddd",
+    "aaaaaaabcccaabbbbadddebadaeebadaaaaa",
+    "aaabbbabbbcbabaccbaaacdbdcccdbdddddb",
+    "aaaaaabacccdabccecddbceecfdbfefffdbfffbbdbggggbbb",
+    "aaaaaaabcdddddbcdeeeebcdefffbcdeeefccddggfcggggff",
+    "aaabbbbacabdeeacaddfeacadefeacddefeacccefeaaaceee",
+    "aabbbbbcabdddbcabeedbcbbeddbcbeedfbbbegdfbeeeggff",
+    "abbccccabccdddabceeedabeedddabbbfffaffbbbfaafffff",
+    "aaaaaaaabbccddaabbccdeafbbbdeaffebdeaafebdeeeeedd",
+    "abbbbbcabdddbcaeeedbcaefedccaefedddaefeeedaafffed",
+    "aaaaabcadddabcadbdabcadbaabcaebbbbcaeeeeecaaaaaee",
+    "aaaaaaaaabbccddaaabbcdeafaabddeefgabfffefgabfhfefgaafhfffffffhhh",
+    "abbbbbbcabddddbcabeeebbcabefbbgcaaeffagchaeefagchaaaaacchhhhhhhh",
+    "aaabbbbcadabeebcadabfeccddaffecgdaafeecgdaeeeacgdaaaaaccdddddddd",
+    "aaabbbbbacabdeebacabdebbacdbdebfacdddebfaageeebfgagehhbfgggehbbf",
+    "aabbbbbbabbccccbabccdddbabcddeeeaccdfffeaffdfggeafddfgeeaffffggg",
+    "aaaaaaababbbbbbbabccccccaaaadddceffddcccefddfffgeffffefgeeeeeegg",
+    "abcccccdabcdeeedabcdddedbbcccdddbfffffffbbbbbbbfggggggbfgbbbbbbf",
+    "aabccddddabbcccddeebbbcddeccfbcddccffbcddcffbbcddccccccddddddddd",
+    "aaaaabbbbccddabeebcfdaabbebffdagggebfaaageeebfhhigeiibffhigeeibhfhiggeibhhhiiiiib",
+    "aaaabccccadeabbbbcadeefffbcadfffbfbcadfghbbbcadgghhcccadgiiccidadggiiiidadddddddd",
+    "aaaaabbbbacbbbbddbacccccdebaaaaecdeefffaecddefgffecceefggfeeeeffhgfffffffhhhhhhhh",
+    "aaabbbbbbacabddeebacabdeefbacabdggfbccaadhgfbcihadhgfbcihhhhgfbciiiccgfbcccccggff",
+    "aaaaabbbbacccabddbaceeaaedbacceeeedbaffffffdbafggggddbaagddddbbgagbbbbbhgggbhhhhh",
+    "aaaaabcccddddabeecdfffabeccdfgfabecgdfgffbecgdfgggbecgdfffgbeegdhhfgbbegddhfggggg",
+    "abbbbbbbbabcccdddbabcecccddabceeeccdabccfffcdabfffcfcdabbbbcccdagghbbhhdaaghhhhdd",
+    "aaaaaaaaaabcccccccabcddddddabccccccdabbbbeecdaaaabbecdffffeeeccfeeeegggceeccccccc"
+  ];
+  // for the night rounds: turned and flipped, so they last
+  var POOL = [
+    "abbbbbbabcccccabdddddbbdeeedbddefedbffffeebfggggg",
+    "aaabbbbcdabeebcdabbeecdafbbbcaaffffcggggggccccccc",
+    "abccccdabceecdabceccdabbddddafddgffafffggfaaaffff",
+    "aaaabbbacccccbacadddbaaadeebddddebbdfggeeedffgggg",
+    "aaabbbbabbbcccabdeeecabdeffcabdefgcbbdgggcdddcccc",
+    "aaabbbbaccbddbaecbbdbaecffbbeeccfbgebfffbgebbbbbg",
+    "aabbbbbcabccccccccddceeeedfceddddfcgggfffcgfffccc",
+    "aaaabbbaccaadbacedddbacedbbbcceddddffffggdfggggdd",
+    "aaaaaaabbbbbbabccccbbbbbdddbeeedbbbefedgggffedddg",
+    "aabbbccabbdddcabcccccbbceeffbccegfbbeeeggbbbbbbbb",
+    "aaaaaabcccccabcdddcabeffdcbbegfdcddegfdccdggfdddd",
+    "aabbbbbcaadeebccadefbgcaddfbgcaadfbgccadffggcaaaf",
+    "aaaaaaaabbbbccaaaaacdefggacdeffgacdedggaadedddddd",
+    "aaabbbbabbbccbbbdccbbdddceeedecceffdeeeefgdddgggg",
+    "abbbcccabcccdeabcffdeabcbfdebbcbfdebccbfdebbbbfde",
+    "aaaaabbacccabdcceeabdcbbeabdcbeebbdcbbbbffccccccf",
+    "abbccccabccdecaddddecadeeeecadddaccaaaaacffffffff",
+    "aaabbbbacaaddbaccadbbefceeeeefcccceefffffeeeeeeee",
+    "aaabbbbacaddddacadeedaceeeddaceffffacffccfaccccff",
+    "abbbcccaaabbbcdeaaabcdeefabcdfffbbcdfddddcdddcccc",
+    "abbbcccabdccecabdceecabdceffabdceefabdcceebbddddd",
+    "abbbbccabddbcbabbdbcbaabdbbbbbbdddebeefffebbeeeee",
+    "aaabbbbaccbccbaacddcbeacdfcbeacdfcbeacffcbeaccccb",
+    "abbbbbbabccdddabbceedaabcefdbabbeffbaabeefbbbbfff",
+    "aaaabcccabbbbddcabddddecabbfffecagffeeecagggggccahhcccchaahhhhhh",
+    "aaabbbbbacbbdddbccbddbbbcebdfgggeebdfghgedddffhgedeeeehgeeehhhhg",
+    "aaaaaaaaabbbcddaabebccdabbeeeedfbggggedfbhhheedfbeeeeddfeeddddff",
+    "aabbbbbbcabddddbcabbbbdbcaeefffbcaegfgfbcaegggffaaehhhhfhhhhffff",
+    "abbbcdeeaaabcdedffaacdedfghacdedfghacdddfghhccccfggggggcfffffffc",
+    "aaaaaabbacccdabeccfcdabecffcdbbecfdddbeecfdggbhhcffgbbhgcccggggg",
+    "abbccdddaabcddaaeabcdaafeaccdagfeacaaagfeacahfgfeacahfgfeaaahfff",
+    "aaaaaaaabbccccccbccdeeecbfgdegecbfgddggcbfggdhggbffgdhhgbbfggggg",
+    "aaaaabbbacccaddbccaaadeecaaffddecggfhhdecgcfhddecgcfhhhhcccffffh",
+    "aabbbcccdaaabcecddbbbeecfdbeeeccfdbbbbcgfddddbcgfhhhdbbgfhdddggg",
+    "aabcccccabbcddddabecdeedabeceefdabeeegffabbbbggfahggbbgfahhggggf",
+    "aaaaabbbabbbbbccaaaaddecfggahdeefgfahddefffahhdedddddddedeeeeeee",
+    "aaabbbacadabaaacadaaaeecadeeeeccadfffgggadddfffgahgdddfghhgggggg",
+    "aaaaabbbaccbbbddccbbeeedceeeefedeegggfedehhhgfedehgggeedeegddddd",
+    "aaaabbbbabbbbcdbabaeecddabaeccfdabaeggfdabaggffdabagffgdaaaggggd",
+    "abbbbbbbaacccccbdaceeeccdacefeefdaceffffdaeeaaaadaeaaggadaaaggaa",
+    "aaaaaabbaccccabdccefaabdeeefabbdeddfaffdddgfaafddggffffddddddddd",
+    "aaaaaaababbbbbbbabccddddabcedfffaacedfgfcaceddgfcccefggfeeeeffff",
+    "aaaaaaaaabbcdddabbccdeddbccddeedbcffffedbcfggfedbffbgfedbbbbgfed",
+    "aaaaabbbacddaaabacdeeffbccddeefbcffdddffccfffddfgcccffffgggccccc",
+    "aabbbcccabbaacdcaaaaccdceeeecddccccecdccffcccddgdfffffdgdddddddg",
+    "aaabbbbbabbbccccabcccadcaccaaadcaaaadddceeecccccefecggggeffccccc",
+    "abcccdddabbbccccaaabbbbbeeaafffbeggffgffegffggefeggggeefeeeeeeff",
+    "aaabbbbbabbbccdbabeeecddabbfeccdagffedcdagfgedcdagggedddaaaaaaaa",
+    "aaaaaaabbccccddabecffffdabecgggfdabecghgfdaeecghggdaeicghhhdaeiggddddaeieeeeeeeei",
+    "aabbbcccdabbcbcecdabeccceedabeffggedabehfgfeeabehfffieabehhhhieabeeiiiieabbeeeeee",
+    "aabccccccabbcddddcaaacdccdceeacdfcdceggcdfcccegccdffhhggciddffhgcciiggfhggggggffh",
+    "aaaaaabbbcccbbbbddcecccfffdceeecfgfdcchecfgfdhcheffggdhchedddgdhhhedidgdiiiiiiddd",
+    "aaaabbbbbaccabddddacaabdeedaccfffegdaacfhfegggaafhfiiggfafhiihggfffhhhhgggggggggg",
+    "abbbbbbcdabeeeebcdaeebbbbcdaebbfgccdaehhfggddaeihffgggaeiiiffffaeeeiiiifaaaeeeeif",
+    "aabbbbccdeabeebbcdeaaaeebcdeeeaaefccggeeeeffcghhhhhhffgiiiiihhfgffffffffggggggggg",
+    "aaaabcdddabbbbcdedabffccdedbbfccgdedbffcggdeebfhcgiddebfhcgiidebfhcgeiieffhcgeeee",
+    "aaaaaaaabaccccccabccddaaaabeeedabbbbefeaaggffefeeggffheffefffiheifffiiiheiiiiihhh",
+    "aaaaaaaaaabbccccddaabcddccdeebbbdfcdegggbdffdeeebbddfdhiiiiidfdhhhhhidfdiiiiiiddd",
+    "aabbbbbbbabbccddebabfgcdeebabfgbbbbbabfgbhhhhabfghhiihabfgiiihhabfgihhhgbbfgggggg",
+    "abbbbbbbbabccccccbabcdeeeccabcdeffffabcdefggfabddeggffabbbehhhhaaaaeeeeeiiiiiiiii",
+    "aaaaaabbcadddeabccadfdeeeeeadfdddddeadffghheeaddfgheehagggghhhhaiiiiiiiiaaaaaaaai",
+    "abbbbbccdabeeebcddabffebcccabfeebbbcabfegggbcabffghhbcabbfgghhcagbbbgiccagggggiii",
+    "aaaaaaaaabccccdddabceecdfdabeeccdfdabeccddfddbecddgffdbeccggdfdbeecghdddbbbcchhhh",
+    "aaabbbcccadaaabceeadbbabccefddbabbbeffdbaaabbgffbbbaabggfffbbabhgggffbbbhhhggffff",
+    "aaaaabbbbacccabdeeacfcaaddefffccccdefeeeeecdefeggggcdefeeeegcdefhhhegcdefffheeeee",
+    "aaaabbbbcadeaaaabcddeebbbbcdfgecccccdfgecggggdfgeeehhgdfghheehgdfgghhhhgdffgggggg",
+    "aaaaaabccaddddabceadfffabceadddfabceaggffabceaagfaabcegagfhhbceggghhbbceeeeeeeeee",
+    "abbbbbbbbabccccccbabcddddcbabccceeebabbaaefebaabbaeffbeaaaaegffeeeeeeggfhhhhhhhgf",
+    "aaaaaaaaaabbbccccabbcccdddabccdddedabcddeeedabcdfgggdabbdffaggahbbbfaagahhhhffaaa",
+    "aaabbbccdabbbebbcdabeeefbcdabeaffbbdabeafggbdabeaagbbdabbhagbddahhhagbbbaaaaagggb"
+  ];
+
+  var STREETS = [
+    { name:"Cobble Lane",    line:"Where the lamplighters have always lived.",
+      intro:"Start at home, on Cobble Lane. The lanes are short here. Put your finger on a lamp and draw its light along the cobbles to the lamp that matches.",
+      outro:"Mrs Alder opens her shutters and waves. One street awake, four to go." },
+    { name:"Harbour Row",    line:"The boats cannot come in without it.",
+      intro:"Down at the harbour the fishing boats are waiting beyond the wall, too wary to come in without lights.",
+      outro:"One after another the boats turn for home. Somebody presses a warm bun into your hand." },
+    { name:"Market Square",  line:"Ten stalls and not a candle between them.",
+      intro:"The square is wide and the lines run long. Look to the corners first - light can only pass through them one way.",
+      outro:"The stallholders light their braziers from your pole. The square smells of chestnuts." },
+    { name:"Clock Hill",     line:"The clock stopped when the lamps did.",
+      intro:"The old clock has not struck since the storm. Its keeper says it will not start in the dark.",
+      outro:"High above you something clicks, and turns, and strikes eleven." },
+    { name:"The Long Bridge", line:"The last lamps in Hollowmere.",
+      intro:"Only the bridge is left: the longest run in town, and the one your grandfather always saved until the end.",
+      outro:"" }
+  ];
+  var PROLOGUE = { eyebrow:"Hollowmere", title:"The night the lamps went out", art:true, text:[
+    "On the longest night of the year a storm came over the hill and blew out every lamp in town.",
+    "Your grandfather has lit them for fifty winters, but his knees are not what they were. He hands you the long pole.",
+    "\u201CEvery flame has a twin,\u201D he says. \u201CRun the light from one to the other, and leave no cobble dark.\u201D"] };
+  var EPILOGUE = { eyebrow:"Hollowmere", title:"Morning", art:true, text:[
+    "The last lamp catches. From the middle of the bridge you can see all of it: the lane, the harbour, the square, the hill, every window gold.",
+    "Your grandfather is waiting on the far side with two mugs of tea. \u201CKeep the pole,\u201D he says.",
+    "There will be a round to do tomorrow night, and the night after that."] };
+  var PER = 8, TOTAL = STREETS.length * PER;
+
+  // colour, and a mark for anybody the colours are no help to
+  var FLAMES = [
+    { c:"#F0604F", m:"dot" }, { c:"#4C9BEF", m:"square" }, { c:"#F4CF57", m:"tri" },
+    { c:"#5CC775", m:"diamond" }, { c:"#B47BE8", m:"plus" }, { c:"#F5934A", m:"ring" },
+    { c:"#4FD3CF", m:"bar" }, { c:"#F08FC0", m:"cross" }, { c:"#C9D3DC", m:"star" }
+  ];
+
+  function el(id){ return document.getElementById(id); }
+
+  /* ---------------------------------------------------------------- boards */
+  function parse(s){
+    var N = Math.round(Math.sqrt(s.length)), sol = [], ends = [], i, k = 0;
+    for(i = 0; i < s.length; i++){ sol[i] = s.charCodeAt(i) - 97; k = Math.max(k, sol[i] + 1); }
+    for(i = 0; i < k; i++) ends.push([]);
+    for(i = 0; i < s.length; i++)
+      if(around(N, i).filter(function(j){ return sol[j] === sol[i]; }).length === 1) ends[sol[i]].push(i);
+    return { N:N, sol:sol, ends:ends, K:k };
+  }
+  function around(N, i){
+    var o = [], c = i % N;
+    if(i >= N) o.push(i - N);
+    if(i < N * (N - 1)) o.push(i + N);
+    if(c) o.push(i - 1);
+    if(c < N - 1) o.push(i + 1);
+    return o;
+  }
+  function touching(N, a, b){
+    var d = Math.abs(a - b);
+    return d === N || (d === 1 && ((a / N) | 0) === ((b / N) | 0));
+  }
+  function mulberry(a){
+    return function(){
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  /* Night round n: one of the spare boards, one of its eight turns and
+     mirrorings, so 560 rounds before any comes back the same way up. They
+     come in a fixed order, so a round can be left and found again. */
+  function nightBoard(n){
+    var s = POOL[((n - 1) * 37) % POOL.length], N = Math.round(Math.sqrt(s.length)), turn = Math.floor((n - 1) / POOL.length) + n;
+    var out = [];
+    for(var r = 0; r < N; r++) for(var c = 0; c < N; c++){
+      var a = r, b = c, t;
+      if(turn & 1){ t = a; a = b; b = t; }
+      if(turn & 2) a = N - 1 - a;
+      if(turn & 4) b = N - 1 - b;
+      out.push(s.charAt(a * N + b));
+    }
+    return out.join("");
+  }
+  function boardFor(n){ return n <= TOTAL ? STORY[n - 1] : nightBoard(n - TOTAL); }
+  function title(n){ return n <= TOTAL ? STREETS[Math.floor((n - 1) / PER)].name + " \u00b7 No. " + ((n - 1) % PER + 1) : "Night round " + (n - TOTAL); }
+
+  /* ----------------------------------------------------------------- state */
+  var KEY = "arcade.lamplight.v1";
+  var st = { open:1, done:{}, seen:{}, level:0, lines:null, strokes:0, hinted:false };
+  var storable = true;
+  function save(){
+    if(level) st.lines = finished || !lines.some(function(l){ return l.cells.length > 1; }) ? null : lines.map(function(l){ return l.cells.slice(); });
+    try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){ storable = false; el("note").hidden = false; }
+  }
+  function load(){
+    try{
+      var o = JSON.parse(localStorage.getItem(KEY));
+      if(o && o.open >= 1){ for(var k in st) if(o[k] !== undefined) st[k] = o[k]; }
+    }catch(e){}
+  }
+
+  var level = 0, B = null, lines = [], home = {}, past = [], finished = false;
+
+  /* A line is two things: `cells`, the truth, and `trail`, what is drawn.
+     The drawn end (`at`, in cobbles along the trail) is always travelling
+     towards the true one, which is what makes the light run along the
+     street instead of appearing square by square. */
+  function newLine(k){ return { k:k, cells:[], trail:[], at:0, tipX:0, tipY:0, wave:-1, joinedAt:0 }; }
+
+  function lampAt(i){ return home[i] === undefined ? -1 : home[i]; }
+  function lineAt(i){
+    for(var k = 0; k < lines.length; k++) if(lines[k].cells.indexOf(i) >= 0) return k;
+    return -1;
+  }
+  function joined(l){ return l.cells.length > 1 && lampAt(l.cells[l.cells.length - 1]) === l.k; }
+  function litCount(){
+    var seen = {}, n = 0;
+    lines.forEach(function(l){ if(l.cells.length > 1) l.cells.forEach(function(i){ if(!seen[i]){ seen[i] = 1; n++; } }); });
+    return n;
+  }
+
+  // point the drawing at a new truth, keeping whatever they still share
+  function setCells(l, cells){
+    var same = 0;
+    while(same < cells.length && same < l.trail.length && cells[same] === l.trail[same]) same++;
+    var wasJoined = joined(l);
+    if(same < cells.length){
+      if(l.trail.length > same && l.at > Math.max(0, same - 1) + 0.02){
+        // it now turns off the way it was drawn: leave the old end to fade back
+        embers.push({ k:l.k, trail:l.trail.slice(), from:Math.max(0, same - 1), at:l.at });
+        l.at = Math.max(0, same - 1);
+      }
+      l.trail = cells.slice();
+    }
+    // merely shortened, the trail stays until the light has drawn back along it
+    l.cells = cells;
+    if(!wasJoined && joined(l)) l.pending = true;
+    wake();
+  }
+
+  /* ----------------------------------------------------------------- level */
+  function startLevel(n, keep){
+    level = st.level = n;
+    B = parse(boardFor(n));
+    home = {};
+    B.ends.forEach(function(e, k){ home[e[0]] = k; home[e[1]] = k; });
+    lines = B.ends.map(function(e, k){ return newLine(k); });
+    embers = []; sparks = []; past = []; finished = false; drag = null; dawn = 0;
+    glow = new Float32Array(B.N * B.N); tint = new Array(B.N * B.N);
+    if(keep && legal(keep)) keep.forEach(function(c, k){ lines[k].cells = c.slice(); lines[k].trail = c.slice(); lines[k].at = Math.max(0, c.length - 1); });
+    else { st.strokes = 0; st.hinted = false; }
+    opened = performance.now();
+    el("where").textContent = title(n);
+    el("label").textContent = B.N + " \u00d7 " + B.N;
+    el("howto").textContent = n <= 3 ? "Drag from a lamp to the one that matches. Lines cannot cross, and every cobble has to be lit."
+      : n <= TOTAL ? "Every cobble has to be lit." : "Every lamp, every cobble, every night.";
+    show("play");
+    status();
+    save();
+    wake();
+  }
+  // a saved street that does not fit this board is not worth arguing with
+  function legal(keep){
+    if(!keep || keep.length !== B.K) return false;
+    var seen = {};
+    return keep.every(function(c, k){
+      return !c.length || (lampAt(c[0]) === k && c.every(function(i, j){
+        if(seen[i] || (lampAt(i) >= 0 && lampAt(i) !== k) || (j && !touching(B.N, c[j - 1], i))) return false;
+        seen[i] = 1;
+        return true;
+      }));
+    });
+  }
+
+  function status(){
+    var j = lines.filter(joined).length;
+    el("joined").firstChild.nodeValue = j + "/" + B.K;
+    el("lit").firstChild.nodeValue = Math.floor(litCount() / (B.N * B.N) * 100) + "%";
+    el("undo").disabled = !past.length || finished;
+    el("clear").disabled = finished || !lines.some(function(l){ return l.cells.length > 1; });
+    el("hint").disabled = finished;
+  }
+  function remember(){
+    past.push(lines.map(function(l){ return l.cells.slice(); }));
+    if(past.length > 60) past.shift();
+  }
+  function settled(){
+    status();
+    save();
+    if(!finished && lines.every(joined)){
+      if(litCount() === B.N * B.N) win();
+      else el("howto").textContent = "Every lamp is lit, but " + (B.N * B.N - litCount()) + " cobbles are still dark. The lines have to use the whole street.";
+    }
+  }
+  function win(){
+    finished = true;
+    var perfect = !st.hinted && st.strokes <= B.K, first = !st.done[level];
+    st.done[level] = Math.max(st.done[level] || 0, perfect ? 2 : 1);
+    st.open = Math.max(st.open, level + 1);
+    status();
+    save();
+    // the light runs down every line in turn before anything covers it
+    lines.forEach(function(l, k){ l.waveAt = performance.now() + 380 + k * 70; });
+    wake();
+    var here = level;
+    setTimeout(function(){ if(finished && level === here && !el("play").hidden) result(perfect, first); }, CALM ? 300 : 1500 + B.K * 60);
+  }
+
+  /* ----------------------------------------------------------------- input
+
+     The line follows the finger cobble by cobble. A quick flick can pass
+     several between two events, so the path from the last point to this one
+     is walked rather than sampled, and a corner cut by the finger is taken
+     round whichever way is free. Lines it runs over are pushed back, and
+     come back by themselves if it withdraws before letting go.
+     ------------------------------------------------------------------------ */
+  var canvas = el("board"), ctx = canvas.getContext("2d"), drag = null, S = 0, U = 0;
+
+  function spot(e){
+    var b = canvas.getBoundingClientRect();
+    return { x:(e.clientX - b.left - PAD * b.width / S) / (b.width / S * U), y:(e.clientY - b.top - PAD * b.width / S) / (b.width / S * U) };
+  }
+  function cellAt(p){
+    var c = Math.floor(p.x), r = Math.floor(p.y);
+    return c < 0 || r < 0 || c >= B.N || r >= B.N ? -1 : r * B.N + c;
+  }
+  function centre(i){ return { x:i % B.N + 0.5, y:((i / B.N) | 0) + 0.5 }; }
+
+  // what a finger here means to pick up: exactly, or the nearest thing in reach
+  function grab(p){
+    var i = cellAt(p);
+    if(i >= 0 && (lampAt(i) >= 0 || lineAt(i) >= 0)) return i;
+    var best = -1, bd = 0.95;
+    for(var j = 0; j < B.N * B.N; j++){
+      var tip = lines.some(function(l){ return l.cells.length > 1 && !joined(l) && l.cells[l.cells.length - 1] === j; });
+      if(lampAt(j) < 0 && !tip) continue;
+      var c = centre(j), d = Math.hypot(c.x - p.x, c.y - p.y);
+      if(d < bd){ bd = d; best = j; }
+    }
+    return best;
+  }
+
+  canvas.addEventListener("pointerdown", function(e){
+    if(finished || drag || !B) return;
+    e.preventDefault();
+    var p = spot(e), i = grab(p);
+    if(i < 0) return;
+    try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+    remember();
+    var lamp = lampAt(i), k = lamp >= 0 ? lamp : lineAt(i), l = lines[k];
+    var before = l.cells.slice(), others = lines.map(function(o){ return o.cells.slice(); });
+    others[k] = [];
+    drag = { id:e.pointerId, k:k, others:others, p:p, finger:p, before:before, moved:false, start:i };
+    // a line already there is only cut back once the finger sets off, so a
+    // stray tap costs nothing
+    if(l.cells.length < 2) setCells(l, [i]);
+    else drag.base = lamp >= 0 ? [i] : l.cells.slice(0, l.cells.indexOf(i) + 1);
+    held = i; grip = grip || 0.001;
+    status();
+    wake();
+  });
+
+  canvas.addEventListener("pointermove", function(e){
+    if(!drag || e.pointerId !== drag.id) return;
+    var list = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+    (list && list.length ? list : [e]).forEach(function(ev){ reach(spot(ev)); });
+    drag.finger = spot(e);
+    status();
+    wake();
+  });
+  function reach(p){
+    var from = drag.p, n = Math.max(1, Math.ceil(Math.hypot(p.x - from.x, p.y - from.y) / 0.2));
+    for(var s = 1; s <= n; s++){
+      var i = cellAt({ x:from.x + (p.x - from.x) * s / n, y:from.y + (p.y - from.y) * s / n });
+      if(i >= 0) enter(i);
+    }
+    drag.p = p;
+  }
+  function enter(i){
+    var l = lines[drag.k];
+    if(drag.base){
+      if(i === drag.start) return;
+      var base = drag.base;
+      drag.base = null;
+      setCells(l, base);
+    }
+    var cells = l.cells, tip = cells[cells.length - 1];
+    if(i === tip) return;
+    drag.moved = true;
+    var had = cells.indexOf(i);
+    if(had >= 0){ change(cells.slice(0, had + 1)); return; }      // back along itself
+    if(joined(l)) return;                                         // arrived: nowhere further to go
+    if(touching(B.N, tip, i)){ if(allowed(i)) change(cells.concat(i)); return; }
+    var way = detour(tip, i, cells);
+    if(way) change(cells.concat(way));
+  }
+  function allowed(i){ var h = lampAt(i); return h < 0 || h === drag.k; }
+  // the shortest way round to somewhere the finger has skipped to
+  function detour(from, to, cells){
+    if(!allowed(to)) return null;
+    var q = [[from]], seen = {};
+    cells.forEach(function(i){ seen[i] = 1; });
+    while(q.length){
+      var w = q.shift(), near = around(B.N, w[w.length - 1]);
+      for(var a = 0; a < near.length; a++){
+        var j = near[a];
+        if(seen[j]) continue;
+        if(j === to) return w.slice(1).concat(j);
+        if(lampAt(j) >= 0 || drag.others.some(function(o){ return o.indexOf(j) >= 0; })) continue;
+        seen[j] = 1;
+        if(w.length < 4) q.push(w.concat(j));
+      }
+    }
+    return null;
+  }
+  function change(cells){
+    setCells(lines[drag.k], cells);
+    // everyone else is as they were, up to where this line now crosses them
+    drag.others.forEach(function(o, k){
+      if(k === drag.k) return;
+      var cut = o.length;
+      for(var j = 0; j < o.length; j++) if(cells.indexOf(o[j]) >= 0){ cut = j; break; }
+      if(lines[k].cells.length !== cut) setCells(lines[k], o.slice(0, cut));
+    });
+  }
+
+  function drop(e){
+    if(!drag || e.pointerId !== drag.id) return;
+    var d = drag, l = lines[d.k];
+    drag = null;
+    if(l.cells.length < 2) setCells(l, []);
+    lines.forEach(function(o){ if(o.cells.length < 2 && o.cells.length) setCells(o, []); });
+    var same = JSON.stringify(past[past.length - 1]) === JSON.stringify(lines.map(function(o){ return o.cells; }));
+    if(same) past.pop();
+    else if(d.moved) st.strokes++;
+    settled();
+    wake();
+  }
+  canvas.addEventListener("pointerup", drop);
+  canvas.addEventListener("pointercancel", drop);
+
+  el("undo").onclick = function(){
+    if(finished || drag || !past.length) return;
+    past.pop().forEach(function(c, k){ setCells(lines[k], c); });
+    settled();
+  };
+  el("clear").onclick = function(){
+    if(finished || drag) return;
+    remember();
+    lines.forEach(function(l){ setCells(l, []); });
+    settled();
+  };
+  /* A hint lays one whole line where it belongs - a wrong one if there is
+     one, otherwise one not yet drawn - and moves aside whatever is in it. */
+  el("hint").onclick = function(){
+    if(finished || drag) return;
+    var want = B.ends.map(function(e, k){ return solved(k); }), pick = -1;
+    var right = lines.map(function(l, k){ return joined(l) && l.cells.slice().sort().join() === want[k].slice().sort().join(); });
+    for(var k = 0; k < B.K; k++) if(!right[k] && (pick < 0 || (lines[k].cells.length > 1 && lines[pick].cells.length < 2))) pick = k;
+    if(pick < 0) return;
+    remember();
+    st.hinted = true;
+    lines.forEach(function(l, k){
+      if(k === pick) return;
+      var cut = l.cells.length;
+      for(var j = 0; j < l.cells.length; j++) if(want[pick].indexOf(l.cells[j]) >= 0){ cut = j; break; }
+      if(cut < l.cells.length) setCells(l, cut < 2 ? [] : l.cells.slice(0, cut));
+    });
+    setCells(lines[pick], want[pick]);
+    settled();
+  };
+  function solved(k){
+    var w = [B.ends[k][0]], last = -1;
+    while(w[w.length - 1] !== B.ends[k][1]){
+      var i = w[w.length - 1];
+      var j = around(B.N, i).filter(function(x){ return x !== last && B.sol[x] === k; })[0];
+      last = i;
+      w.push(j);
+    }
+    return w;
+  }
+
+  /* --------------------------------------------------------------- drawing
+
+     One canvas, redrawn only while something is moving. Everything that
+     moves does so by closing a share of the distance left each instant,
+     measured in time and not in frames, so it runs the same on any screen
+     and a change of mind half-way is just a new place to be heading.
+     ------------------------------------------------------------------------ */
+  var CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var PAD = 9, embers = [], sparks = [], glow = null, tint = [], held = -1, grip = 0, opened = 0, dawn = 0;
+  var running = false, lastT = 0;
+
+  function size(){
+    var w = canvas.getBoundingClientRect().width;
+    if(!w || !B) return;
+    var k = Math.min(window.devicePixelRatio || 1, 3);
+    S = w; U = (S - PAD * 2) / B.N;
+    if(canvas.width !== Math.round(w * k)){ canvas.width = canvas.height = Math.round(w * k); }
+    ctx.setTransform(canvas.width / w, 0, 0, canvas.width / w, 0, 0);
+  }
+  function wake(){ if(!running && B){ running = true; lastT = performance.now(); requestAnimationFrame(frame); } }
+  function ease(rate, dt){ return CALM ? 1 : 1 - Math.exp(-rate * dt); }
+  function rgba(hex, a){
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")";
+  }
+
+  // the drawn part of a trail, as points: whole cobbles, then a part of one
+  function points(trail, from, to){
+    var out = [], i, a = Math.floor(from), n = trail.length - 1;
+    to = Math.min(to, n);
+    function at(v){
+      var k = Math.min(n, Math.floor(v)), f = v - k, p = centre(trail[k]);
+      if(f <= 0 || k >= n) return p;
+      var q = centre(trail[k + 1]);
+      return { x:p.x + (q.x - p.x) * f, y:p.y + (q.y - p.y) * f };
+    }
+    out.push(at(from));
+    for(i = a + 1; i < to; i++) out.push(centre(trail[i]));
+    if(to > from) out.push(at(to));
+    return out;
+  }
+  // corners are rounded, and tighten to nothing as the end draws near them
+  function trace(pts){
+    ctx.beginPath();
+    ctx.moveTo(PAD + pts[0].x * U, PAD + pts[0].y * U);
+    for(var i = 1; i < pts.length - 1; i++){
+      var a = pts[i - 1], b = pts[i], c = pts[i + 1];
+      var r = Math.min(0.42, Math.hypot(b.x - a.x, b.y - a.y) * (i > 1 ? 0.5 : 1), Math.hypot(c.x - b.x, c.y - b.y) * (i < pts.length - 2 ? 0.5 : 1));
+      ctx.arcTo(PAD + b.x * U, PAD + b.y * U, PAD + c.x * U, PAD + c.y * U, r * U);
+    }
+    var z = pts[pts.length - 1];
+    ctx.lineTo(PAD + z.x * U, PAD + z.y * U);
+  }
+  function rope(pts, colour, alpha, thin){
+    if(pts.length < 2) return;
+    var w = U * 0.3 * (thin || 1);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    trace(pts);
+    ctx.globalAlpha = alpha;
+    // a glow built from faint, widening strokes: a canvas blur is far slower
+    for(var g = 0; g < 6; g++){ ctx.strokeStyle = rgba(colour, 0.055 + (5 - g) * 0.006); ctx.lineWidth = w * (1.25 + g * 0.27); ctx.stroke(); }
+    ctx.strokeStyle = colour; ctx.lineWidth = w; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.34)"; ctx.lineWidth = w * 0.26; ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function mark(m, x, y, r){
+    ctx.fillStyle = ctx.strokeStyle = "rgba(20,27,35,.62)"; ctx.lineWidth = r * 0.42; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath();
+    if(m === "dot"){ ctx.arc(x, y, r * 0.62, 0, 7); ctx.fill(); }
+    else if(m === "ring"){ ctx.arc(x, y, r * 0.66, 0, 7); ctx.stroke(); }
+    else if(m === "square"){ ctx.rect(x - r * 0.58, y - r * 0.58, r * 1.16, r * 1.16); ctx.fill(); }
+    else if(m === "tri"){ ctx.moveTo(x, y - r * 0.8); ctx.lineTo(x + r * 0.78, y + r * 0.56); ctx.lineTo(x - r * 0.78, y + r * 0.56); ctx.fill(); }
+    else if(m === "diamond"){ ctx.moveTo(x, y - r * 0.88); ctx.lineTo(x + r * 0.72, y); ctx.lineTo(x, y + r * 0.88); ctx.lineTo(x - r * 0.72, y); ctx.fill(); }
+    else if(m === "plus"){ ctx.moveTo(x - r * 0.74, y); ctx.lineTo(x + r * 0.74, y); ctx.moveTo(x, y - r * 0.74); ctx.lineTo(x, y + r * 0.74); ctx.stroke(); }
+    else if(m === "cross"){ var d = r * 0.54; ctx.moveTo(x - d, y - d); ctx.lineTo(x + d, y + d); ctx.moveTo(x + d, y - d); ctx.lineTo(x - d, y + d); ctx.stroke(); }
+    else if(m === "bar"){ ctx.moveTo(x - r * 0.72, y); ctx.lineTo(x + r * 0.72, y); ctx.stroke(); }
+    else { for(var i = 0; i < 10; i++){ var q = i % 2 ? r * 0.42 : r * 0.98, a = -Math.PI / 2 + i * Math.PI / 5; ctx[i ? "lineTo" : "moveTo"](x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.fill(); }
+  }
+
+  function frame(now){
+    running = false;
+    if(!B || el("play").hidden) return;
+    size();
+    if(!S) return;
+    var dt = Math.min(0.05, Math.max(0, now - lastT) / 1000), busy = !!drag, N = B.N, i;
+    lastT = now;
+
+    // ---- move everything on
+    lines.forEach(function(l){
+      var goal = Math.max(0, l.cells.length - 1), mine = drag && drag.k === l.k && !drag.base, gap = goal - l.at;
+      // close enough to a finger to feel attached to it, slower when it is
+      // running a long way by itself
+      var step = gap * ease(mine ? 26 : 15, dt), top = (mine ? 60 : 34) * dt;
+      if(!CALM) step = Math.max(-top, Math.min(top, step));
+      l.at += step;
+      if(Math.abs(goal - l.at) < 0.004) l.at = goal; else busy = true;
+      if(l.at <= goal + 0.001 && l.trail.length > l.cells.length) l.trail = l.cells.slice();
+
+      // the end leans towards the finger, as far as it could actually go
+      var tx = 0, ty = 0;
+      if(mine && !joined(l) && l.cells.length){
+        var c = centre(l.cells[l.cells.length - 1]), dx = drag.finger.x - c.x, dy = drag.finger.y - c.y;
+        if(Math.abs(dx) > Math.abs(dy)) dy *= 0.25; else dx *= 0.25;
+        tx = Math.max(-0.42, Math.min(0.42, dx)); ty = Math.max(-0.42, Math.min(0.42, dy));
+      }
+      // it is only shown at the very end of the line, so it fades out while catching up
+      var near = Math.max(0, 1 - Math.abs(goal - l.at) * 1.5);
+      l.tipX += (tx * near - l.tipX) * ease(24, dt); l.tipY += (ty * near - l.tipY) * ease(24, dt);
+      if(Math.abs(l.tipX) + Math.abs(l.tipY) > 0.002) busy = true;
+
+      if(l.pending && goal - l.at < 0.25){
+        l.pending = false; l.joinedAt = now;
+        if(!joined(l)) l.joinedAt = 0;
+        else if(!finished) l.waveAt = now;
+      }
+      if(l.waveAt && now >= l.waveAt){ l.wave = 0; l.waveAt = 0; }
+      if(l.waveAt) busy = true;
+      if(l.wave >= 0){
+        l.wave += dt * Math.max(13, l.cells.length * 1.5);
+        if(l.wave > l.cells.length + 3 || !joined(l)) l.wave = -1; else busy = true;
+      }
+      if(l.joinedAt && now - l.joinedAt < 620) busy = true;
+    });
+    embers = embers.filter(function(m){
+      m.at += (m.from - m.at) * ease(11, dt) - 1.5 * dt;
+      return m.at > m.from + 0.03 && !CALM;
+    });
+    if(embers.length) busy = true;
+
+    // ---- the street
+    ctx.fillStyle = "#141C25";
+    ctx.fillRect(0, 0, S, S);
+    var want = {};
+    lines.forEach(function(l){
+      if(l.at < 0.05 && l.cells.length < 2) return;
+      l.trail.forEach(function(c, j){ if(j <= l.at + 0.45) want[c] = l.k; });
+    });
+    var since = now - opened;
+    if(since < 960) busy = true;
+    grip += ((drag && drag.start === held ? 1 : 0) - grip) * ease(20, dt);
+    if(grip > 0.01 && grip < 0.99) busy = true;
+    if(finished){ dawn += (1 - dawn) * ease(2.2, dt); if(dawn < 0.99) busy = true; }
+    for(i = 0; i < N * N; i++){
+      var to = want[i] === undefined ? 0 : 1;
+      if(to) tint[i] = want[i];
+      glow[i] += (to - glow[i]) * ease(to ? 12 : 7, dt);
+      if(Math.abs(to - glow[i]) < 0.01) glow[i] = to; else busy = true;
+      // the cobbles come up from the middle as a level opens
+      var cx = i % N, cy = (i / N) | 0, away = Math.hypot(cx - (N - 1) / 2, cy - (N - 1) / 2) / N;
+      var up = CALM ? 1 : Math.min(1, Math.max(0, (since - away * 420) / 320)); up = 1 - Math.pow(1 - up, 3);
+      var g = U * 0.045 + (1 - up) * U * 0.2, x = PAD + cx * U + g, y = PAD + cy * U + g, w = U - g * 2;
+      ctx.globalAlpha = up;
+      ctx.fillStyle = (cx + cy) % 2 ? "#202B37" : "#1D2732";
+      round(x, y, w, U * 0.17); ctx.fill();
+      if(glow[i] > 0.004){ ctx.fillStyle = rgba(FLAMES[tint[i]].c, 0.2 * glow[i] + 0.12 * dawn); round(x, y, w, U * 0.17); ctx.fill(); }
+      ctx.globalAlpha = 1;
+    }
+
+    // ---- the light
+    embers.forEach(function(m){ rope(points(m.trail, m.from, m.at), FLAMES[m.k].c, 0.55); });
+    lines.forEach(function(l){
+      if(!l.trail.length) return;
+      var pts = points(l.trail, 0, l.at), z = pts[pts.length - 1], tip = Math.hypot(l.tipX, l.tipY);
+      if(tip > 0.01) pts.push({ x:z.x + l.tipX, y:z.y + l.tipY });
+      rope(pts, FLAMES[l.k].c, 1);
+      if(l.wave >= 0){
+        var a = Math.max(0, l.wave - 2.2), b = Math.min(l.cells.length - 1, l.wave);
+        if(b > a){
+          trace(points(l.trail, a, b));
+          ctx.strokeStyle = "rgba(255,255,255," + 0.75 * Math.min(1, (l.cells.length + 3 - l.wave) / 3) + ")"; ctx.lineWidth = U * 0.17; ctx.stroke();
+        }
+      }
+    });
+
+    // ---- the lamps, over the ends of the lines
+    B.ends.forEach(function(e, k){
+      var l = lines[k], f = FLAMES[k], on = joined(l) && !l.pending;
+      e.forEach(function(c, side){
+        var p = centre(c), x = PAD + p.x * U, y = PAD + p.y * U, r = U * 0.33;
+        var pop = 1, since2 = since - 240 - ((c * 7) % 11) * 26;
+        if(!CALM && since2 < 420){ var u = Math.max(0, Math.min(1, since2 / 420)); pop = Math.max(0, 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2)); }
+        if(held === c) pop *= 1 + 0.15 * grip;
+        if(l.joinedAt){ var j = (now - l.joinedAt) / 620; if(j < 1 && !CALM) pop *= 1 + Math.sin(j * Math.PI * 3) * 0.2 * (1 - j); }
+        r *= pop;
+        if(r <= 0) return;
+        var halo = r * (on || (drag && drag.k === k) ? 2.35 : 1.75), h = ctx.createRadialGradient(x, y, r * 0.6, x, y, halo);
+        h.addColorStop(0, rgba(f.c, on ? 0.5 : 0.28)); h.addColorStop(1, rgba(f.c, 0));
+        ctx.fillStyle = h; ctx.beginPath(); ctx.arc(x, y, halo, 0, 7); ctx.fill();
+        ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+        var sh = ctx.createRadialGradient(x - r * 0.3, y - r * 0.4, 0, x, y, r);
+        sh.addColorStop(0, "rgba(255,255,255," + (on ? 0.62 : 0.4) + ")"); sh.addColorStop(0.7, "rgba(255,255,255,0)");
+        ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+        mark(f.m, x, y, r * 0.52);
+      });
+      // a ring goes out from both lamps as they meet
+      if(l.joinedAt && now - l.joinedAt < 560 && !CALM){
+        var t = (now - l.joinedAt) / 560;
+        e.forEach(function(c){
+          var p = centre(c);
+          ctx.strokeStyle = rgba(f.c, 0.7 * (1 - t)); ctx.lineWidth = U * 0.07 * (1 - t);
+          ctx.beginPath(); ctx.arc(PAD + p.x * U, PAD + p.y * U, U * (0.34 + 0.55 * (1 - Math.pow(1 - t, 3))), 0, 7); ctx.stroke();
+        });
+      }
+    });
+
+    if(busy){ running = true; requestAnimationFrame(frame); }
+  }
+  function round(x, y, w, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + w, r); ctx.arcTo(x + w, y + w, x, y + w, r);
+    ctx.arcTo(x, y + w, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* ----------------------------------------------------------------- pages */
+  function show(which){
+    el("town").hidden = which !== "town";
+    el("play").hidden = which !== "play";
+    el("totown").hidden = which !== "play";
+    if(which === "town") renderTown();
+    var lit = Object.keys(st.done).filter(function(k){ return +k <= TOTAL; }).length;
+    document.body.style.setProperty("--warm", (0.04 + 0.16 * lit / TOTAL).toFixed(3));
+    window.scrollTo(0, 0);
+  }
+
+  // each house its own shape, always the same one in the same place
+  function house(n){
+    var r = mulberry(n * 977), h = 40 + r() * 20, w = 40, top = 74 - h, peak = 9 + r() * 9, two = h > 48;
+    var p = '<ellipse class="halo" cx="22" cy="' + (top + 20) + '" rx="26" ry="28"/>';
+    if(r() < 0.6) p += '<rect class="roof" x="' + (r() < 0.5 ? 9 : 29) + '" y="' + (top - peak * 0.9) + '" width="5" height="' + peak + '"/>';
+    p += '<path class="roof" d="M0 ' + top + " L22 " + (top - peak) + " L44 " + top + ' Z"/><rect class="wall" x="2" y="' + top + '" width="' + w + '" height="' + h + '"/>';
+    p += '<rect class="pane" x="8" y="' + (top + 6) + '" width="9" height="10" rx="1"/><rect class="pane" x="27" y="' + (top + 6) + '" width="9" height="10" rx="1"/>';
+    p += two ? '<rect class="pane" x="8" y="' + (top + 22) + '" width="9" height="10" rx="1"/><rect class="door" x="27" y="' + (top + 21) + '" width="9" height="12" rx="1"/>'
+             : '<rect class="door" x="17.5" y="' + (top + 19) + '" width="9" height="11" rx="1"/>';
+    p += '<path class="star" transform="translate(22 ' + (top - peak - 8) + ')" d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z"/>';
+    return '<svg viewBox="0 -8 44 82" aria-hidden="true">' + p + "</svg>";
+  }
+
+  function renderTown(){
+    var t = el("town"), lit = 0, h = "";
+    for(var k = 1; k <= TOTAL; k++) if(st.done[k]) lit++;
+    var next = st.open;
+    h += '<div class="head"><h1>Hollowmere</h1><p>' + (lit === 0 ? "Every window dark." : lit < TOTAL ? lit + " of " + TOTAL + " houses lit" : "Every window lit.") + "</p></div>";
+    h += '<button class="ctrl go" id="go">' + (lit === 0 ? "Take the pole" : (st.lines ? "Carry on" : "Next") + " \u00b7 " + title(st.lines && st.level ? st.level : next)) + "</button>";
+    STREETS.forEach(function(s, c){
+      var first = c * PER + 1, open = st.open >= first, got = 0, row = "";
+      for(var i = 0; i < PER; i++){
+        var n = first + i, d = st.done[n] || 0;
+        if(d) got++;
+        row += '<button class="house" data-n="' + n + '" data-lit="' + !!d + '" data-perfect="' + (d === 2) + '" data-now="' + (n === st.open) + '"' + (n > st.open ? " disabled" : "")
+          + ' aria-label="' + s.name + " number " + (i + 1) + (d ? ", lit" : "") + '">' + house(n) + "<b>" + (i + 1) + "</b></button>";
+      }
+      h += '<section class="street" data-open="' + open + '"><header><h2>' + s.name + '</h2><span class="n">' + got + "/" + PER + "</span></header>"
+        + '<p class="line">' + s.line + '</p><div class="houses">' + row + '</div></section>';
+    });
+    if(st.open > TOTAL){
+      h += '<section class="street"><header><h2>The night rounds</h2><span class="n">' + (st.open - TOTAL - 1) + ' done</span></header><p class="line">A new street every time, for as long as you like.</p>'
+        + '<div style="padding:10px 12px 12px"><button class="ctrl go" id="night">' + title(st.open) + "</button></div></section>";
+    }
+    t.innerHTML = h;
+    el("go").onclick = function(){ if(st.lines && st.level) startLevel(st.level, st.lines); else enterLevel(next); };
+    if(el("night")) el("night").onclick = function(){ enterLevel(st.open); };
+    [].forEach.call(t.querySelectorAll(".house"), function(b){ b.onclick = function(){ enterLevel(+b.dataset.n); }; });
+  }
+
+  function lantern(){
+    return '<svg width="54" height="72" viewBox="0 0 54 72" aria-hidden="true"><circle cx="27" cy="38" r="27" fill="url(#halo)"/>'
+      + '<path d="M20 10 Q27 0 34 10" fill="none" stroke="#8A97A3" stroke-width="2.4"/><path d="M12 22 L20 11 H34 L42 22 Z" fill="#54626F"/>'
+      + '<rect x="14" y="22" width="26" height="32" rx="2" fill="#2A3542" stroke="#54626F" stroke-width="2.4"/><rect x="11" y="54" width="32" height="6" rx="2" fill="#54626F"/>'
+      + '<path d="M27 27 C34 35 33 42 27 47 C21 42 20 35 27 27 Z" fill="#FFC65C"/><path d="M27 34 C30 38 30 42 27 45 C24 42 24 38 27 34 Z" fill="#FFF1CC"/></svg>';
+  }
+  /* A page over whatever is underneath: the story, or how it went. */
+  function page(p, acts){
+    var v = el("veil");
+    v.innerHTML = '<div class="page">' + (p.art ? lantern() : "") + (p.eyebrow ? '<div class="eyebrow">' + p.eyebrow + "</div>" : "") + "<h2>" + p.title + "</h2>"
+      + p.text.map(function(t){ return "<p>" + t + "</p>"; }).join("") + '<div class="acts"></div></div>';
+    acts.forEach(function(a){
+      var b = document.createElement("button");
+      b.className = a.link ? "link" : "ctrl" + (a.main ? " go" : "");
+      b.textContent = a.t;
+      if(a.main) b.id = "page-go";
+      b.onclick = function(){ v.hidden = true; a.f(); };
+      if(a.link) v.firstChild.appendChild(b); else v.querySelector(".acts").appendChild(b);
+    });
+    v.hidden = false;
+  }
+
+  function enterLevel(n){
+    var c = (n - 1) / PER;
+    if(!st.seen.start){
+      st.seen.start = 1;
+      return page(PROLOGUE, [{ t:"Take the pole", main:true, f:function(){ enterLevel(n); } }]);
+    }
+    if(n <= TOTAL && c === Math.floor(c) && !st.seen["s" + c]){
+      st.seen["s" + c] = 1;
+      return page({ eyebrow:"Street " + (c + 1) + " of " + STREETS.length, title:STREETS[c].name, text:[STREETS[c].intro] }, [{ t:"Light it", main:true, f:function(){ enterLevel(n); } }]);
+    }
+    startLevel(n);
+  }
+  function result(perfect, first){
+    var n = level, endOfStreet = n <= TOTAL && n % PER === 0, c = Math.floor((n - 1) / PER);
+    var said = perfect ? "Not one wasted step - a star over the door." : ["The window glows.", "Another window.", "Somebody upstairs says thank you.", "A cat comes to sit in the light."][(n - 1) % 4];
+    var next = { t:endOfStreet ? "Go on" : "Next", main:true, f:function(){
+      if(n === TOTAL && !st.seen.end){ st.seen.end = 1; save(); return page(EPILOGUE, [{ t:"See the town", main:true, f:function(){ show("town"); } }]); }
+      if(endOfStreet && first && n < TOTAL) return page({ eyebrow:STREETS[c].name, title:"The street is lit", art:true, text:[STREETS[c].outro] }, [{ t:"See the town", main:true, f:function(){ show("town"); } }]);
+      enterLevel(n + 1);
+    } };
+    page({ title:n <= TOTAL ? "No. " + ((n - 1) % PER + 1) + " is lit" : "Round done", art:true, text:[said] },
+      [{ t:"Again", f:function(){ startLevel(n); } }, next, { t:"Back to town", link:true, f:function(){ show("town"); } }]);
+  }
+
+  el("totown").onclick = function(){ if(drag) return; save(); show("town"); };
+  window.addEventListener("resize", wake);
+  window.addEventListener("pagehide", function(){ if(!drag && level) save(); });
+  document.addEventListener("visibilitychange", function(){ if(document.hidden){ if(!drag && level) save(); } else wake(); });
+
+  load();
+  // a street half-lit is opened where it was left
+  if(st.level && st.lines && st.lines.some(function(l){ return l.length > 1; })) startLevel(st.level, st.lines);
+  else {
+    st.lines = null;
+    show("town");
+  }
+
+  window.__lamp = {
+    parse:parse, STORY:STORY, POOL:POOL, boardFor:boardFor, st:st,
+    get B(){ return B; }, lines:function(){ return lines.map(function(l){ return { cells:l.cells, at:l.at, trail:l.trail.length }; }); },
+    solved:solved, geom:function(){ var b = canvas.getBoundingClientRect(); return { x:b.left + PAD, y:b.top + PAD, u:U, n:B.N }; },
+    idle:function(){ return !running; }, start:startLevel
+  };
+})();
+</script>
+</body>
+</html>

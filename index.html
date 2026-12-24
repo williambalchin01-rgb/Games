@@ -94,6 +94,21 @@
     </div>
   </a>
 
+  <a class="game" href="./lamplight.html">
+    <svg class="art" viewBox="0 0 52 52" aria-hidden="true">
+      <rect x="2" y="2" width="48" height="48" rx="6" fill="#1B2530"/>
+      <path d="M11 11 V33 a8 8 0 0 0 8 8 H41" fill="none" stroke="#F4CF57" stroke-width="6" stroke-linecap="round"/>
+      <path d="M26 11 V18 a8 8 0 0 0 8 8 H41" fill="none" stroke="#4C9BEF" stroke-width="6" stroke-linecap="round"/>
+      <g fill="#F4CF57"><circle cx="11" cy="11" r="6"/><circle cx="41" cy="41" r="6"/></g>
+      <g fill="#4C9BEF"><circle cx="26" cy="11" r="6"/><circle cx="41" cy="26" r="6"/></g>
+    </svg>
+    <div>
+      <h2>Lamplight</h2>
+      <p>The storm blew out every lamp in town. Join each flame to its twin and leave no cobble dark.</p>
+      <div class="meta" id="lamplight-meta"></div>
+    </div>
+  </a>
+
   <a class="game" href="./blocks.html">
     <svg class="art" viewBox="0 0 52 52" aria-hidden="true">
       <rect x="2"  y="2"  width="14" height="14" fill="#4A86D1"/>
@@ -359,6 +374,13 @@
       else if(solvedCount) sb.push("Solved");
     }
     document.getElementById("sudoku-meta").textContent = sb.join("  \u00B7  ");
+  }
+
+  var lp = read("arcade.lamplight.v1");
+  if(lp && lp.done){
+    var homes = 0, rounds = 0;
+    Object.keys(lp.done).forEach(function(k){ if(+k <= 40) homes++; else rounds++; });
+    if(homes) document.getElementById("lamplight-meta").textContent = homes + (homes === 1 ? " house lit" : " houses lit") + (rounds ? "  \u00B7  Night round " + (rounds + 1) : "");
   }
 
   var cs = read("arcade.cascade.v2");
