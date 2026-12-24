@@ -357,7 +357,7 @@
      The drawn end (`at`, in cobbles along the trail) is always travelling
      towards the true one, which is what makes the light run along the
      street instead of appearing square by square. */
-  function newLine(k){ return { k:k, cells:[], trail:[], at:0, tipX:0, tipY:0, wave:-1, joinedAt:0 }; }
+  function newLine(k){ return { k:k, cells:[], trail:[], at:0, peek:-1, wave:-1, joinedAt:0 }; }
 
   function lampAt(i){ return home[i] === undefined ? -1 : home[i]; }
   function lineAt(i){
@@ -376,6 +376,9 @@
     var same = 0;
     while(same < cells.length && same < l.trail.length && cells[same] === l.trail[same]) same++;
     var wasJoined = joined(l);
+    // the end may be leaning into the next cobble; that is part of what is drawn
+    if(l.peek >= 0 && l.trail.length === l.cells.length && !(same === l.trail.length && cells[same] === l.peek)) l.trail = l.trail.concat(l.peek);
+    l.peek = -1;
     if(same < cells.length){
       if(l.trail.length > same && l.at > Math.max(0, same - 1) + 0.02){
         // it now turns off the way it was drawn: leave the old end to fade back
@@ -680,7 +683,8 @@
     for(var i = 1; i < pts.length - 1; i++){
       var a = pts[i - 1], b = pts[i], c = pts[i + 1];
       var r = Math.min(0.42, Math.hypot(b.x - a.x, b.y - a.y) * (i > 1 ? 0.5 : 1), Math.hypot(c.x - b.x, c.y - b.y) * (i < pts.length - 2 ? 0.5 : 1));
-      ctx.arcTo(PAD + b.x * U, PAD + b.y * U, PAD + c.x * U, PAD + c.y * U, r * U);
+      if(Math.abs((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x)) < 1e-6) ctx.lineTo(PAD + b.x * U, PAD + b.y * U);
+      else ctx.arcTo(PAD + b.x * U, PAD + b.y * U, PAD + c.x * U, PAD + c.y * U, r * U);
     }
     var z = pts[pts.length - 1];
     ctx.lineTo(PAD + z.x * U, PAD + z.y * U);
@@ -712,6 +716,23 @@
     else { for(var i = 0; i < 10; i++){ var q = i % 2 ? r * 0.42 : r * 0.98, a = -Math.PI / 2 + i * Math.PI / 5; ctx[i ? "lineTo" : "moveTo"](x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.fill(); }
   }
 
+  /* Between one cobble and the next the end leans the way the finger is
+     going - but only ever along the street: on into a cobble it could enter,
+     or back down the line it has just drawn. It never bends towards the
+     finger itself, which would fold it over on its own tail. To change
+     direction it draws back to the middle of the cobble first. */
+  function lean(l, end){
+    if(!l.cells.length) return end;
+    var last = l.cells[end], c = centre(last), dx = drag.finger.x - c.x, dy = drag.finger.y - c.y, N = B.N;
+    var across = Math.abs(dx) > Math.abs(dy) + (l.peek >= 0 && Math.abs(l.peek - last) === 1 ? -0.14 : 0.14);
+    var far = Math.min(0.45, Math.max(0, (across ? Math.abs(dx) : Math.abs(dy)) - 0.08)), to = last + (across ? (dx > 0 ? 1 : -1) : (dy > 0 ? N : -N));
+    if(to < 0 || to >= N * N || !touching(N, last, to)) to = -1;
+    if(to >= 0 && end > 0 && to === l.cells[end - 1]) return l.at > end + 0.01 ? end : end - far;
+    if(to >= 0 && (joined(l) || !allowed(to) || l.cells.indexOf(to) >= 0)) to = -1;
+    if(to !== l.peek && l.at <= end + 0.01) l.peek = to;
+    return to >= 0 && to === l.peek ? end + far : end;
+  }
+
   function frame(now){
     running = false;
     if(!B || el("play").hidden) return;
@@ -722,28 +743,19 @@
 
     // ---- move everything on
     lines.forEach(function(l){
-      var goal = Math.max(0, l.cells.length - 1), mine = drag && drag.k === l.k && !drag.base, gap = goal - l.at;
+      var end = Math.max(0, l.cells.length - 1), goal = end, mine = drag && drag.k === l.k && !drag.base;
+      if(mine) goal = lean(l, end);
+      else if(l.peek >= 0 && l.at <= end + 0.01) l.peek = -1;
+      var gap = goal - l.at;
       // close enough to a finger to feel attached to it, slower when it is
       // running a long way by itself
       var step = gap * ease(mine ? 26 : 15, dt), top = (mine ? 60 : 34) * dt;
       if(!CALM) step = Math.max(-top, Math.min(top, step));
       l.at += step;
       if(Math.abs(goal - l.at) < 0.004) l.at = goal; else busy = true;
-      if(l.at <= goal + 0.001 && l.trail.length > l.cells.length) l.trail = l.cells.slice();
+      if(l.at <= end + 0.001 && l.trail.length > l.cells.length) l.trail = l.cells.slice();
 
-      // the end leans towards the finger, as far as it could actually go
-      var tx = 0, ty = 0;
-      if(mine && !joined(l) && l.cells.length){
-        var c = centre(l.cells[l.cells.length - 1]), dx = drag.finger.x - c.x, dy = drag.finger.y - c.y;
-        if(Math.abs(dx) > Math.abs(dy)) dy *= 0.25; else dx *= 0.25;
-        tx = Math.max(-0.42, Math.min(0.42, dx)); ty = Math.max(-0.42, Math.min(0.42, dy));
-      }
-      // it is only shown at the very end of the line, so it fades out while catching up
-      var near = Math.max(0, 1 - Math.abs(goal - l.at) * 1.5);
-      l.tipX += (tx * near - l.tipX) * ease(24, dt); l.tipY += (ty * near - l.tipY) * ease(24, dt);
-      if(Math.abs(l.tipX) + Math.abs(l.tipY) > 0.002) busy = true;
-
-      if(l.pending && goal - l.at < 0.25){
+      if(l.pending && end - l.at < 0.25){
         l.pending = false; l.joinedAt = now;
         if(!joined(l)) l.joinedAt = 0;
         else if(!finished) l.waveAt = now;
@@ -795,8 +807,7 @@
     embers.forEach(function(m){ rope(points(m.trail, m.from, m.at), FLAMES[m.k].c, 0.55); });
     lines.forEach(function(l){
       if(!l.trail.length) return;
-      var pts = points(l.trail, 0, l.at), z = pts[pts.length - 1], tip = Math.hypot(l.tipX, l.tipY);
-      if(tip > 0.01) pts.push({ x:z.x + l.tipX, y:z.y + l.tipY });
+      var pts = points(l.peek >= 0 && l.trail.length === l.cells.length ? l.trail.concat(l.peek) : l.trail, 0, l.at);
       rope(pts, FLAMES[l.k].c, 1);
       if(l.wave >= 0){
         var a = Math.max(0, l.wave - 2.2), b = Math.min(l.cells.length - 1, l.wave);
