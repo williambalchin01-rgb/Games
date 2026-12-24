@@ -1278,269 +1278,424 @@
   /* ---------------------------------------------------------------------
      ART
 
-     Drawn, not loaded. A brother is a helmet in his own colours and with
-     whatever marks out his job; a foe is a head built from his faction's
-     parts. The same drawing serves the board, the portrait and the card,
-     and each is painted once and kept, because the board is redrawn sixty
-     times a second while anything on it moves.
+     Drawn, not loaded. Every figure is built from plates, and every plate
+     is painted the same way: colour, one light from the upper left, a
+     bright inner edge towards it, a dark one away from it, and a dark
+     line round the outside. A portrait adds a body, a weapon, a place to
+     stand, grain, and a coloured light from behind. All in units of the
+     head's own radius. Each picture is painted once and kept.
      --------------------------------------------------------------------- */
-  var TAU = Math.PI * 2;
-  var COATS = { medic:["#D5DBE0","#9AA5AF"], forge:["#93342A","#6B231C"], seer:["#3465B4","#244A88"], oath:["#2A2D34","#191B20"], iron:["#385A8C","#263F64"], ancient:["#3B5C8E","#284166"],
-                traitor:["#5E2020","#3C1414"], raptor:["#4A1D2A","#2E1019"], havoc:["#5A2A1A","#3A1A10"], changed:["#6B2A34","#43181F"], sorc:["#3E2458","#28163A"], hulk:["#5A2F22","#3B1D15"], varkesh:["#1E2126","#121418"] };
-  var TRIM = "#C9B26B";
-
+  var TAU = Math.PI * 2, TRIM = "#C9A95A";
+  // flat ones, for the board
   function shape(c, fill, pts){ c.fillStyle = fill; c.beginPath(); pts.forEach(function(p, i){ c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.closePath(); c.fill(); }
   function disc(c, fill, x, y, r, ry){ c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, r, ry || r, 0, 0, TAU); c.fill(); }
   function line(c, col, w, pts){ c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); pts.forEach(function(p, i){ c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.stroke(); }
   function lit(c, col, blur, fn){ c.shadowColor = col; c.shadowBlur = blur; fn(); c.shadowBlur = 0; }
-  function both(fn){ fn(-1); fn(1); }
 
-  function dome(c, r, a, d){
-    c.fillStyle = a;
-    c.beginPath(); c.moveTo(-r * 0.78, r * 0.35);
-    c.bezierCurveTo(-r * 0.9, -r * 0.6, -r * 0.5, -r * 0.95, 0, -r * 0.95);
-    c.bezierCurveTo(r * 0.5, -r * 0.95, r * 0.9, -r * 0.6, r * 0.78, r * 0.35);
-    c.lineTo(r * 0.5, r * 0.8); c.lineTo(-r * 0.5, r * 0.8); c.closePath(); c.fill();
-    // a little light from the upper left
-    c.fillStyle = "rgba(255,255,255,.10)"; c.beginPath(); c.ellipse(-r * 0.32, -r * 0.55, r * 0.3, r * 0.2, -0.6, 0, TAU); c.fill();
-    shape(c, d, [[-r * 0.36, r * 0.12], [r * 0.36, r * 0.12], [r * 0.22, r * 0.78], [-r * 0.22, r * 0.78]]);
-    for(var g = 0; g < 3; g++) line(c, "rgba(8,12,18,.8)", Math.max(1, r * 0.06), [[-r * 0.14, r * (0.36 + g * 0.13)], [r * 0.14, r * (0.36 + g * 0.13)]]);
+  // the ctx being painted on, which way is left, and a steady hand
+  var G = null, FLIP = 1, HAND = Math.random;
+  function plate(d, col, o){
+    o = o || {};
+    var p = typeof d === "string" ? new Path2D(d) : d, hi = o.hi === undefined ? 0.34 : o.hi, lo = o.lo === undefined ? 0.5 : o.lo, w = o.w || 0.09;
+    G.save();
+    G.fillStyle = col; G.fill(p); G.clip(p);
+    var g = G.createLinearGradient(-0.9 * FLIP, -1.1, 0.8 * FLIP, 1.3);
+    g.addColorStop(0, "rgba(255,255,255," + hi * 0.55 + ")"); g.addColorStop(0.42, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0," + lo + ")");
+    G.fillStyle = g; G.fillRect(-4, -4, 8, 8);
+    G.lineJoin = "round";
+    for(var i = 1; i <= 3; i++){
+      G.save(); G.translate(-w * 0.45 * FLIP, -w * 0.45); G.strokeStyle = "rgba(0,0,0," + lo * 0.42 + ")"; G.lineWidth = w * i; G.stroke(p); G.restore();
+      G.save(); G.translate(w * 0.32 * FLIP, w * 0.32); G.strokeStyle = "rgba(255,255,255," + hi * 0.3 + ")"; G.lineWidth = w * 0.45 * i; G.stroke(p); G.restore();
+    }
+    G.restore();
+    if(o.line !== 0){ G.strokeStyle = "rgba(6,8,12,.85)"; G.lineWidth = o.line || 0.045; G.lineJoin = "round"; G.stroke(p); }
   }
-  function eyes(c, r, col, y, sz){
-    lit(c, col, r * 0.4, function(){ both(function(s){ c.fillStyle = col; c.beginPath(); c.ellipse(s * r * 0.33, r * (y === undefined ? -0.12 : y), r * 0.2 * (sz || 1), r * 0.12 * (sz || 1), -s * 0.28, 0, TAU); c.fill(); }); });
+  function twin(d, col, o){ plate(d, col, o); G.save(); G.scale(-1, 1); FLIP = -FLIP; plate(d, col, o); FLIP = -FLIP; G.restore(); }
+  function mirror(fn){ fn(); G.save(); G.scale(-1, 1); FLIP = -FLIP; fn(); FLIP = -FLIP; G.restore(); }
+  function ball(x, y, r, col, o, ry){ var p = new Path2D(); p.ellipse(x, y, r, ry || r, 0, 0, TAU); plate(p, col, o); }
+  // a pipe, a horn, a limb: dark, then colour, then a thin light
+  function tube(d, col, w){
+    var p = new Path2D(d); G.lineCap = "round"; G.lineJoin = "round";
+    G.strokeStyle = "rgba(6,8,12,.85)"; G.lineWidth = w + 0.07; G.stroke(p);
+    G.strokeStyle = col; G.lineWidth = w; G.stroke(p);
+    G.save(); G.translate(-w * 0.18 * FLIP, -w * 0.18); G.strokeStyle = "rgba(255,255,255,.3)"; G.lineWidth = w * 0.28; G.stroke(p); G.restore();
   }
-  function jets(c, r, col){
-    both(function(s){ c.fillStyle = "#59636E"; c.fillRect(s * r * 0.95 - r * 0.2, -r * 1.05, r * 0.4, r * 1.3); c.fillStyle = "#39424C"; c.fillRect(s * r * 0.95 - r * 0.24, -r * 1.12, r * 0.48, r * 0.2);
-      lit(c, col, r * 0.4, function(){ shape(c, col, [[s * r * 0.95 - r * 0.14, r * 0.28], [s * r * 0.95 + r * 0.14, r * 0.28], [s * r * 0.95, r * 0.82]]); }); });
-  }
-  // the box an old warrior is kept in
-  function coffin(c, r, a, d, eye, bad){
-    both(function(s){ c.fillStyle = d; c.fillRect(s * r * 0.92 - r * 0.24, -r * 0.55, r * 0.48, r * 1.05); c.fillStyle = "#2A3037"; c.fillRect(s * r * 0.92 - r * 0.1, -r * 1.12, r * 0.2, r * 0.7); });
-    shape(c, a, [[-r * 0.62, -r * 0.85], [r * 0.62, -r * 0.85], [r * 0.8, r * 0.75], [-r * 0.8, r * 0.75]]);
-    shape(c, d, [[-r * 0.38, -r * 0.6], [r * 0.38, -r * 0.6], [r * 0.46, r * 0.5], [-r * 0.46, r * 0.5]]);
-    lit(c, eye, r * 0.45, function(){ c.fillStyle = eye; c.fillRect(-r * 0.27, -r * 0.3, r * 0.54, r * 0.13); });
-    line(c, bad ? "#8A6A3A" : TRIM, r * 0.07, [[-r * 0.62, -r * 0.85], [r * 0.62, -r * 0.85]]);
-    if(bad) both(function(s){ shape(c, "#C9BFA6", [[s * r * 0.4, -r * 0.8], [s * r * 0.62, -r * 0.78], [s * r * 0.72, -r * 1.3]]); });
-    else shape(c, TRIM, [[0, r * 0.02], [r * 0.12, r * 0.2], [0, r * 0.42], [-r * 0.12, r * 0.2]]);
+  function ink(d, col, w){ G.strokeStyle = col; G.lineWidth = w; G.lineCap = "round"; G.lineJoin = "round"; G.stroke(new Path2D(d)); }
+  function dark(d, col){ G.fillStyle = col || "#0B0E12"; G.fill(new Path2D(d)); }
+  function glow(x, y, r, col, a){ var g = G.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, tint(col, a === undefined ? 0.75 : a)); g.addColorStop(1, tint(col, 0)); G.save(); G.globalCompositeOperation = "lighter"; G.fillStyle = g; G.fillRect(x - r, y - r, r * 2, r * 2); G.restore(); }
+  function tint(hex, a){ var n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }
+  function mixed(hex, to, t){ var a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16); function q(s){ var x = a >> s & 255, y = b >> s & 255; return Math.round(x + (y - x) * t); } return "#" + (1 << 24 | q(16) << 16 | q(8) << 8 | q(0)).toString(16).slice(1); }
+  function rivets(list, col){ list.forEach(function(p){ ball(p[0], p[1], 0.045, col || "#8C97A1", { w:0.02, line:0.02 }); }); }
+  function wear(n, x, y, w, h){ for(var i = 0; i < n; i++){ var X = x + HAND() * w, Y = y + HAND() * h, L = 0.05 + HAND() * 0.16, A = HAND() * 2.4 - 0.4; ink("M" + X + " " + Y + "l" + Math.cos(A) * L + " " + Math.sin(A) * L, HAND() < 0.6 ? "rgba(215,225,235,.3)" : "rgba(0,0,0,.4)", 0.012 + HAND() * 0.016); } }
+
+  // a lens set back in the dark, with something burning behind it
+  function lens(x, y, col, s, tilt){
+    s = s || 1; G.save(); G.translate(x, y); G.rotate(tilt || 0); G.scale(s, s);
+    dark("M-.25 .02C-.2-.15 .12-.17 .25-.06C.23 .1 .02 .16-.12 .14Z");
+    var g = G.createLinearGradient(-0.2, -0.1, 0.2, 0.1); g.addColorStop(0, mixed(col, "#FFFFFF", 0.55)); g.addColorStop(0.5, col); g.addColorStop(1, mixed(col, "#000000", 0.45));
+    G.fillStyle = g; G.fill(new Path2D("M-.19 .02C-.15-.09 .1-.11 .19-.04C.17 .06 .01 .1-.09 .09Z"));
+    G.restore(); glow(x, y, 0.42 * s, col, 0.55);
   }
 
-  function brother(c, r, kind, look){
-    look = look || { stripe:TRIM, lens:"#5CE07A" };
-    var coat = COATS[kind] || ["#2E4A73", "#22385A"], a = coat[0], d = coat[1];
+  /* ---- a brother's helm, which most of the others are cut from ---- */
+  var COATS = { medic:"#D3D9DD", forge:"#A03A2C", seer:"#3A6CC0", oath:"#2C2F37", iron:"#41669B", ancient:"#41659A", traitor:"#6E2622", raptor:"#542032", havoc:"#6B3320", changed:"#7A303B", sorc:"#4A2C69", hulk:"#6B3826", varkesh:"#24272E" };
+  function coat(kind){ return COATS[kind] || "#34588C"; }
+  var DOME = "M-.8 .34C-.93-.6-.5-1 0-1C.5-1 .93-.6 .8 .34L.62 .5L-.62 .5Z";
+
+  function helm(a, look, o){
+    o = o || {};
+    var d = mixed(a, "#05080E", 0.42), m = mixed(a, "#10161E", 0.72), i;
+    twin("M-.72-.2C-1.02-.24-1.04 .32-.74 .34Z", m); mirror(function(){ ball(-0.86, 0.06, 0.12, "#7D8893", { w:0.04 }); });
+    plate(DOME, a);
+    twin("M-.8 .02L-.46 .1L-.3 .78L-.52 .82L-.76 .44Z", a, { lo:0.6 });
+    // the ridge over the top, in his own colour
+    plate("M-.12-.99C-.05-1.04 .05-1.04 .12-.99L.1-.3L0-.18L-.1-.3Z", look.stripe, { w:0.05 });
+    // a frown
+    plate("M-.8-.28C-.4-.44-.18-.3 0-.2C.18-.3 .4-.44 .8-.28L.74-.08C.44-.2 .2-.06 0 .06C-.2-.06-.44-.2-.74-.08Z", d, { w:0.05 });
+    if(o.trim !== 0) ink("M-.76-.29C-.4-.43-.18-.3 0-.2C.18-.3 .4-.43 .76-.29", o.trim || TRIM, 0.045);
+    if(!o.noeyes){ lens(-0.37, 0.03, look.lens, 1, 0.2); G.save(); G.scale(-1, 1); lens(-0.37, 0.03, look.lens, 1, 0.2); G.restore(); }
+    if(!o.nomouth){
+      plate("M-.3 .24L-.12 .1L.12 .1L.3 .24L.34 .72L.16 .94L-.16 .94L-.34 .72Z", d, { w:0.06 });
+      for(i = 0; i < 4; i++) dark("M" + (-0.19 + i * 0.105) + " .42l.06 0l0 .34l-.06 0Z", "#07090D");
+      ink("M-.24 .34L.24 .34", "rgba(255,255,255,.16)", 0.03);
+      mirror(function(){ tube("M-.3 .66C-.52 .92-.72 .7-.78 .4", "#5C6670", 0.08); });
+    }
+    rivets([[-0.6, -0.45], [0.6, -0.45], [-0.62, 0.24], [0.62, 0.24]]);
+    wear(9, -0.7, -0.9, 1.4, 0.7);
+    if(look.scar){ ink("M.18-.86L.6-.4", "rgba(8,10,14,.8)", 0.05); ink("M.2-.88L.62-.42", "rgba(225,232,238,.6)", 0.022); }
+  }
+  function box(a, eye, stripe, bad){
+    var d = mixed(a, "#05080E", 0.45);
+    twin("M-1.28-.42L-.72-.62L-.66 .72L-1.22 .6Z", d); twin("M-1.12-1.2L-.92-1.2L-.92-.5L-1.12-.5Z", "#4C5761", { w:0.05 }); mirror(function(){ dark("M-1.08-1.2l.12 0l0 .1l-.12 0Z"); });
+    plate("M-.58-.98L.58-.98L.86-.5L.82 .86L-.82 .86L-.86-.5Z", a);
+    plate("M-.42-.7L.42-.7L.54-.3L.48 .56L-.48 .56L-.54-.3Z", d, { w:0.06 });
+    dark("M-.4-.36L.4-.36L.36-.12L-.36-.12Z"); G.fillStyle = eye; G.fillRect(-0.32, -0.29, 0.64, 0.1); glow(0, -0.24, 0.6, eye, 0.6);
+    for(var i = -1; i <= 1; i++) dark("M" + (i * 0.2 - 0.06) + " .12l.12 0l0 .3l-.12 0Z", "#07090D");
+    ink("M-.56-.96L.56-.96L.83-.49", bad ? "#8A6A3A" : TRIM, 0.05);
+    if(bad){ twin("M-.42-.94C-.6-1.2-.62-1.44-.5-1.6C-.32-1.4-.24-1.2-.2-.96Z", "#C9BC9C"); for(i = -2; i <= 2; i++) plate("M" + (i * 0.3 - 0.07) + " .84l.14 0l-.07 .24Z", "#8A8172", { w:0.03 }); }
+    else { plate("M-.8 .62L.8 .62L.8 .78L-.8 .78Z", stripe, { w:0.04 }); plate("M0-.02l.1 .12l-.1 .2l-.1-.2Z", TRIM, { w:0.03, line:0.02 }); }
+    rivets([[-0.74, -0.36], [0.74, -0.36], [-0.72, 0.5], [0.72, 0.5]]); wear(10, -0.75, -0.8, 1.5, 1.5);
+  }
+  function jetpack(flame){ mirror(function(){ plate("M-1.24-1L-1.1-1.24L-.86-1.24L-.74-1L-.74 .34L-1.24 .34Z", "#5F6B76"); plate("M-1.24-.5L-.74-.5L-.74-.34L-1.24-.34Z", "#39434D", { w:0.03 }); dark("M-1.16 .34L-.82 .34L-.78 .46L-1.2 .46Z"); glow(-0.99, 0.72, 0.5, flame, 0.9); dark("M-1.1 .44L-.88 .44L-.99 1.04Z", flame); dark("M-1.05 .44L-.93 .44L-.99 .78Z", "#FFF3D0"); }); }
+
+  function brother(kind, look){
+    var a = coat(kind), i;
     if(kind === "sentry"){
-      line(c, "#59636E", r * 0.14, [[-r * 0.6, r * 0.85], [0, r * 0.1], [r * 0.6, r * 0.85]]);
-      c.fillStyle = "#3B5C8E"; c.fillRect(-r * 0.5, -r * 0.45, r, r * 0.62);
-      c.fillStyle = "#7B8792"; c.fillRect(-r * 0.3, -r * 1.05, r * 0.18, r * 0.7); c.fillRect(r * 0.12, -r * 1.05, r * 0.18, r * 0.7);
-      lit(c, "#E0574A", r * 0.3, function(){ disc(c, "#E0574A", 0, -r * 0.14, r * 0.13); });
-      return;
+      tube("M-.6 .9L0 .1L.6 .9", "#59636E", 0.13); tube("M0 .1L0 .95", "#59636E", 0.11);
+      twin("M-.36-1.2L-.14-1.2L-.14-.3L-.36-.3Z", "#6E7A85", { w:0.05 }); mirror(function(){ dark("M-.32-1.2l.14 0l0 .1l-.14 0Z"); });
+      plate("M-.6-.5L-.44-.64L.44-.64L.6-.5L.56 .2L-.56 .2Z", a); plate("M.56-.34L.9-.3L.9 .16L.56 .12Z", "#6B5B34"); ball(0, -0.2, 0.2, "#14181D"); ball(0, -0.2, 0.11, "#E0574A", { line:0 }); glow(0, -0.2, 0.5, "#E0574A"); return;
     }
-    if(kind === "ancient"){ coffin(c, r, a, d, look.lens); c.fillStyle = look.stripe; c.fillRect(-r * 0.62, r * 0.56, r * 1.24, r * 0.12); return; }
+    if(kind === "ancient"){ box(a, look.lens, look.stripe); return; }
     if(kind === "scout"){
-      // no helmet yet: a face, a headset and a cap
-      disc(c, "#3F4F3A", 0, r * 0.8, r * 0.85, r * 0.42);
-      c.fillStyle = "#C99B78"; c.beginPath(); c.ellipse(0, -r * 0.02, r * 0.56, r * 0.72, 0, 0, TAU); c.fill();
-      c.fillStyle = "#3F4F3A"; c.beginPath(); c.ellipse(0, -r * 0.34, r * 0.62, r * 0.5, 0, Math.PI, TAU); c.fill(); c.fillRect(-r * 0.66, -r * 0.38, r * 1.32, r * 0.15);
-      both(function(s){ disc(c, "#1B222A", s * r * 0.22, -r * 0.04, r * 0.08); });
-      line(c, "#8A5F45", r * 0.06, [[-r * 0.14, r * 0.36], [r * 0.16, r * 0.34]]);
-      line(c, "#1B222A", r * 0.09, [[r * 0.58, -r * 0.1], [r * 0.56, r * 0.2], [r * 0.28, r * 0.36]]);
-      c.fillStyle = look.stripe; c.fillRect(-r * 0.1, -r * 0.82, r * 0.2, r * 0.42);
-      if(look.scar) line(c, "#8A5F45", r * 0.05, [[-r * 0.4, -r * 0.16], [-r * 0.26, r * 0.22]]);
-      return;
+      var skin = ["#C99874", "#8D5F42", "#DDB08D", "#A97650"][Math.floor(HAND() * 4)];
+      ball(0, 0.08, 0.6, skin, { hi:0.3, lo:0.45, w:0.12 }, 0.76); mirror(function(){ ball(-0.6, 0.08, 0.11, skin, { w:0.04 }, 0.16); });
+      dark("M-.46 .3C-.3 .74 .3 .74 .46 .3C.5 .7 .28 .88 0 .88C-.28 .88-.5 .7-.46 .3Z", "rgba(30,20,14,.35)");
+      mirror(function(){ dark("M-.4-.02C-.3-.1-.16-.08-.1 0C-.18 .08-.32 .08-.4-.02Z", "#EFE9E0"); G.fillStyle = "#23170F"; G.beginPath(); G.arc(-0.24, 0, 0.065, 0, TAU); G.fill(); ink("M-.44-.14C-.32-.22-.18-.2-.08-.12", "#2B1C12", 0.06); });
+      ink("M0 .02L-.05 .24L.05 .27", tint("#3A2416", 0.65), 0.045); ink("M-.17 .5C-.05 .46 .08 .46 .19 .49", "#5A3022", 0.05);
+      plate("M-.66-.12C-.74-.86-.38-1.04 0-1.04C.38-1.04 .74-.86 .66-.12C.34-.3-.34-.3-.66-.12Z", "#46593F"); plate("M-.72-.12C-.36-.34 .36-.34 .72-.12L.68 .02C.34-.16-.34-.16-.68 .02Z", "#2F3D2B", { w:0.04 });
+      plate("M-.09-1.03L.09-1.03L.07-.3L-.07-.3Z", look.stripe, { w:0.04 }); ball(0.64, 0.06, 0.17, "#2A323B"); tube("M.64 .2C.62 .5 .42 .58 .26 .5", "#2A323B", 0.06);
+      if(look.scar) ink("M-.42-.16L-.28 .3", "rgba(110,50,40,.8)", 0.035); return;
     }
-    if(kind === "assault") jets(c, r, "#F5934A");
-    if(kind === "sniper" || kind === "seer"){
-      c.fillStyle = kind === "seer" ? "#1F3F77" : "#33452F";
-      c.beginPath(); c.moveTo(-r * 1.05, r * 0.9); c.quadraticCurveTo(-r * 1.15, -r * 1.25, 0, -r * 1.2); c.quadraticCurveTo(r * 1.15, -r * 1.25, r * 1.05, r * 0.9); c.closePath(); c.fill();
-    }
+    if(kind === "assault") jetpack("#F5934A");
+    if(kind === "sniper" || kind === "seer"){ var hood = kind === "seer" ? "#24477F" : "#3F5238"; plate("M-1.06 1.02C-1.3-.9-.6-1.34 0-1.34C.6-1.34 1.3-.9 1.06 1.02Z", hood, { w:0.16 }); dark("M-.86 1C-1-.6-.5-1.04 0-1.04C.5-1.04 1-.6 .86 1Z", "rgba(4,6,9,.6)"); }
     if(kind === "iron"){
-      // the head sits low inside a great hunched collar
-      c.fillStyle = d; c.beginPath(); c.ellipse(0, r * 0.1, r * 1.12, r * 1.12, 0, Math.PI, TAU); c.lineTo(r * 1.12, r * 0.8); c.lineTo(-r * 1.12, r * 0.8); c.closePath(); c.fill();
-      line(c, TRIM, r * 0.08, [[-r * 0.9, -r * 0.5], [0, -r * 1.0], [r * 0.9, -r * 0.5]]);
-      c.save(); c.translate(0, r * 0.2); c.scale(0.68, 0.68);
+      plate("M-1.3 .95C-1.4-.5-.7-1.12 0-1.12C.7-1.12 1.4-.5 1.3 .95Z", mixed(a, "#05080E", 0.25)); ink("M-1.2-.1C-1-.75-.5-1 0-1C.5-1 1-.75 1.2-.1", TRIM, 0.07);
+      dark("M-.72 .95C-.8-.3-.4-.66 0-.66C.4-.66 .8-.3 .72 .95Z", "#0A0E13"); rivets([[-1.02, 0.3], [1.02, 0.3], [-0.9, -0.3], [0.9, -0.3]]); wear(8, -1.1, -0.8, 2.2, 1.4);
+      G.save(); G.translate(0, 0.22); G.scale(0.66, 0.66); helm(a, look); G.restore(); return;
     }
-    if(kind === "sgt") for(var i = -3; i <= 3; i++) line(c, "#B8432F", r * 0.12, [[i * r * 0.08, -r * 0.8], [i * r * 0.17, -r * 1.22 + Math.abs(i) * r * 0.06]]);
-    if(kind === "blade") for(i = -4; i <= 4; i++) line(c, "#E6EBEF", r * 0.12, [[i * r * 0.17, -r * 0.82 + Math.abs(i) * r * 0.05], [i * r * 0.24, -r * 1.18 + Math.abs(i) * r * 0.1]]);
-    if(kind === "plasma") both(function(s){ c.fillStyle = "#39424C"; c.fillRect(s * r * 0.92 - r * 0.13, -r * 0.5, r * 0.26, r * 1.1); for(var q = 0; q < 3; q++) lit(c, "#6FE7FF", r * 0.35, function(){ c.fillStyle = "#6FE7FF"; c.fillRect(s * r * 0.92 - r * 0.1, r * (-0.36 + q * 0.32), r * 0.2, r * 0.13); }); });
-    if(kind === "forge") line(c, "#8A959F", r * 0.12, [[r * 0.6, r * 0.5], [r * 1.12, -r * 0.1], [r * 0.95, -r * 0.8], [r * 0.62, -r * 0.95]]);
+    if(kind === "sgt" || kind === "blade"){
+      var red = kind === "sgt", n = red ? 6 : 8;
+      for(i = -n; i <= n; i++){ var X = i * (red ? 0.05 : 0.1), t = -1.5 + Math.abs(i) * (red ? 0.02 : 0.055) + HAND() * 0.06; tube("M" + X + " -.82Q" + X * 1.5 + " -1.2 " + X * (red ? 2.1 : 1.9) + " " + t, i % 2 ? (red ? "#C4442F" : "#DDE3E8") : (red ? "#8E2A1E" : "#A9B3BC"), 0.075); }
+    }
+    if(kind === "plasma") mirror(function(){ plate("M-1.2-.7L-.84-.7L-.84 .6L-1.2 .6Z", "#3B4650"); for(i = 0; i < 4; i++){ G.fillStyle = "#8FF0FF"; G.fillRect(-1.16, -0.58 + i * 0.29, 0.28, 0.13); } glow(-1.02, -0.05, 0.75, "#4FD8F5", 0.7); });
+    if(kind === "forge"){ tube("M.6 .6C1.2 .5 1.32-.4 .98-.86", "#7B8792", 0.12); plate("M.72-1.06L1.12-1.14L1.16-.84L.8-.76Z", "#8A959F", { w:0.04 }); ball(0.94, -0.95, 0.07, "#FFC65C", { line:0 }); glow(0.94, -0.95, 0.35, "#FFC65C"); }
 
-    dome(c, r, a, d);
-    c.fillStyle = look.stripe; c.fillRect(-r * 0.09, -r * 0.94, r * 0.18, r * 0.62);
+    var o = {};
+    if(kind === "oath" || kind === "breacher") o = { noeyes:true, nomouth:true };
+    if(kind === "flame") o = { noeyes:true };
+    helm(a, look, o);
 
     if(kind === "oath"){
-      // a skull for a face
-      shape(c, "#DDD6C4", [[-r * 0.55, -r * 0.35], [r * 0.55, -r * 0.35], [r * 0.5, r * 0.2], [r * 0.26, r * 0.42], [r * 0.24, r * 0.74], [-r * 0.24, r * 0.74], [-r * 0.26, r * 0.42], [-r * 0.5, r * 0.2]]);
-      disc(c, "#14161A", -r * 0.25, -r * 0.03, r * 0.18); disc(c, "#14161A", r * 0.25, -r * 0.03, r * 0.18);
-      lit(c, look.lens, r * 0.3, function(){ disc(c, look.lens, -r * 0.25, -r * 0.03, r * 0.08); disc(c, look.lens, r * 0.25, -r * 0.03, r * 0.08); });
-      for(i = -1; i <= 1; i++) line(c, "#14161A", r * 0.05, [[i * r * 0.13, r * 0.5], [i * r * 0.13, r * 0.72]]);
-    } else if(kind === "breacher"){
-      c.fillStyle = "#1A222B"; c.fillRect(-r * 0.62, -r * 0.34, r * 1.24, r * 0.44);
-      lit(c, look.lens, r * 0.4, function(){ c.fillStyle = look.lens; c.fillRect(-r * 0.5, -r * 0.17, r, r * 0.09); });
-      line(c, "#D9A23A", r * 0.08, [[-r * 0.6, -r * 0.4], [r * 0.6, -r * 0.4]]);
-    } else if(kind === "flame"){
-      both(function(s){ disc(c, "#1A222B", s * r * 0.34, -r * 0.12, r * 0.3); lit(c, "#F5934A", r * 0.4, function(){ disc(c, "#F5934A", s * r * 0.34, -r * 0.12, r * 0.19); }); });
-      shape(c, "#F5934A", [[-r * 0.5, -r * 0.55], [-r * 0.36, -r * 0.92], [-r * 0.26, -r * 0.6]]); shape(c, "#F5934A", [[r * 0.5, -r * 0.55], [r * 0.36, -r * 0.92], [r * 0.26, -r * 0.6]]);
-    } else eyes(c, r, look.lens);
-
-    if(kind === "gunner"){ lit(c, "#E0574A", r * 0.4, function(){ disc(c, "#E0574A", r * 0.33, -r * 0.12, r * 0.2); }); c.strokeStyle = "#9AA7B2"; c.lineWidth = Math.max(1, r * 0.07); c.beginPath(); c.arc(r * 0.33, -r * 0.12, r * 0.27, 0, TAU); c.stroke(); }
-    if(kind === "sniper"){ c.strokeStyle = "#9AA7B2"; c.lineWidth = Math.max(1, r * 0.07); c.beginPath(); c.arc(-r * 0.33, -r * 0.12, r * 0.25, 0, TAU); c.stroke(); line(c, "#9AA7B2", r * 0.07, [[-r * 0.58, -r * 0.12], [-r * 0.85, -r * 0.2]]); }
-    if(kind === "sgt" || kind === "blade"){ c.strokeStyle = TRIM; c.lineWidth = Math.max(1, r * 0.08); c.beginPath(); c.arc(0, -r * 0.1, r * 0.62, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
-    if(kind === "medic"){ c.fillStyle = "#C23B33"; c.fillRect(-r * 0.07, -r * 0.8, r * 0.14, r * 0.42); c.fillRect(-r * 0.21, -r * 0.66, r * 0.42, r * 0.14); }
-    if(kind === "forge"){ c.fillStyle = "#8A959F"; c.fillRect(r * 0.5, -r * 1.05, r * 0.3, r * 0.2); }
-    if(kind === "seer") lit(c, "#9FD0FF", r * 0.5, function(){ both(function(s){ line(c, "#9FD0FF", r * 0.05, [[s * r * 0.62, -r * 0.5], [s * r * 0.8, -r * 0.66], [s * r * 0.72, -r * 0.82], [s * r * 0.9, -r]]); }); });
-    if(look.scar) line(c, "rgba(210,215,220,.75)", Math.max(1, r * 0.05), [[r * 0.15, -r * 0.75], [r * 0.55, -r * 0.35]]);
-    if(kind === "iron") c.restore();
-    if(kind === "shield"){
-      shape(c, "#C9D0D6", [[-r * 0.98, r * 0.02], [-r * 0.08, r * 0.02], [-r * 0.08, r * 0.74], [-r * 0.53, r * 1.08], [-r * 0.98, r * 0.74]]);
-      shape(c, a, [[-r * 0.86, r * 0.13], [-r * 0.2, r * 0.13], [-r * 0.2, r * 0.68], [-r * 0.53, r * 0.93], [-r * 0.86, r * 0.68]]);
-      c.fillStyle = look.stripe; c.fillRect(-r * 0.59, r * 0.2, r * 0.12, r * 0.56); c.fillRect(-r * 0.76, r * 0.36, r * 0.46, r * 0.12);
+      plate("M-.6-.34C-.3-.5 .3-.5 .6-.34C.68 0 .56 .22 .36 .34L.32 .88L-.32 .88L-.36 .34C-.56 .22-.68 0-.6-.34Z", "#D8CDB2");
+      mirror(function(){ dark("M-.46-.12C-.3-.24-.12-.12-.12 .04C-.2 .2-.42 .16-.46-.12Z"); G.fillStyle = look.lens; G.beginPath(); G.arc(-0.28, 0, 0.055, 0, TAU); G.fill(); glow(-0.28, 0, 0.26, look.lens, 0.8); });
+      dark("M0 .14L.07 .32L-.07 .32Z"); for(i = -2; i <= 2; i++) ink("M" + i * 0.115 + " .5L" + i * 0.115 + " .84", "#3A3226", 0.035); ink("M-.31 .66L.31 .66", "#3A3226", 0.025); ink("M.2-.4L.3-.2L.24-.1", "#6A5C42", 0.025);
     }
+    if(kind === "breacher"){
+      plate("M-.8-.34L.8-.34L.74 .2L-.74 .2Z", "#28313A"); dark("M-.64-.2L.64-.2L.6 .04L-.6 .04Z"); G.fillStyle = look.lens; G.fillRect(-0.52, -0.12, 1.04, 0.08); glow(0, -0.08, 0.75, look.lens, 0.55);
+      plate("M-.5 .2L.5 .2L.38 .92L-.38 .92Z", "#4A5560"); for(i = 0; i < 3; i++) dark("M-.26 " + (0.36 + i * 0.16) + "l.52 0l0 .07l-.52 0Z"); for(i = 0; i < 6; i++) dark("M" + (-0.72 + i * 0.25) + "-.34l.12 0l-.08 .1l-.12 0Z", "#D9A23A");
+    }
+    if(kind === "flame"){
+      mirror(function(){ ball(-0.37, 0, 0.32, "#6B5636", { w:0.07 }); ball(-0.37, 0, 0.22, "#1A1006"); var g = G.createRadialGradient(-0.42, -0.06, 0, -0.37, 0, 0.2); g.addColorStop(0, "#FFE9B0"); g.addColorStop(0.5, "#F58A3A"); g.addColorStop(1, "#8A3410"); G.fillStyle = g; G.beginPath(); G.arc(-0.37, 0, 0.18, 0, TAU); G.fill(); glow(-0.37, 0, 0.5, "#F5834A", 0.6); });
+      dark("M-.7-.45C-.62-.7-.56-.72-.52-.94C-.4-.74-.36-.6-.42-.4Z", "#E8742E"); dark("M.7-.45C.62-.7 .56-.72 .52-.94C.4-.74 .36-.6 .42-.4Z", "#E8742E");
+    }
+    if(kind === "gunner"){ ball(0.38, 0.01, 0.31, "#5E6A75", { w:0.07 }); ball(0.38, 0.01, 0.21, "#1A0806"); ball(0.38, 0.01, 0.15, "#E0483A", { line:0 }); glow(0.38, 0, 0.55, "#FF4A38", 0.85); dark("M.31-.06l.07 0l0 .05l-.07 0Z", "#FFD9D0"); tube("M.66 .1C.9 .2 .92 .5 .74 .66", "#5E6A75", 0.07); }
+    if(kind === "sniper"){ plate("M-.72-.16L-.1-.12L-.1 .14L-.72 .2Z", "#4A555F", { w:0.05 }); ball(-0.4, 0.02, 0.2, "#12161B"); ball(-0.4, 0.02, 0.12, look.lens, { line:0 }); glow(-0.4, 0.02, 0.45, look.lens); }
+    if(kind === "sgt" || kind === "blade") mirror(function(){ for(i = 0; i < 5; i++){ var A = 3.35 + i * 0.24, x = Math.cos(A) * 0.8, y = 0.12 + Math.sin(A) * 0.84; G.save(); G.translate(x, y); G.rotate(A + 0.9); plate("M0-.1C.09-.03 .09 .06 0 .11C-.07 .06-.07-.03 0-.1Z", TRIM, { w:0.02, line:0.02 }); G.restore(); } });
+    if(kind === "medic"){ plate("M-.08-.9L.08-.9L.08-.72L.26-.72L.26-.56L.08-.56L.08-.38L-.08-.38L-.08-.56L-.26-.56L-.26-.72L-.08-.72Z", "#C2362D", { w:0.03 }); }
+    if(kind === "seer"){ G.globalCompositeOperation = "lighter"; mirror(function(){ ink("M-.6-.5L-.82-.74L-.7-.9L-1-1.16", "#9FD0FF", 0.05); ink("M-.82-.74L-1.04-.7", "#9FD0FF", 0.03); }); G.globalCompositeOperation = "source-over"; glow(0, -0.7, 1.1, "#6FA8FF", 0.35); ball(0, -0.5, 0.12, "#8FC6FF", { w:0.04 }); glow(0, -0.5, 0.35, "#8FC6FF"); }
+    if(kind === "shield" && !G.body) shieldAt(look, -0.62, 0.62, 0.56, a);
+  }
+  function shieldAt(look, x, y, s, a){
+    G.save(); G.translate(x, y); G.scale(s, s);
+    plate("M-.9-.95L.9-.95L.9 .5L0 1.25L-.9 .5Z", "#BFC7CD", { w:0.14 }); plate("M-.72-.76L.72-.76L.72 .42L0 1.02L-.72 .42Z", a, { w:0.1 });
+    plate("M-.12-.6L.12-.6L.12-.22L.46-.22L.46 0L.12 0L.12 .72L0 .84L-.12 .72L-.12 0L-.46 0L-.46-.22L-.12-.22Z", look.stripe, { w:0.05 }); rivets([[-0.8, -0.84], [0.8, -0.84], [-0.8, 0.4], [0.8, 0.4]]); wear(8, -0.7, -0.8, 1.4, 1.4); G.restore();
   }
 
-  function horns(c, r, col, wide, tall){ both(function(s){ c.fillStyle = col; c.beginPath(); c.moveTo(s * r * 0.6, -r * 0.4); c.quadraticCurveTo(s * r * wide, -r * 0.5, s * r * wide, -r * tall); c.quadraticCurveTo(s * r * (wide - 0.35), -r * 0.8, s * r * 0.36, -r * 0.66); c.closePath(); c.fill(); }); }
-
-  function grukk(c, r, k){
-    var skin = { snik:"#7DA23C", dok:"#5A8A2A", weird:"#4FA04A" }[k] || "#5A8A2A", dark = "#3F6620";
+  /* ---- the Grukk ---- */
+  function hornsOf(col, w, t){ mirror(function(){ plate("M-.5-.62C-" + w * 0.8 + "-.5-" + w * 1.05 + "-.8-" + w + " -" + t + "C-" + (w - 0.28) + " -" + t * 0.72 + "-.7-.9-.24-.86Z", col); for(var i = 0; i < 3; i++) ink("M-" + (0.62 + i * 0.16) + "-" + (0.58 + i * 0.05) + "l.05-.2", "rgba(60,45,25,.55)", 0.03); }); }
+  function tusk(x, y, h, w){ plate("M" + (x - w) + " " + y + "C" + (x - w) + " " + (y - h * 0.6) + " " + (x - w * 0.5) + " " + (y - h) + " " + x + " " + (y - h * 1.08) + "C" + (x + w * 0.5) + " " + (y - h * 0.7) + " " + (x + w) + " " + (y - h * 0.4) + " " + (x + w) + " " + y + "Z", "#E4D9BC", { w:0.04, line:0.03 }); }
+  function grukk(k){
+    var skin = { snik:"#86A83C", weird:"#55AC50", dok:"#5F9234", boss:"#527F2A" }[k] || "#5F9030", deep = mixed(skin, "#0E1A06", 0.5), i, q;
     if(k === "kan"){
-      both(function(s){ c.fillStyle = "#4A4038"; c.fillRect(s * r * 0.95 - r * 0.17, -r * 0.4, r * 0.34, r * 0.95); });
-      for(var q = 0; q < 8; q++){ var an = q * TAU / 8; line(c, "#C5CCD2", r * 0.13, [[r * 0.98, -r * 0.55], [r * 0.98 + Math.cos(an) * r * 0.3, -r * 0.55 + Math.sin(an) * r * 0.3]]); }
-      c.fillStyle = "#7A4A2C"; c.beginPath(); c.ellipse(0, -r * 0.5, r * 0.72, r * 0.35, 0, Math.PI, TAU); c.fill(); c.fillRect(-r * 0.72, -r * 0.5, r * 1.44, r * 1.3);
-      line(c, "#5A3520", r * 0.08, [[-r * 0.72, r * 0.3], [r * 0.72, r * 0.3]]); c.fillStyle = "#1A1410"; c.fillRect(-r * 0.46, -r * 0.34, r * 0.92, r * 0.28); eyes(c, r, "#FF5A3C", -0.2, 0.7);
-      for(q = -2; q <= 2; q++) shape(c, "#EDE6D3", [[q * r * 0.2 - r * 0.08, r * 0.42], [q * r * 0.2 + r * 0.08, r * 0.42], [q * r * 0.2, r * 0.66]]); return;
+      twin("M-1.3-.5L-.78-.56L-.78 .62L-1.2 .7Z", "#54483C"); mirror(function(){ tube("M-.44-.9L-.44-1.4", "#3E3833", 0.16); glow(-0.44, -1.5, 0.35, "#8A8A8A", 0.5); });
+      plate("M-.8-.4C-.76-.9-.4-1.04 0-1.04C.4-1.04 .76-.9 .8-.4L.86 .84L-.86 .84Z", "#8A4F2C"); plate("M-.66-.46L.66-.46L.6-.02L-.6-.02Z", "#5C3820"); dark("M-.56-.38L.56-.38L.5-.1L-.5-.1Z"); mirror(function(){ lens(-0.26, -0.24, "#FF5A3C", 0.8, 0.25); });
+      plate("M-.6 .16L.6 .16L.66 .72L-.66 .72Z", "#3A2A20"); for(q = -2; q <= 2; q++) tusk(q * 0.23, 0.7, 0.36, 0.09);
+      rivets([[-0.72, -0.3], [0.72, -0.3], [-0.76, 0.76], [0.76, 0.76], [0, -0.7], [-0.4, -0.7], [0.4, -0.7]]); wear(16, -0.8, -0.9, 1.6, 1.6);
+      G.save(); G.translate(1.05, -0.62); for(i = 0; i < 10; i++){ G.rotate(TAU / 10); plate("M-.08-.3L.02-.5L.1-.3Z", "#AEB7BE", { w:0.03, line:0.02 }); } ball(0, 0, 0.32, "#8D979F"); ball(0, 0, 0.1, "#3A434B"); G.restore(); return;
     }
     if(k === "gnash"){
-      both(function(s){ line(c, dark, r * 0.16, [[s * r * 0.3, r * 0.6], [s * r * 0.55, r * 1.0]]); });
-      disc(c, "#9A3B2C", 0, 0, r * 0.92, r * 0.85); c.fillStyle = "#2A0F0C"; c.beginPath(); c.ellipse(0, r * 0.26, r * 0.74, r * 0.46, 0, 0, TAU); c.fill();
-      for(q = -3; q <= 3; q++){ shape(c, "#EDE6D3", [[q * r * 0.2 - r * 0.09, -r * 0.12 + Math.abs(q) * r * 0.05], [q * r * 0.2 + r * 0.09, -r * 0.12 + Math.abs(q) * r * 0.05], [q * r * 0.2, r * 0.2]]); shape(c, "#EDE6D3", [[q * r * 0.2 - r * 0.09, r * 0.66 - Math.abs(q) * r * 0.05], [q * r * 0.2 + r * 0.09, r * 0.66 - Math.abs(q) * r * 0.05], [q * r * 0.2, r * 0.34]]); }
-      eyes(c, r, "#FFD45C", -0.48, 0.75); return;
+      mirror(function(){ tube("M-.4 .6C-.7 .7-.62 .96-.8 1.02", "#8E3325", 0.2); plate("M-.6-.5C-.8-.9-.7-1.1-.56-1.2C-.44-1-.36-.86-.3-.72Z", "#D8CBA8"); });
+      ball(0, 0, 0.98, "#A83E2C", { w:0.16 }, 0.9); for(i = 0; i < 12; i++) ball(HAND() * 1.4 - 0.7, -0.75 + HAND() * 0.4, 0.03 + HAND() * 0.04, "#8A2F20", { w:0.02, line:0 });
+      dark("M-.84 .06C-.5-.14 .5-.14 .84 .06C.78 .66 .4 .84 0 .84C-.4 .84-.78 .66-.84 .06Z", "#2A0806"); dark("M-.4 .6C-.2 .4 .2 .4 .4 .6C.2 .78-.2 .78-.4 .6Z", "#8A3038");
+      for(i = -4; i <= 4; i++){ var X = i * 0.175, top = -0.07 + Math.abs(i) * 0.03, bot = 0.8 - i * i * 0.026; plate("M" + (X - 0.08) + " " + top + "L" + (X + 0.08) + " " + top + "L" + X + " " + (top + 0.3 - Math.abs(i) * 0.02) + "Z", "#E9DFC2", { w:0.03, line:0.02 }); plate("M" + (X - 0.07) + " " + bot + "L" + (X + 0.07) + " " + bot + "L" + X + " " + (bot - 0.27) + "Z", "#DDD0AE", { w:0.03, line:0.02 }); }
+      mirror(function(){ lens(-0.36, -0.4, "#FFD45C", 1.05, 0.25); }); return;
     }
-    if(k === "stormer") both(function(s){ c.fillStyle = "#6B6F75"; c.fillRect(s * r * 0.85 - r * 0.18, -r * 1.1, r * 0.36, r * 1.35); shape(c, "#B8432F", [[s * r * 0.85 - r * 0.18, -r * 1.1], [s * r * 0.85 + r * 0.18, -r * 1.1], [s * r * 0.85, -r * 1.42]]); shape(c, "#F5934A", [[s * r * 0.85 - r * 0.14, r * 0.25], [s * r * 0.85 + r * 0.14, r * 0.25], [s * r * 0.85, r * 0.8]]); });
-    if(k === "rokkit"){ c.save(); c.rotate(-0.6); c.fillStyle = "#6B6F75"; c.fillRect(-r * 0.2, -r * 1.25, r * 0.4, r * 1.3); c.fillStyle = "#B8432F"; c.fillRect(-r * 0.2, -r * 1.35, r * 0.4, r * 0.18); c.restore(); }
-    if(k === "snik") both(function(s){ shape(c, skin, [[s * r * 0.45, -r * 0.2], [s * r * 1.25, -r * 0.55], [s * r * 0.6, r * 0.25]]); });
-    if(k === "weird") lit(c, "#7BFF6A", r * 0.6, function(){ both(function(s){ line(c, "#7BFF6A", r * 0.07, [[s * r * 0.3, -r * 0.7], [s * r * 0.55, -r * 0.95], [s * r * 0.4, -r * 1.1], [s * r * 0.75, -r * 1.35]]); }); });
-    disc(c, skin, 0, r * 0.05, r * (k === "snik" ? 0.62 : 0.82), r * (k === "snik" ? 0.66 : 0.78));
-    if(k === "nob" || k === "boss"){
-      c.fillStyle = "#6B6F75"; c.beginPath(); c.ellipse(0, -r * 0.35, r * 0.8, r * 0.45, 0, Math.PI, TAU); c.fill();
-      horns(c, r, k === "boss" ? "#E3DAC2" : "#BFB8A6", k === "boss" ? 1.3 : 1.1, k === "boss" ? 1.35 : 1.0);
-      if(k === "boss"){ c.fillStyle = "#B8432F"; c.fillRect(-r * 0.12, -r * 0.8, r * 0.24, r * 0.45); }
+    if(k === "stormer") mirror(function(){ plate("M-1.22-.9L-.8-.9L-.8 .4L-1.22 .4Z", "#747A80"); plate("M-1.22-.9L-1.01-1.44L-.8-.9Z", "#B8402C"); glow(-1.01, 0.74, 0.5, "#F5934A", 0.9); dark("M-1.14 .42L-.88 .42L-1.01 1Z", "#FFB05A"); });
+    if(k === "rokkit"){ G.save(); G.rotate(-0.55); plate("M-.24-1.5L.24-1.5L.24 .2L-.24 .2Z", "#6E757B"); plate("M-.24-1.5L0-1.95L.24-1.5Z", "#B8402C"); plate("M-.24-1.34L.24-1.34L.24-1.2L-.24-1.2Z", "#D9A23A", { w:0.03 }); G.restore(); }
+    var S = k === "snik" ? 0.8 : 1; G.save(); G.scale(S, S);
+    // ears, skull, cheekbones, and a great deal of jaw
+    if(k === "snik") twin("M-.5-.3C-1-.9-1.5-.8-1.8-.86C-1.5-.4-1.1 .24-.52 .2Z", skin); else twin("M-.68-.14C-.94-.42-1.1-.36-1.18-.42C-1.1-.06-.9 .22-.66 .18Z", skin);
+    plate("M-.74 0C-.84-.66-.42-.94 0-.94C.42-.94 .84-.66 .74 0L.68 .4L-.68 .4Z", skin, { w:0.14 });
+    plate("M-.86 .2C-.6 .1-.3 .28 0 .28C.3 .28 .6 .1 .86 .2C.92 .66 .56 .98 0 .98C-.56 .98-.92 .66-.86 .2Z", mixed(skin, "#000000", 0.08), { w:0.13 });
+    for(i = 0; i < 9; i++) ball(HAND() * 1.2 - 0.6, HAND() < 0.5 ? -0.8 + HAND() * 0.3 : 0.72 + HAND() * 0.16, 0.02 + HAND() * 0.03, deep, { w:0.01, line:0 });
+    dark("M-.6 .42C-.3 .32 .3 .32 .6 .42C.44 .62-.44 .62-.6 .42Z", "#1C0D08"); for(i = -2; i <= 2; i++) if(Math.abs(i) !== 2) plate("M" + (i * 0.17 - 0.06) + " .56L" + (i * 0.17 + 0.06) + " .56L" + i * 0.17 + " .4Z", "#D9CCA6", { w:0.02, line:0.015 });
+    var big = k === "boss" || k === "nob"; if(k !== "snik") mirror(function(){ tusk(-0.42, 0.62, big ? 0.52 : 0.38, big ? 0.12 : 0.1); }); else mirror(function(){ tusk(-0.36, 0.54, 0.16, 0.05); });
+    plate("M-.13-.02L.13-.02L.22 .26L-.22 .26Z", mixed(skin, "#000000", 0.04), { w:0.07, line:0.03 }); mirror(function(){ dark("M-.16 .2C-.12 .13-.04 .15-.04 .23Z", "#16240A"); });
+    if(k === "burna"){
+      plate("M-.86-.56L.86-.56L.9 .5C.5 .7-.5 .7-.9 .5Z", "#4B5259"); dark("M-.62-.26L.62-.26L.58 .02L-.58 .02Z"); G.fillStyle = "#F58A3A"; G.fillRect(-0.5, -0.19, 1, 0.13); glow(0, -0.12, 0.8, "#F5834A"); rivets([[-0.74, -0.42], [0.74, -0.42], [-0.72, 0.4], [0.72, 0.4]]); wear(12, -0.8, -0.5, 1.6, 1);
+      mirror(function(){ tusk(-0.36, 0.84, 0.34, 0.09); });
+    } else {
+      var eye = k === "weird" ? "#9BFF8A" : k === "snik" ? "#FFD45C" : "#FF5030", es = k === "weird" ? 1.35 : k === "snik" ? 1.4 : 1;
+      mirror(function(){ lens(-0.34, -0.1, eye, es, 0.3); });
+      if(k === "dok"){ ball(-0.36, -0.1, 0.27, "#8A949C"); ball(-0.36, -0.1, 0.18, "#12161A"); ball(-0.36, -0.1, 0.1, "#D7F0FF", { line:0 }); glow(-0.36, -0.1, 0.35, "#BFE6FF"); }
+      if(k !== "snik") plate("M-.78-.3C-.4-.42-.16-.24 0-.2C.16-.24 .4-.42 .78-.3L.7-.1C.4-.24 .16-.08 0-.04C-.16-.08-.4-.24-.7-.1Z", deep, { w:0.06 });
     }
-    c.fillStyle = dark; c.fillRect(-r * 0.6, -r * 0.25, r * 1.2, r * (k === "snik" ? 0.1 : 0.2));
-    if(k === "burna"){ c.fillStyle = "#3A3F45"; c.fillRect(-r * 0.7, -r * 0.24, r * 1.4, r * 0.42); lit(c, "#F5934A", r * 0.4, function(){ c.fillStyle = "#F5934A"; c.fillRect(-r * 0.5, -r * 0.1, r, r * 0.14); }); line(c, "#6B6F75", r * 0.18, [[r * 0.5, r * 0.65], [r * 1.1, r * 0.2]]); shape(c, "#FFC65C", [[r * 0.98, r * 0.16], [r * 1.24, r * 0.24], [r * 1.3, -r * 0.25]]); }
-    else if(k === "dok"){ c.fillStyle = "#D9D2C4"; c.fillRect(-r * 0.62, -r * 0.8, r * 1.24, r * 0.4); c.fillStyle = "#B8332A"; c.fillRect(-r * 0.06, -r * 0.76, r * 0.12, r * 0.32); c.fillRect(-r * 0.16, -r * 0.66, r * 0.32, r * 0.12); disc(c, "#C5CCD2", -r * 0.3, -r * 0.02, r * 0.2); disc(c, "#1A1410", -r * 0.3, -r * 0.02, r * 0.1); disc(c, "#FF5A3C", r * 0.3, -r * 0.02, r * 0.11); }
-    else lit(c, k === "weird" ? "#7BFF6A" : "#FF5A3C", r * (k === "weird" ? 0.7 : 0.2), function(){ both(function(s){ disc(c, k === "weird" ? "#C9FFBF" : k === "snik" ? "#FFD45C" : "#FF5A3C", s * r * 0.3, -r * 0.02, r * (k === "weird" || k === "snik" ? 0.17 : 0.12)); }); });
-    if(k !== "snik") both(function(s){ shape(c, "#EDE6D3", [[s * r * 0.38, r * 0.45], [s * r * 0.28, r * 0.12], [s * r * 0.18, r * 0.45]]); });
-    else line(c, dark, r * 0.07, [[-r * 0.25, r * 0.4], [0, r * 0.3], [r * 0.25, r * 0.4]]);
-    if(k === "shoot"){ c.fillStyle = "#4A535C"; c.fillRect(r * 0.35, r * 0.3, r * 0.85, r * 0.24); c.fillRect(r * 0.5, r * 0.5, r * 0.16, r * 0.26); }
-    if(k === "boy"){ line(c, "#8A959F", r * 0.16, [[-r * 0.65, r * 0.75], [-r * 1.05, -r * 0.05]]); }
+    if(k === "boy") ink("M.2-.8L.46-.3M.24-.6L.44-.68M.3-.46L.5-.54", "rgba(30,45,12,.9)", 0.035);
+    if(k === "dok"){ plate("M-.68-.5L-.6-1.08L.6-1.08L.68-.5Z", "#CFC8B8"); plate("M-.07-1.02L.07-1.02L.07-.86L.22-.86L.22-.73L.07-.73L.07-.57L-.07-.57L-.07-.73L-.22-.73L-.22-.86L-.07-.86Z", "#A82E24", { w:0.02 }); for(i = 0; i < 7; i++) dark("M" + (HAND() - 0.5) + " " + (-1 + HAND() * 0.4) + "l.05 .02l-.02 .06Z", "rgba(130,20,15,.8)"); }
+    if(k === "shoot" || k === "rokkit" || k === "stormer"){ plate("M-.76-.4C-.74-.9-.4-1.04 0-1.04C.4-1.04 .74-.9 .76-.4Z", k === "stormer" ? "#6A3B26" : "#59503F"); if(k === "stormer") mirror(function(){ ball(-0.32, -0.56, 0.19, "#B08A3A"); ball(-0.32, -0.56, 0.11, "#1C2A33", { w:0.03 }); }); else { plate("M-.8-.44L.8-.44L.78-.3L-.78-.3Z", "#7A3024", { w:0.04 }); } }
+    if(big){ hornsOf(k === "boss" ? "#DDD0B0" : "#B3A88E", k === "boss" ? 1.5 : 1.2, k === "boss" ? 1.62 : 1.22); plate("M-.84-.34C-.84-.94-.4-1.12 0-1.12C.4-1.12 .84-.94 .84-.34C.4-.5-.4-.5-.84-.34Z", "#6A7178"); plate("M-.09-1.12L.09-1.12L.12-.3L0-.12L-.12-.3Z", k === "boss" ? "#A8331F" : "#4C5359", { w:0.05 }); rivets([[-0.62, -0.52], [-0.36, -0.6], [0.36, -0.6], [0.62, -0.52]]); wear(12, -0.7, -1, 1.4, 0.5); }
+    if(k === "boss"){ plate("M-.7 .66C-.4 .8 .4 .8 .7 .66L.6 1.04C.3 1.16-.3 1.16-.6 1.04Z", "#5B6268"); for(i = -2; i <= 2; i++) tusk(i * 0.24, 0.78, i ? 0.3 : 0.2, 0.08); }
+    if(k === "weird"){ G.globalCompositeOperation = "lighter"; mirror(function(){ ink("M-.3-.86L-.52-1.12L-.36-1.26L-.7-1.56M-.52-1.12L-.8-1.1", "#7BFF6A", 0.055); }); G.globalCompositeOperation = "source-over"; glow(0, -0.9, 1.1, "#5CFF4A", 0.45); }
+    G.restore();
+    if(!G.body){ if(k === "shoot") plate("M.3 .38L1.2 .34L1.2 .58L.74 .6L.7 .86L.5 .86L.5 .6L.3 .6Z", "#59626B"); if(k === "boy") plate("M-1.2-.2L-.92-.34L-.62 .72L-.8 .82Z", "#9AA5AD"); if(k === "burna"){ tube("M.5 .8L1.05 .3", "#6E757B", 0.18); glow(1.2, 0.05, 0.4, "#FFA84A"); dark("M1.02 .3C.96 0 1.16-.06 1.2-.32C1.36-.06 1.36 .14 1.22 .34Z", "#FFC65C"); } }
   }
 
-  function skarn(c, r, k){
-    var hide = "#7A4A8C", back = "#4B2C5C", bone = "#E3D6B8", eye = "#F7E04A";
-    if(k === "skitter"){ for(var i = -1; i <= 1; i++) both(function(s){ line(c, back, r * 0.09, [[s * r * 0.25, i * r * 0.25 + r * 0.1], [s * r * 0.8, i * r * 0.4 - r * 0.1], [s * r * 0.95, i * r * 0.45 + r * 0.3]]); }); disc(c, hide, 0, r * 0.05, r * 0.44, r * 0.56); shape(c, bone, [[-r * 0.2, r * 0.48], [-r * 0.06, r * 0.48], [-r * 0.12, r * 0.78]]); shape(c, bone, [[r * 0.2, r * 0.48], [r * 0.06, r * 0.48], [r * 0.12, r * 0.78]]); lit(c, eye, r * 0.3, function(){ both(function(s){ disc(c, eye, s * r * 0.17, r * 0.18, r * 0.09); }); }); return; }
-    if(k === "worm"){ c.save(); lit(c, "#C79BFF", r * 0.8, function(){ disc(c, "#B98BD0", 0, -r * 0.4, r * 0.82, r * 0.62); }); for(i = -2; i <= 2; i++) line(c, "#8F62A8", r * 0.06, [[i * r * 0.25, -r * 0.9 + Math.abs(i) * r * 0.1], [i * r * 0.2, -r * 0.35]]); line(c, hide, r * 0.3, [[0, r * 0.15], [r * 0.18, r * 0.5], [-r * 0.12, r * 0.95]]); lit(c, eye, r * 0.4, function(){ both(function(s){ disc(c, eye, s * r * 0.22, -r * 0.1, r * 0.1); }); }); c.restore(); return; }
-    var big = k === "crusher" || k === "mother";
-    if(k === "leaper" || k === "lurker" || k === "reaver" || big) both(function(s){
-      var w = big ? 0.17 : 0.12, pts = k === "lurker" ? [[s * r * 0.4, r * 0.4], [s * r * 1.1, -r * 0.5], [s * r * 0.75, -r * 1.25]] : [[s * r * 0.45, r * 0.5], [s * r * 1.1, r * 0.1], [s * r * 1.0, -r * 0.6]];
-      line(c, back, r * w, pts); shape(c, bone, [[pts[1][0] - s * r * 0.1, pts[1][1]], [pts[1][0] + s * r * 0.08, pts[1][1]], [pts[2][0], pts[2][1] - r * 0.2]]);
-      if(k === "crusher") disc(c, bone, s * r * 1.02, -r * 0.35, r * 0.24, r * 0.4);
+  /* ---- the Skarn ---- */
+  function skarn(k){
+    var hide = "#8A5AA0", back = "#4A2C5E", bone = "#DCCBA6", eye = "#FFE04A", i;
+    if(k === "skitter"){
+      mirror(function(){ for(i = -1; i <= 1; i++) tube("M-.3 " + (i * 0.2 + 0.05) + "Q-.8 " + (i * 0.5 - 0.35) + "-1.05 " + (i * 0.42 + 0.3), back, 0.09); });
+      ball(0, -0.32, 0.5, back, { w:0.1 }, 0.52); for(i = 0; i < 3; i++) ink("M-.3 " + (-0.56 + i * 0.17) + "Q0 " + (-0.44 + i * 0.17) + " .3 " + (-0.56 + i * 0.17), "rgba(200,150,220,.35)", 0.04); ball(0, 0.26, 0.42, hide, { w:0.1 }, 0.42);
+      mirror(function(){ lens(-0.18, 0.2, eye, 0.6, 0.4); ball(-0.08, 0.02, 0.05, eye, { line:0 }); plate("M-.26 .52C-.36 .8-.2 .96-.04 .98C-.12 .82-.12 .68-.08 .58Z", bone, { w:0.03 }); }); return;
+    }
+    if(k === "worm"){
+      tube("M0 .3C.4 .6-.3 .8 .1 1.3", hide, 0.34); for(i = 0; i < 4; i++) ink("M-.14 " + (0.44 + i * 0.17) + "l.3 .06", "rgba(40,20,55,.6)", 0.04);
+      glow(0, -0.42, 1.5, "#B77BFF", 0.4); plate("M-.96-.3C-1.02-.9-.5-1.24 0-1.24C.5-1.24 1.02-.9 .96-.3C.92 .06 .5 .1 0 .1C-.5 .1-.92 .06-.96-.3Z", "#C08FD8", { w:0.16 });
+      mirror(function(){ ink("M-.1-1.14C-.2-.9-.1-.7-.16-.4M-.4-1.08C-.6-.86-.36-.7-.52-.42C-.6-.3-.4-.2-.46-.06M-.72-.88C-.82-.6-.64-.5-.76-.24M-.16-.66C-.3-.62-.34-.5-.32-.36", "rgba(110,55,140,.75)", 0.055); });
+      plate("M-.4-.02L.4-.02L.26 .5L0 .62L-.26 .5Z", hide); mirror(function(){ lens(-0.18, 0.18, eye, 0.75, 0.35); }); return;
+    }
+    var big = k === "crusher" || k === "mother", up = k === "lurker" ? 1.6 : 1.05;
+    if(k !== "spiner" && k !== "spewer") mirror(function(){
+      tube(k === "lurker" ? "M-.5 .7C-1.1 .4-1.2-.2-1.1-.6" : "M-.5 .8C-1 .8-1.2 .4-1.12 0", back, big ? 0.26 : 0.18);
+      if(k === "crusher"){ plate("M-1.3 .1C-1.62-.4-1.4-.96-1.08-1.04C-.92-.7-.96-.5-1.02-.42C-.86-.5-.8-.3-.86 .1Z", bone, { w:0.13 }); } else plate("M-1.24 0C-1.4-.5-1.26-" + up * 0.8 + "-.98-" + up + "C-1.04-.7-.98-.4-.96 .04Z", bone);
     });
-    if(k === "spewer") disc(c, "#A8C24A", 0, r * 0.62, r * 0.62, r * 0.45);
-    // the crest sweeps back over the head
-    c.fillStyle = back; c.beginPath(); c.moveTo(-r * 0.72, r * 0.05); c.quadraticCurveTo(-r * 0.7, -r * 1.1, 0, -r * (k === "mother" ? 1.35 : 1.05)); c.quadraticCurveTo(r * 0.7, -r * 1.1, r * 0.72, r * 0.05); c.closePath(); c.fill();
-    if(k === "mother") for(i = -2; i <= 2; i++) shape(c, bone, [[i * r * 0.32 - r * 0.09, -r * 0.8 + Math.abs(i) * r * 0.18], [i * r * 0.32 + r * 0.09, -r * 0.8 + Math.abs(i) * r * 0.18], [i * r * 0.44, -r * 1.42 + Math.abs(i) * r * 0.24]]);
-    for(i = -1; i <= 1; i++) line(c, "#6A3F7C", r * 0.07, [[i * r * 0.28, -r * 0.88 + Math.abs(i) * r * 0.14], [i * r * 0.2, -r * 0.3]]);
-    shape(c, hide, [[-r * 0.6, -r * 0.2], [r * 0.6, -r * 0.2], [r * 0.4, r * 0.55], [0, r * 0.8], [-r * 0.4, r * 0.55]]);
-    lit(c, eye, r * 0.35, function(){ both(function(s){ shape(c, eye, [[s * r * 0.14, r * 0.12], [s * r * 0.5, -r * 0.1], [s * r * 0.42, r * 0.14]]); if(big || k === "reaver") disc(c, eye, s * r * 0.26, -r * 0.14, r * 0.05); }); });
-    for(i = -1; i <= 1; i++) shape(c, bone, [[i * r * 0.18 - r * 0.07, r * 0.42], [i * r * 0.18 + r * 0.07, r * 0.42], [i * r * 0.18, r * 0.68]]);
-    if(k === "spiner" || k === "reaver"){ line(c, bone, r * 0.13, [[r * 0.4, r * 0.72], [r * 1.1, r * 0.36]]); line(c, bone, r * 0.05, [[r * 0.7, r * 0.45], [r * 0.72, r * 0.2]]); }
+    if(k === "spewer"){ ball(0, 0.78, 0.7, "#9DBB3E", { w:0.14 }, 0.46); for(i = 0; i < 7; i++) ball(HAND() - 0.5, 0.66 + HAND() * 0.3, 0.05 + HAND() * 0.06, "#C9E05A", { w:0.03, line:0 }); glow(0, 0.8, 0.9, "#B6E03A", 0.3); }
+    // the crest: plates laid one over another, sweeping back
+    if(k === "mother") for(i = -3; i <= 3; i++){ G.save(); G.translate(i * 0.24, -0.86 + Math.abs(i) * 0.12); G.rotate(i * 0.26); plate("M-.1 .2C-.1-.3-.04-.6 0-.78C.06-.6 .1-.3 .1 .2Z", bone, { w:0.05 }); G.restore(); }
+    var H = k === "mother" ? 1.3 : big ? 1.14 : 1.22;
+    plate("M-.82 .1C-.9-.8-.4-" + H + " 0-" + H + "C.4-" + H + " .9-.8 .82 .1L0 .3Z", back, { w:0.13 });
+    for(i = 0; i < 3; i++) plate("M-" + (0.7 - i * 0.1) + " " + (-0.36 + i * 0.2) + "C-.4-" + (H - 0.18 - i * 0.24) + " .4-" + (H - 0.18 - i * 0.24) + " " + (0.7 - i * 0.1) + " " + (-0.36 + i * 0.2) + "C.3-" + (0.62 - i * 0.2) + "-.3-" + (0.62 - i * 0.2) + "-" + (0.7 - i * 0.1) + " " + (-0.36 + i * 0.2) + "Z", mixed(back, hide, 0.2 + i * 0.22), { w:0.07 });
+    plate("M-.66-.08C-.3-.24 .3-.24 .66-.08C.62 .34 .4 .54 .3 .62L0 .74L-.3 .62C-.4 .54-.62 .34-.66-.08Z", hide, { w:0.1 }); ink("M0-.14L0 .22", "rgba(40,18,52,.6)", 0.04);
+    mirror(function(){ lens(-0.34, 0.14, eye, 1, 0.42); if(big || k === "reaver"){ lens(-0.24, -0.1, eye, 0.42, 0.42); lens(-0.5, -0.04, eye, 0.36, 0.42); } dark("M-.12 .3l.06 .08l-.08 0Z", "#24102E"); });
+    dark("M-.34 .46C-.16 .38 .16 .38 .34 .46C.3 .74 .14 .92 0 .92C-.14 .92-.3 .74-.34 .46Z", "#21080F"); for(i = -2; i <= 2; i++) plate("M" + (i * 0.125 - 0.055) + " .43L" + (i * 0.125 + 0.055) + " .43L" + i * 0.125 + " " + (0.72 - Math.abs(i) * 0.05) + "Z", bone, { w:0.025, line:0.018 });
+    mirror(function(){ plate("M-.44 .44C-.62 .8-.4 1.08-.14 1.12C-.26 .94-.3 .74-.26 .56Z", bone, { w:0.05 }); });
+    for(i = 0; i < 8; i++) ball(HAND() * 0.9 - 0.45, -0.1 + HAND() * 0.12, 0.02, "#C79BE0", { line:0, w:0.01 });
+    if(!G.body && (k === "spiner" || k === "reaver")) tube("M.4 .9L1.2 .5", bone, 0.15);
   }
 
-  function husk(c, r, k){
-    var metal = "#A9B4BA", dark = "#59656D", glow = "#5CFF8F", gold = "#D9B650", i;
-    if(k === "mite"){ for(i = -1; i <= 1; i++) both(function(s){ line(c, dark, r * 0.08, [[s * r * 0.3, i * r * 0.25], [s * r * 0.78, i * r * 0.36]]); }); disc(c, metal, 0, 0, r * 0.46, r * 0.55); line(c, dark, r * 0.06, [[0, -r * 0.5], [0, r * 0.5]]); lit(c, glow, r * 0.4, function(){ both(function(s){ disc(c, glow, s * r * 0.17, r * 0.34, r * 0.08); }); }); return; }
-    if(k === "phantom"){ for(i = 0; i < 4; i++) disc(c, i % 2 ? dark : metal, Math.sin(i) * r * 0.22, r * (0.5 + i * 0.2), r * (0.32 - i * 0.055), r * 0.12); both(function(s){ for(i = 0; i < 2; i++) line(c, metal, r * 0.09, [[s * r * 0.4, r * 0.1], [s * r * (1.0 + i * 0.2), -r * (0.2 + i * 0.5)], [s * r * (0.9 + i * 0.1), -r * (0.7 + i * 0.4)]]); }); }
-    if(k === "flenser"){ shape(c, "#8E4B3E", [[-r * 0.9, r * 0.9], [-r * 0.75, -r * 0.6], [0, -r * 1.05], [r * 0.75, -r * 0.6], [r * 0.9, r * 0.9]]); both(function(s){ for(i = 0; i < 3; i++) line(c, "#DDE4E8", r * 0.06, [[s * r * (0.7 + i * 0.13), r * 0.55], [s * r * (0.8 + i * 0.16), -r * 0.05]]); }); }
-    if(k === "glaive" || k === "khet"){ line(c, dark, r * 0.1, [[r * 0.95, r * 0.9], [r * 0.95, -r * 0.9]]); lit(c, glow, r * 0.5, function(){ c.strokeStyle = glow; c.lineWidth = r * 0.12; c.beginPath(); c.arc(r * 0.8, -r * 0.8, r * 0.36, -1.9, 1.1); c.stroke(); }); }
-    if(k === "annihil"){ both(function(s){ c.fillStyle = dark; c.fillRect(s * r * 0.95 - r * 0.16, -r * 0.2, r * 0.32, r * 0.8); }); lit(c, glow, r * 0.6, function(){ c.fillStyle = glow; c.fillRect(r * 0.86, -r * 0.55, r * 0.18, r * 0.4); }); }
-    // a skull that was never bone
-    c.fillStyle = metal; c.beginPath(); c.ellipse(0, -r * 0.18, r * 0.62, r * 0.68, 0, 0, TAU); c.fill();
-    shape(c, metal, [[-r * 0.4, r * 0.25], [r * 0.4, r * 0.25], [r * 0.28, r * 0.75], [-r * 0.28, r * 0.75]]);
-    c.fillStyle = "rgba(255,255,255,.18)"; c.beginPath(); c.ellipse(-r * 0.22, -r * 0.5, r * 0.2, r * 0.14, -0.5, 0, TAU); c.fill();
-    if(k === "annihil"){ disc(c, "#1B2226", 0, -r * 0.1, r * 0.34); lit(c, glow, r * 0.7, function(){ disc(c, glow, 0, -r * 0.1, r * 0.2); }); }
-    else { both(function(s){ shape(c, "#1B2226", [[s * r * 0.08, r * 0.02], [s * r * 0.48, -r * 0.18], [s * r * 0.44, r * 0.14], [s * r * 0.16, r * 0.18]]); }); lit(c, glow, r * 0.5, function(){ both(function(s){ disc(c, glow, s * r * 0.27, r * 0.03, r * 0.09); }); }); }
-    for(i = -1; i <= 1; i++) line(c, "#59656D", r * 0.05, [[i * r * 0.15, r * 0.42], [i * r * 0.13, r * 0.68]]);
-    if(k === "warden") line(c, glow, r * 0.07, [[-r * 0.5, -r * 0.55], [0, -r * 0.7], [r * 0.5, -r * 0.55]]);
-    if(k === "glaive" || k === "khet") shape(c, gold, [[-r * 0.62, -r * 0.42], [-r * 0.5, -r * 1.05], [-r * 0.2, -r * 0.72], [0, -r * (k === "khet" ? 1.4 : 1.1)], [r * 0.2, -r * 0.72], [r * 0.5, -r * 1.05], [r * 0.62, -r * 0.42]]);
-    if(k === "khet"){ lit(c, glow, r * 0.5, function(){ disc(c, glow, 0, -r * 0.66, r * 0.1); }); line(c, gold, r * 0.09, [[-r * 0.3, r * 0.8], [r * 0.3, r * 0.8]]); }
-    if(k === "husk" || k === "warden"){ line(c, dark, r * 0.14, [[-r * 0.95, r * 0.75], [-r * 0.55, r * 0.5]]); lit(c, glow, r * 0.4, function(){ line(c, glow, r * 0.08, [[-r * 1.1, r * 0.84], [-r * 0.85, r * 0.68]]); }); }
+  /* ---- the Unsleeping ---- */
+  function husk(k){
+    var metal = "#A7B3B8", deep = "#4E5B62", ember = "#4DFF88", gold = "#D2AA44", i;
+    if(k === "mite"){ mirror(function(){ for(i = -1; i <= 1; i++) tube("M-.4 " + i * 0.26 + "L-.86 " + (i * 0.4 - 0.12) + "L-1 " + (i * 0.4 + 0.14), deep, 0.08); }); ball(0, 0, 0.56, metal, { w:0.12 }, 0.7); ink("M0-.68L0 .3M-.5-.2C-.2-.04 .2-.04 .5-.2", "#2B353B", 0.05); plate("M-.34 .36L.34 .36L.2 .74L-.2 .74Z", deep); mirror(function(){ ball(-0.15, 0.52, 0.08, ember, { line:0 }); glow(-0.15, 0.52, 0.3, ember); }); glow(0, -0.2, 0.5, ember, 0.25); return; }
+    if(k === "phantom"){ for(i = 5; i >= 0; i--) ball(Math.sin(i * 0.9) * 0.2, 0.75 + i * 0.16, 0.3 - i * 0.035, i % 2 ? deep : metal, { w:0.05 }, 0.12); mirror(function(){ for(i = 0; i < 3; i++) tube("M-.4 .4C-1 " + (0.3 - i * 0.4) + "-1.1 " + (-0.2 - i * 0.4) + "-" + (1.3 - i * 0.2) + " " + (-0.5 - i * 0.42), i % 2 ? deep : metal, 0.09); }); }
+    if(k === "flenser"){ plate("M-1 1.1C-1.1-.5-.8-1.2 0-1.24C.8-1.2 1.1-.5 1 1.1Z", "#8A4636", { w:0.14 }); ink("M-.8-.4C-.7 0-.86 .4-.74 .9M.76-.6C.68 0 .84 .4 .72 .9", "rgba(50,15,12,.6)", 0.05); for(i = 0; i < 5; i++) ink("M" + (-0.6 + i * 0.3) + "-1.02l.05 .16", "#2A1410", 0.035); mirror(function(){ for(i = 0; i < 3; i++) plate("M-" + (0.8 + i * 0.18) + " .9L-" + (0.92 + i * 0.2) + " " + (-0.1 + i * 0.12) + "L-" + (0.9 + i * 0.18) + " .9Z", "#C9D3D8", { w:0.03 }); }); }
+    if((k === "glaive" || k === "khet") && !G.body){ tube("M1.05 1L1.05-.9", deep, 0.1); plate("M.98-.8C1.5-.9 1.6-1.3 1.3-1.6C1.34-1.3 1.2-1.1 .98-1.06Z", ember, { w:0.04 }); glow(1.2, -1.1, 0.7, ember, 0.6); }
+    if(k === "annihil") mirror(function(){ plate("M-1.3-.3L-.86-.3L-.86 .7L-1.3 .7Z", deep); tube("M-1.08-.3L-1.08-1", metal, 0.16); glow(-1.08, -1.06, 0.45, ember, 0.9); });
+    // jaw, skull, brow, and nobody home
+    plate("M-.42 .36L.42 .36L.36 .82L.2 .98L-.2 .98L-.36 .82Z", mixed(metal, "#000000", 0.18), { w:0.08 });
+    plate("M-.68-.1C-.76-.76-.4-1.02 0-1.02C.4-1.02 .76-.76 .68-.1C.68 .2 .5 .32 .46 .5L-.46 .5C-.5 .32-.68 .2-.68-.1Z", metal, { w:0.14, hi:0.5 });
+    ink("M-.4-.86C-.5-.6-.46-.4-.5-.24M.4-.86C.5-.6 .46-.4 .5-.24", "rgba(25,35,40,.5)", 0.035);
+    if(k === "annihil"){ ball(0, -0.1, 0.42, deep, { w:0.08 }); ball(0, -0.1, 0.32, "#0A1210"); ball(0, -0.1, 0.2, ember, { line:0 }); glow(0, -0.1, 0.9, ember, 0.9); }
+    else { mirror(function(){ dark("M-.56-.14C-.42-.3-.14-.18-.08 .06C-.16 .22-.5 .22-.56-.14Z"); ball(-0.3, 0.02, 0.085, ember, { line:0, lo:0 }); glow(-0.3, 0.02, 0.42, ember, 0.95); }); plate("M-.7-.2C-.4-.34-.14-.2 0-.08C.14-.2 .4-.34 .7-.2L.66-.32C.4-.48 .14-.36 0-.24C-.14-.36-.4-.48-.66-.32Z", metal, { w:0.04 }); dark("M0 .16L.09 .36L-.09 .36Z"); }
+    for(i = -3; i <= 3; i++){ dark("M" + (i * 0.115 - 0.045) + " .5l.09 0l-.01 .15l-.07 0Z", "#D6DEE0"); dark("M" + (i * 0.1 - 0.04) + " .68l.08 0l-.01 .12l-.06 0Z", "#B4BFC3"); } ink("M-.38 .665L.38 .665", "#12181B", 0.03);
+    wear(8, -0.5, -0.9, 1, 0.6); if(k !== "annihil") ink("M.1-1L.2-.76L.12-.6L.24-.44", "rgba(10,20,18,.7)", 0.03);
+    if(k === "warden"){ ink("M-.56-.56C-.3-.72 .3-.72 .56-.56M0-.68L0-.4", ember, 0.05); glow(0, -0.6, 0.6, ember, 0.4); }
+    if(k === "glaive" || k === "khet"){ var t = k === "khet" ? 1.75 : 1.4; plate("M-.72-.4C-.8-.8-.74-1-.66-1.26L-.36-.92L0-" + t + "L.36-.92L.66-1.26C.74-1 .8-.8 .72-.4C.4-.62-.4-.62-.72-.4Z", gold, { hi:0.5 }); ink("M-.6-.62C-.3-.78 .3-.78 .6-.62", "#7A5A18", 0.03); if(k === "khet"){ ball(0, -0.84, 0.13, ember, { w:0.04 }); glow(0, -0.84, 0.55, ember, 0.9); twin("M-.72-.4L-.98-.2L-.94 .9L-.7 .7Z", gold); } }
   }
 
-  function sworn(c, r, k){
-    var coat = COATS[k] || ["#5E2020", "#3C1414"], a = coat[0], d = coat[1], brass = "#A8823A", eye = "#FF4B33", i;
+  /* ---- the Forsworn ---- */
+  function sworn(k){
+    var a = coat(k), brass = "#A17B34", eye = "#FF4B33", i, look = { stripe:brass, lens:eye };
     if(k === "cultist" || k === "zealot"){
-      shape(c, k === "zealot" ? "#6B1F1A" : "#4A4038", [[-r * 0.8, r * 0.9], [-r * 0.66, -r * 0.4], [0, -r * 1.05], [r * 0.66, -r * 0.4], [r * 0.8, r * 0.9]]);
-      disc(c, "#15110F", 0, r * 0.05, r * 0.46, r * 0.55);
-      if(k === "zealot"){ disc(c, "#D9D2C4", 0, r * 0.05, r * 0.38, r * 0.48); both(function(s){ disc(c, "#15110F", s * r * 0.16, -r * 0.04, r * 0.09); }); line(c, "#B8332A", r * 0.08, [[0, -r * 0.4], [0, r * 0.5]]); line(c, "#C5CCD2", r * 0.12, [[r * 0.72, r * 0.8], [r * 1.05, -r * 0.2]]); }
-      else { lit(c, eye, r * 0.4, function(){ both(function(s){ disc(c, eye, s * r * 0.17, r * 0.02, r * 0.07); }); }); c.fillStyle = "#59636E"; c.fillRect(r * 0.3, r * 0.5, r * 0.85, r * 0.16); }
-      return;
+      plate("M-.98 1.1C-1.06-.4-.6-1.24 0-1.3C.6-1.24 1.06-.4 .98 1.1Z", k === "zealot" ? "#7A241C" : "#5A4C40", { w:0.16 }); mirror(function(){ ink("M-.7-.3C-.62 .2-.8 .6-.72 1", "rgba(0,0,0,.35)", 0.05); });
+      dark("M-.6 .9C-.72-.3-.36-.84 0-.86C.36-.84 .72-.3 .6 .9Z", "#070506");
+      if(k === "zealot"){ plate("M-.44-.3C-.4-.62 .4-.62 .44-.3C.5 .3 .3 .74 0 .82C-.3 .74-.5 .3-.44-.3Z", "#D8D0BE"); mirror(function(){ dark("M-.34-.08C-.24-.18-.1-.1-.08 0C-.16 .1-.3 .06-.34-.08Z"); }); ink("M0-.52L0 .78", "#A8281E", 0.09); ink("M-.2 .4L.2 .4M-.2 .5L.2 .5", "#4A3A30", 0.03); ink("M.2-.4L.34 .1L.24 .4", "#6A5C4C", 0.025); }
+      else { mirror(function(){ lens(-0.22, 0, eye, 0.72, 0.3); }); plate("M-.36 .3L.36 .3L.28 .7L-.28 .7Z", "#4C443C"); for(i = -1; i <= 1; i++) dark("M" + (i * 0.16 - 0.04) + " .38l.08 0l0 .2l-.08 0Z"); mirror(function(){ tube("M-.3 .6C-.6 .8-.6 1-.7 1.1", "#3B352F", 0.09); }); }
+      if(!G.body && k === "zealot") plate("M.86 .8L1.14-.5L1.02 .86Z", "#B9C2C9"); return;
     }
-    if(k === "hulk"){ coffin(c, r, a, d, eye, true); return; }
-    if(k === "raptor") jets(c, r, "#9C6FC1");
-    if(k === "sorc") lit(c, "#8E6BFF", r * 0.8, function(){ for(i = -2; i <= 2; i++) shape(c, "#8E6BFF", [[i * r * 0.26 - r * 0.12, -r * 0.7], [i * r * 0.26 + r * 0.12, -r * 0.7], [i * r * 0.32, -r * 1.32 + Math.abs(i) * r * 0.14]]); });
-    if(k === "havoc"){ c.fillStyle = "#3A4046"; c.fillRect(r * 0.62, -r * 1.2, r * 0.3, r * 1.7); c.fillStyle = brass; c.fillRect(r * 0.57, -r * 1.24, r * 0.4, r * 0.16); }
-    if(k === "varkesh"){ // what is left of a halo
-      c.strokeStyle = TRIM; c.lineWidth = r * 0.12; c.beginPath(); c.arc(0, -r * 0.25, r * 1.02, Math.PI * 1.05, Math.PI * 1.52); c.stroke(); c.beginPath(); c.arc(0, -r * 0.25, r * 1.02, Math.PI * 1.7, Math.PI * 1.95); c.stroke(); }
-    horns(c, r, k === "varkesh" ? "#3A3F47" : "#C9BFA6", k === "sorc" ? 0.95 : 1.15, k === "sorc" ? 1.35 : k === "traitor" || k === "havoc" ? 0.8 : 1.1);
-    dome(c, r, a, d);
-    if(k === "varkesh"){ c.save(); c.beginPath(); c.rect(-r, -r, r, r * 2); c.clip(); c.globalAlpha = 0.85; dome(c, r, "#2E4A73", "#22385A"); c.restore(); line(c, "#0E1013", r * 0.07, [[0, -r * 0.95], [-r * 0.1, -r * 0.6], [r * 0.08, -r * 0.3], [-r * 0.04, r * 0.1]]); }
-    else { c.fillStyle = brass; c.fillRect(-r * 0.09, -r * 0.94, r * 0.18, r * 0.5); }
-    if(k === "changed"){ shape(c, "#8A4A52", [[0, -r * 0.9], [r * 0.78, -r * 0.3], [r * 0.6, r * 0.7], [0, r * 0.8]]); c.fillStyle = "#1A0C0E"; c.beginPath(); c.ellipse(r * 0.18, r * 0.42, r * 0.42, r * 0.2, -0.2, 0, TAU); c.fill(); for(i = 0; i < 4; i++) shape(c, "#EDE6D3", [[-r * 0.14 + i * r * 0.18, r * 0.3], [-r * 0.02 + i * r * 0.18, r * 0.28], [-r * 0.06 + i * r * 0.18, r * 0.46]]); disc(c, "#F7E04A", r * 0.46, -r * 0.42, r * 0.09); }
-    eyes(c, r, eye);
-    if(k === "raptor") shape(c, "#C9BFA6", [[-r * 0.2, r * 0.18], [r * 0.2, r * 0.18], [0, r * 0.98]]);
+    if(k === "hulk"){ box(a, eye, brass, true); return; }
+    if(k === "raptor") jetpack("#A56BE0");
+    if(k === "havoc" && !G.body){ plate("M.7-1.4L1.06-1.4L1.06 .6L.7 .6Z", "#4A5158"); dark("M.78-1.4l.2 0l0 .1l-.2 0Z"); }
+    if(k === "sorc"){ for(i = -3; i <= 3; i++) dark("M" + (i * 0.24 - 0.14) + "-.7C" + (i * 0.26 - 0.2) + "-1.1 " + (i * 0.3 + 0.1) + "-1.2 " + i * 0.32 + "-" + (1.66 - Math.abs(i) * 0.14) + "C" + (i * 0.34 + 0.16) + "-1.2 " + (i * 0.26 + 0.12) + "-1 " + (i * 0.24 + 0.14) + "-.7Z", i % 2 ? "#7A4FE0" : "#B08CFF"); glow(0, -1, 1.2, "#8E5BFF", 0.6); }
+    if(k === "varkesh"){ G.strokeStyle = "rgba(6,8,12,.85)"; [0.2, 0.13].forEach(function(w, q){ if(q) G.strokeStyle = TRIM; G.lineWidth = w; G.beginPath(); G.arc(0, -0.25, 1.22, 3.3, 4.75); G.stroke(); G.beginPath(); G.arc(0, -0.25, 1.22, 5.3, 6.1); G.stroke(); }); for(i = 0; i < 5; i++){ var A = 3.45 + i * 0.29; G.save(); G.translate(Math.cos(A) * 1.28, -0.25 + Math.sin(A) * 1.28); G.rotate(A + 1.57); plate("M-.07 0L0-.3L.07 0Z", TRIM, { w:0.03 }); G.restore(); } }
+    hornsOf(k === "varkesh" ? "#4A505A" : "#CDBF9C", k === "sorc" ? 1.05 : 1.25, k === "sorc" ? 1.6 : k === "traitor" || k === "havoc" ? 1.05 : 1.4);
+    helm(a, look, { trim:brass });
+    if(k === "varkesh"){ G.save(); G.beginPath(); G.rect(-1.2, -1.2, 1.2, 2.4); G.clip(); helm("#34588C", { stripe:TRIM, lens:eye }); G.restore(); ink("M.02-1L-.1-.7L.1-.4L-.06-.1L.08 .2L-.04 .5L.04 .92", "#06080B", 0.08); ink("M.02-1L-.1-.7L.1-.4L-.06-.1L.08 .2", "rgba(255,75,51,.55)", 0.025); }
+    if(k === "changed"){ plate("M.02-.96C.6-.9 .92-.4 .8 .3C.7 .7 .3 .96 .02 .92C.16 .5-.06 .2 .1-.1C.16-.4-.02-.6 .02-.96Z", "#A8555F", { w:0.13 }); dark("M-.18 .34C.1 .2 .5 .22 .72 .36C.6 .74 .1 .86-.18 .34Z", "#26060A"); for(i = 0; i < 6; i++) plate("M" + (-0.1 + i * 0.13) + " .3l.1 0l-.05 .2Z", "#E6DABB", { w:0.02, line:0.015 }); ball(0.42, -0.14, 0.17, "#E8DFC4"); ball(0.44, -0.13, 0.09, "#FFB020", { line:0 }); dark("M.42-.2l.04 0l0 .14l-.04 0Z"); ball(0.5, -0.58, 0.1, "#E8DFC4"); ball(0.5, -0.58, 0.05, "#FFB020", { line:0 }); tube("M.6 .86C.9 .9 .8 1.2 1.06 1.16", "#A8555F", 0.11); }
+    if(k === "raptor") plate("M-.26 .14L.26 .14L.1 .8L0 1.24L-.1 .8Z", "#CDBF9C");
+    if(k === "traitor" || k === "havoc") for(i = -2; i <= 2; i++) plate("M" + (i * 0.2 - 0.05) + "-.98l.1 0l-.05-.24Z", brass, { w:0.02, line:0.02 });
   }
 
-  function figure(c, r, kind, look){
-    var f = KINDS[kind].f;
-    if(!f) brother(c, r, kind, look);
-    else if(f === "grukk") grukk(c, r, kind);
-    else if(f === "skarn") skarn(c, r, kind);
-    else if(f === "husks") husk(c, r, kind);
-    else sworn(c, r, kind);
+  function figure(kind, look){
+    var f = KINDS[kind].f; look = look || { stripe:TRIM, lens:"#5CE07A" };
+    if(!f) brother(kind, look); else ({ grukk:grukk, skarn:skarn, husks:husk, sworn:sworn })[f](kind);
   }
-  var SPRITES = {};
+
+  /* ---- below the neck ---- */
+  function arms(kind){
+    var steel = "#7C8791", darkS = "#3C4650", w = { bro:"rifle", plasma:"plasma", gunner:"heavy", sniper:"long", flame:"flamer", breacher:"melta", scout:"rifle", iron:"heavy", assault:"saw", sgt:"saw", blade:"sword", shield:"hammer", forge:"axe", seer:"staff", oath:"mace", medic:"rifle",
+      boy:"cleaver", nob:"claw", boss:"claw", shoot:"gun", stormer:"cleaver", burna:"flamer", dok:"cleaver", snik:"spear", weird:"staff", husk:"beam", warden:"beam", glaive:"glaive", khet:"glaive", traitor:"rifle", havoc:"heavy", raptor:"cleaver", sorc:"staff", varkesh:"sword", cultist:"gun", zealot:"cleaver" }[kind], i;
+    if(!w) return;
+    G.save(); G.translate(1.5, 1.5); G.rotate(0.28);
+    if(w === "saw" || w === "sword" || w === "cleaver"){
+      tube("M0 .7L0 .1", "#4A3626", 0.14);
+      if(w === "saw"){ for(i = 0; i < 9; i++) mirror(function(){ plate("M-.16 " + (-0.1 - i * 0.24) + "l-.13 .05l.13 .1Z", "#C5CDD3", { w:0.02, line:0.015 }); }); plate("M-.18 .1L.18 .1L.18-2.2L0-2.42L-.18-2.2Z", "#5A2F28"); ink("M0-.1L0-2.1", steel, 0.08); }
+      else if(w === "sword"){ plate("M-.14 .1L.14 .1L.12-2.3L0-2.7L-.12-2.3Z", kind === "varkesh" ? "#7A3A3A" : "#C3D3E2", { hi:0.6 }); ink("M0 0L0-2.4", kind === "varkesh" ? "#FF6A4A" : "#DDF2FF", 0.03); glow(0, -1.4, 1.1, kind === "varkesh" ? "#FF4B33" : "#7FC8FF", 0.35); }
+      else { plate("M-.1 .1L.12 .1L.34-1.9L.1-2.3L-.24-2L-.16-1Z", "#98A2AA"); dark("M-.2-1.5l.1 .06l-.1 .08Z"); wear(8, -0.15, -2, 0.4, 1.8); }
+      plate("M-.36 .06L.36 .06L.36 .2L-.36 .2Z", TRIM, { w:0.04 });
+    } else if(w === "hammer" || w === "axe" || w === "mace" || w === "staff" || w === "spear" || w === "glaive"){
+      tube("M0 1L0-2", w === "spear" || kind === "weird" ? "#6B4A2C" : "#5C6670", 0.13);
+      if(w === "hammer"){ plate("M-.6-2.4L.6-2.4L.6-1.7L-.6-1.7Z", steel); plate("M-.22-2.44L.22-2.44L.22-1.66L-.22-1.66Z", TRIM); G.globalCompositeOperation = "lighter"; ink("M-.7-2.5L-.5-2.1L-.72-1.9M.6-2.6L.76-2.2L.6-1.9", "#9FD8FF", 0.05); G.globalCompositeOperation = "source-over"; glow(0, -2, 1, "#6FC7FF", 0.35); }
+      if(w === "axe"){ plate("M.06-2.2C.7-2.4 .8-1.6 .5-1.2C.4-1.5 .2-1.6 .06-1.6Z", steel); plate("M-.06-2.1L-.5-2.2L-.44-1.7L-.06-1.7Z", "#8A6A3A"); }
+      if(w === "mace"){ ball(0, -2.05, 0.4, TRIM); ball(0, -2.05, 0.24, "#D8CDB2"); mirror(function(){ plate("M-.3-2.1L-.8-2.5L-.62-1.9L-.36-1.8Z", TRIM); }); }
+      if(w === "staff"){ var g0 = { seer:"#8FC6FF", weird:"#7BFF6A", sorc:"#B07BFF" }[kind]; mirror(function(){ tube("M0-1.7C-.5-1.8-.5-2.3-.2-2.5", kind === "weird" ? "#DCCBA6" : TRIM, 0.1); }); ball(0, -2.15, 0.2, g0, { line:0 }); glow(0, -2.15, 0.9, g0, 0.9); }
+      if(w === "spear") plate("M-.16-1.8L0-2.5L.16-1.8Z", steel);
+      if(w === "glaive"){ plate("M-.1-1.6C.7-1.7 .9-2.2 .5-2.8C.56-2.3 .3-2.1-.1-2.1Z", "#4DFF88", { w:0.05 }); glow(0.4, -2.2, 1, "#4DFF88", 0.6); }
+    } else if(w === "claw"){ G.translate(-0.1, -0.2); ball(0, 0.1, 0.5, "#6A7178"); mirror(function(){ plate("M-.44 0C-.8-.6-.6-1.3-.2-1.6C-.24-1.1-.1-.8-.06-.3Z", kind === "boss" ? "#A8331F" : "#7D858C"); }); rivets([[-0.3, 0.2], [0, 0.3], [0.3, 0.2]]); wear(10, -0.5, -1.2, 1, 1.4); }
+    else {
+      var long = { rifle:1.5, plasma:1.5, heavy:1.9, long:2.5, flamer:1.4, melta:1.2, gun:1.4, beam:1.7 }[w], wide = w === "heavy" ? 0.36 : 0.24;
+      plate("M-.09-" + long + "L.09-" + long + "L.09 0L-.09 0Z", steel); dark("M-.06-" + long + "l.12 0l0 .12l-.12 0Z"); if(w === "heavy") mirror(function(){ plate("M-.26-" + (long - 0.2) + "L-.12-" + (long - 0.2) + "L-.12 0L-.26 0Z", steel, { w:0.04 }); });
+      plate("M-" + wide + "-.9L" + wide + "-.9L" + wide + " .5L-" + wide + " .5Z", { gun:"#6B4A30", beam:"#59656D", flamer:"#7A4A2A", melta:"#5F6B76" }[w] || darkS); plate("M" + wide + "-.4L" + (wide + 0.24) + "-.34L" + (wide + 0.24) + " .1L" + wide + " .06Z", "#59636E", { w:0.04 });
+      if(w === "plasma" || w === "beam"){ var gc = w === "beam" ? "#4DFF88" : "#7FEBFF"; for(i = 0; i < 4; i++){ G.fillStyle = gc; G.fillRect(-0.15, -0.8 + i * 0.22, 0.3, 0.1); } glow(0, -0.5, 0.8, gc, 0.7); glow(0, -long, 0.35, gc, 0.8); }
+      if(w === "flamer"){ glow(0, -long - 0.2, 0.6, "#F5934A", 0.9); dark("M-.1-" + long + "C-.2-" + (long + 0.3) + " 0-" + (long + 0.4) + " .04-" + (long + 0.62) + "C.2-" + (long + 0.3) + " .16-" + (long + 0.2) + " .1-" + long + "Z", "#FFC65C"); }
+      if(w === "melta"){ plate("M-.2-" + long + "L.2-" + long + "L.26-" + (long - 0.3) + "L-.26-" + (long - 0.3) + "Z", "#9AA5AD"); glow(0, -long, 0.4, "#FFB37A", 0.7); }
+      if(w === "long"){ plate("M-.34-1.1L-.24-1.1L-.24 0L-.34 0Z", "#2A323B", { w:0.03 }); }
+      wear(6, -0.2, -0.8, 0.4, 1.2);
+    }
+    G.restore();
+  }
+  function bust(kind, who){
+    var f = KINDS[kind].f, a = coat(kind), i, look = who.look || {};
+    if(!f && kind !== "sentry" && kind !== "ancient" || f === "sworn" && kind !== "cultist" && kind !== "zealot" && kind !== "hulk"){
+      var d = mixed(a, "#05080E", 0.35), trim = f ? "#A17B34" : TRIM, sc = kind === "scout";
+      if(sc) a = "#46593F";
+      if(kind === "sniper" || kind === "seer" || kind === "oath" || kind === "sorc") plate("M-2.1 3C-2 1.2-1.1 .6 0 .6C1.1 .6 2 1.2 2.1 3Z", { sniper:"#3F5238", seer:"#24477F", oath:"#3A2A22", sorc:"#38204F" }[kind], { w:0.2 });
+      plate("M-1.05 1.05L1.05 1.05L1.25 3L-1.25 3Z", d, { w:0.14 });
+      // the company's mark: a ring, and a blade through it
+      if(!sc){ G.strokeStyle = trim; G.lineWidth = 0.1; G.beginPath(); G.arc(0, 1.78, 0.32, f ? 0.9 : 0, f ? 5.4 : TAU); G.stroke(); plate("M-.07 1.3L.07 1.3L.06 2.16L0 2.34L-.06 2.16Z", trim, { w:0.03, line:0.02 }); mirror(function(){ plate("M-.42 1.7C-.7 1.5-.95 1.5-1.02 1.56C-.9 1.8-.7 1.94-.42 1.9Z", trim, { w:0.04, line:0.02 }); }); }
+      else { mirror(function(){ plate("M-.85 1.7L-.35 1.7L-.35 2.3L-.85 2.3Z", "#39482F", { w:0.06 }); }); }
+      plate("M-.8 .9C-.4 1.2 .4 1.2 .8 .9L.92 1.2C.4 1.56-.4 1.56-.92 1.2Z", a, { w:0.08 });
+      mirror(function(){ plate(sc ? "M-1.95 2.6C-2 1.6-1.5 1.2-1 1.22C-.9 1.7-1.1 2.3-1.3 2.6Z" : "M-2.16 2.5C-2.3 1.3-1.66 .84-1.12 .98C-.74 1.14-.78 2-1.1 2.56Z", a, { w:0.16 }); if(!sc) ink("M-2.13 2.46C-2.24 1.32-1.64 .9-1.13 1.02C-.8 1.16-.84 1.96-1.12 2.5", trim, 0.085); });
+      if(f) mirror(function(){ for(i = 0; i < 3; i++) plate("M-" + (2 - i * 0.3) + " " + (1.36 - i * 0.18) + "l-.1-.34l.24 .24Z", "#CDBF9C", { w:0.03 }); });
+      else if(!sc){
+        G.fillStyle = look.stripe; G.font = "800 .5px -apple-system,system-ui,sans-serif"; G.textAlign = "center"; G.save(); G.translate(-1.6, 2.02); if(who.id >= 0) G.fillText(String(who.id + 1), 0, 0); G.restore();
+        for(i = 0; i < (who.rank || 0); i++) ink("M1.34 " + (2.16 - i * 0.2) + "l.24 .13l.24-.13", TRIM, 0.075);
+      }
+      wear(16, -2, 1.1, 4, 1.4); return;
+    }
+    if(kind === "ancient" || kind === "hulk" || kind === "kan"){ var m = kind === "kan" ? "#6B3D22" : mixed(a, "#05080E", 0.3); twin("M-2.3 .7L-1.1 .5L-1 2L-2.2 2.2Z", m, { w:0.16 }); plate("M-1 .8L1 .8L1.2 3L-1.2 3Z", mixed(m, "#000000", 0.2)); mirror(function(){ tube("M-1.7 2.1L-1.8 3", "#5C6670", 0.3); }); rivets([[-1.9, 0.9], [-1.3, 0.8], [1.3, 0.8], [1.9, 0.9]]); wear(18, -2, 0.7, 4, 1.8); return; }
+    if(f === "grukk" && kind !== "gnash"){
+      var s = { snik:"#86A83C", weird:"#55AC50" }[kind] || "#5F9030", n = kind === "snik" ? 0.72 : 1; G.save(); G.scale(n, 1);
+      plate("M-2.3 3C-2.3 1.4-1.4 .8-.7 .8L.7 .8C1.4 .8 2.3 1.4 2.3 3Z", s, { w:0.22 }); plate("M-1 1.2C-.5 1.5 .5 1.5 1 1.2L1.2 3L-1.2 3Z", kind === "dok" ? "#BDB4A2" : "#5A3E28", { w:0.14 }); ink("M-.9 1.9L.9 1.9M-1 2.4L1 2.4", "rgba(0,0,0,.4)", 0.06);
+      if(kind !== "snik" && kind !== "weird"){ plate("M-2.4 2.2C-2.3 1.2-1.6 .9-1 1.1L-1.1 2.1Z", kind === "boss" ? "#A8331F" : "#6A7178", { w:0.14 }); for(i = 0; i < 3; i++) plate("M" + (-2.1 + i * 0.38) + " " + (1.42 - i * 0.18) + "l-.02-.5l.26 .42Z", "#DCCBA6", { w:0.04 }); rivets([[-2, 1.9], [-1.6, 1.8], [-1.25, 1.75]]); wear(8, -2.2, 1.2, 1, 0.8); }
+      G.restore(); return;
+    }
+    if(f === "skarn" && kind !== "skitter" && kind !== "worm"){ plate("M-2.2 3C-2 1.4-1.2 .8 0 .8C1.2 .8 2 1.4 2.2 3Z", "#5F3B72", { w:0.2 }); for(i = 0; i < 4; i++) plate("M-" + (0.9 + i * 0.1) + " " + (1.1 + i * 0.42) + "C-.3 " + (1.36 + i * 0.42) + " .3 " + (1.36 + i * 0.42) + " " + (0.9 + i * 0.1) + " " + (1.1 + i * 0.42) + "L" + (0.85 + i * 0.1) + " " + (1.44 + i * 0.42) + "C.3 " + (1.7 + i * 0.42) + "-.3 " + (1.7 + i * 0.42) + "-" + (0.85 + i * 0.1) + " " + (1.44 + i * 0.42) + "Z", "#A77BBB", { w:0.07 }); twin("M-2.2 2.2C-2.1 1.3-1.6 .9-1.1 1C-1.1 1.5-1.5 2-2.2 2.2Z", "#4A2C5E", { w:0.1 }); return; }
+    if(f === "husks" && kind !== "mite" && kind !== "phantom"){ tube("M0 .9L0 3", "#59656D", 0.28); for(i = 0; i < 4; i++) mirror(function(){ tube("M0 " + (1.5 + i * 0.36) + "C-.6 " + (1.36 + i * 0.36) + "-1.05 " + (1.5 + i * 0.36) + "-1.1 " + (1.86 + i * 0.34), "#8E9BA1", 0.14); }); glow(0, 1.9, 0.9, "#4DFF88", 0.5); mirror(function(){ plate("M-1.95 2.2C-2.1 1.3-1.5 .96-.5 1.16L-.5 1.4C-1 1.5-1.2 1.8-1.3 2.2Z", kind === "khet" || kind === "glaive" ? "#D2AA44" : "#A7B3B8", { hi:0.5 }); }); return; }
+    if(kind === "cultist" || kind === "zealot"){ plate("M-2 3C-1.9 1.4-1.2 .8 0 .8C1.2 .8 1.9 1.4 2 3Z", kind === "zealot" ? "#641C16" : "#4C4036", { w:0.2 }); ink("M-.5 1.1C-.6 1.8-.4 2.4-.5 3M.5 1.1C.6 1.8 .4 2.4 .5 3", "rgba(0,0,0,.4)", 0.07); tube("M-.7 1.1C-.4 1.7 .4 1.7 .7 1.1", "#8A6A3A", 0.07); ball(0, 1.62, 0.18, "#A17B34"); }
+  }
+
+  /* ---- where they stand ---- */
+  var SKY = { p:["#3E5A78", "#141B26", "#0A0E14", "#8FB4E0"], grukk:["#8A4A20", "#2C1A10", "#0E0A07", "#FF9A4A"], skarn:["#5C2F6E", "#1E1228", "#0B070F", "#D08BFF"], husks:["#1E6A4C", "#0C211B", "#050C0A", "#4DFF88"], sworn:["#7A241C", "#240E0E", "#0C0606", "#FF6A4A"] };
+  var GRAIN = null;
+  function grain(){ if(GRAIN) return GRAIN; GRAIN = document.createElement("canvas"); GRAIN.width = GRAIN.height = 128; var c = GRAIN.getContext("2d"), d = c.createImageData(128, 128), r = mulberry(9); for(var i = 0; i < d.data.length; i += 4){ var v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } c.putImageData(d, 0, 0); return GRAIN; }
+  function backdrop(c, px, f){
+    var s = SKY[f], r = mulberry(f.length * 31 + 7), i, g = c.createRadialGradient(px * 0.6, px * 0.34, 0, px * 0.5, px * 0.45, px * 0.8);
+    g.addColorStop(0, s[0]); g.addColorStop(0.55, s[1]); g.addColorStop(1, s[2]); c.fillStyle = g; c.fillRect(0, 0, px, px);
+    c.save(); c.scale(px, px); c.fillStyle = tint(s[2], 0.6);
+    if(f === "p" || f === "sworn") [0.06, 0.8].forEach(function(x){ c.fill(new Path2D("M" + x + " 1L" + x + " .34L" + (x + 0.07) + " .16L" + (x + 0.14) + " .34L" + (x + 0.14) + " 1Z")); c.fill(new Path2D("M" + (x + 0.17) + " 1l0-.5l.05-.1l.05 .1l0 .5Z")); });
+    if(f === "grukk") for(i = 0; i < 6; i++) c.fill(new Path2D("M" + i * 0.19 + " 1l.02-" + (0.35 + r() * 0.4) + "l.07-.05l.05 .1l0 .6Z"));
+    if(f === "skarn") for(i = 0; i < 6; i++) c.fill(new Path2D("M" + (i * 0.2 - 0.05) + " 1C" + i * 0.2 + " .7 " + (i * 0.2 + 0.1) + " " + (0.3 + r() * 0.2) + " " + (i * 0.2 + (r() - 0.5) * 0.2) + " " + (0.05 + r() * 0.3) + "C" + (i * 0.2 + 0.16) + " .5 " + (i * 0.2 + 0.1) + " .8 " + (i * 0.2 + 0.12) + " 1Z"));
+    if(f === "husks"){ c.fill(new Path2D("M.1 1L.3 .2L.7 .2L.9 1Z")); c.strokeStyle = tint(s[3], 0.35); c.lineWidth = 0.008; c.stroke(new Path2D("M.3 .2L.7 .2M.24 .44L.4 .44L.4 .32M.76 .44L.6 .44L.6 .32M.18 .68L.3 .68M.82 .68L.7 .68")); }
+    c.globalCompositeOperation = "lighter";
+    for(i = 0; i < 16; i++){ c.fillStyle = tint(s[3], 0.12 + r() * 0.5); c.beginPath(); c.arc(r(), r(), 0.002 + r() * 0.006, 0, TAU); c.fill(); }
+    c.restore();
+  }
+  // light from behind, on whichever edge faces it
+  function rimmed(src, col, d){
+    var e = document.createElement("canvas"); e.width = src.width; e.height = src.height; var c = e.getContext("2d");
+    c.drawImage(src, 0, 0); c.globalCompositeOperation = "source-in"; c.fillStyle = col; c.fillRect(0, 0, e.width, e.height); c.globalCompositeOperation = "destination-out"; c.drawImage(src, -d, d * 0.7); return e;
+  }
+  function studio(w, scale, x, y, body, fn){
+    var cv = document.createElement("canvas"); cv.width = cv.height = w; var keep = G; G = cv.getContext("2d"); G.body = body; FLIP = 1; G.translate(x, y); G.scale(scale, scale); fn(); G = keep; return cv;
+  }
+
+  var SPRITES = {}, PORTRAITS = {};
+  function dpr(){ return Math.min(window.devicePixelRatio || 1, 3); }
   function sprite(kind, look, r){
-    var k = Math.min(window.devicePixelRatio || 1, 3), key = kind + "|" + r.toFixed(1) + (look ? look.stripe + look.lens + !!look.scar : "");
+    r *= 1.08;
+    var k = dpr(), key = kind + "|" + r.toFixed(1) + (look ? look.stripe + look.lens + !!look.scar : "");
     if(SPRITES[key]) return SPRITES[key];
-    var cv = document.createElement("canvas"), s = Math.ceil(r * 3.4);
-    cv.width = cv.height = s * k;
-    var c = cv.getContext("2d");
-    c.scale(k, k); c.translate(s / 2, s / 2);
-    figure(c, r, kind, look);
-    cv._s = s;
+    var s = Math.ceil(r * 4), f = KINDS[kind].f || "p", w = Math.ceil(s * k), cv;
+    HAND = mulberry(kind.length * 77 + kind.charCodeAt(0));
+    cv = studio(w, r * k, w / 2, w / 2, false, function(){ figure(kind, look); });
+    var rim = rimmed(cv, SKY[f][3], Math.max(1, r * k * 0.06)), c = cv.getContext("2d");
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-atop"; c.globalAlpha = 0.7; c.drawImage(rim, 0, 0);
+    cv._s = w / k;
     return (SPRITES[key] = cv);
   }
 
-  // a portrait: helmet, shoulders in his coat, squad number and rank
   function portrait(cv, px, who, dead){
-    var k = Math.min(window.devicePixelRatio || 1, 3), c = cv.getContext("2d"), foe = !!KINDS[who.kind].f, coat = COATS[who.kind] || ["#2E4A73", "#22385A"];
-    cv.width = cv.height = px * k;
-    cv.style.width = cv.style.height = px + "px";
-    c.scale(k, k);
-    var g = c.createRadialGradient(px / 2, px * 0.4, 0, px / 2, px * 0.4, px * 0.75);
-    g.addColorStop(0, foe ? "#33292B" : "#2A3743"); g.addColorStop(1, "#131A21");
-    c.fillStyle = g; c.fillRect(0, 0, px, px);
-    if(!foe && who.kind !== "ancient"){
-      [-1, 1].forEach(function(s){
-        disc(c, coat[0], px / 2 + s * px * 0.33, px * 0.95, px * 0.24, px * 0.2);
-        c.strokeStyle = TRIM; c.lineWidth = px * 0.022; c.beginPath(); c.ellipse(px / 2 + s * px * 0.33, px * 0.95, px * 0.24, px * 0.2, 0, Math.PI, TAU); c.stroke();
+    var k = dpr(), w = Math.round(px * k), c = cv.getContext("2d"), f = KINDS[who.kind].f || "p", L = who.look || {}, key = [who.kind, w, who.id, who.rank, L.stripe, L.lens, !!L.scar, !!dead].join("|");
+    cv.width = cv.height = w; cv.style.width = cv.style.height = px + "px";
+    if(!PORTRAITS[key]){
+      var P0 = document.createElement("canvas"); P0.width = P0.height = w; var q = P0.getContext("2d"), K = KINDS[who.kind], lone = who.kind === "skitter" || who.kind === "mite" || who.kind === "gnash" || who.kind === "sentry";
+      backdrop(q, w, f);
+      HAND = mulberry(who.id * 131 + who.kind.length * 77 + who.kind.charCodeAt(0));
+      var small = px < 70, u = w * (lone ? 0.34 : K.boss ? 0.225 : (who.kind === "iron" ? 0.22 : 0.235) + (small ? 0.03 : 0)), y = w * (lone ? 0.52 : who.kind === "worm" || who.kind === "phantom" ? 0.45 : K.boss ? 0.47 : 0.42);
+      var fig = studio(w, u, w / 2, y, true, function(){
+        if(!lone){ arms(who.kind); bust(who.kind, who); }
+        G.save(); var sh = G.createRadialGradient(0, 0.75, 0.2, 0, 0.75, 1.25); sh.addColorStop(0, "rgba(0,0,0,.55)"); sh.addColorStop(1, "rgba(0,0,0,0)"); G.globalCompositeOperation = "source-atop"; G.fillStyle = sh; G.fillRect(-2, -1, 4, 4); G.restore();
+        figure(who.kind, who.look); if(who.kind === "shield") shieldAt(L, -1.25, 1.75, 0.92, coat("shield"));
       });
-      if(px > 60 && who.id >= 0){
-        c.fillStyle = who.look.stripe; c.font = "700 " + Math.round(px * 0.1) + "px -apple-system,system-ui,sans-serif"; c.textAlign = "center";
-        c.fillText(String(who.id + 1), px * 0.17, px * 0.93);
-      }
-      for(var i = 0; i < (who.rank || 0); i++){ var y = px * (0.93 - i * 0.04); line(c, TRIM, px * 0.02, [[px * 0.77, y - px * 0.02], [px * 0.83, y + px * 0.012], [px * 0.89, y - px * 0.02]]); }
+      q.drawImage(fig, 0, 0);
+      q.globalCompositeOperation = "lighter"; q.globalAlpha = 0.75; q.drawImage(rimmed(fig, SKY[f][3], w * 0.012), 0, 0); q.globalAlpha = 1;
+      q.globalCompositeOperation = "overlay"; q.globalAlpha = 0.13; var gr = grain(); for(var gx = 0; gx < w; gx += 128) for(var gy = 0; gy < w; gy += 128) q.drawImage(gr, gx, gy); q.globalAlpha = 1; q.globalCompositeOperation = "source-over";
+      var v = q.createRadialGradient(w / 2, w * 0.42, w * 0.3, w / 2, w * 0.5, w * 0.78); v.addColorStop(0, "rgba(5,7,10,0)"); v.addColorStop(1, "rgba(5,7,10,.75)"); q.fillStyle = v; q.fillRect(0, 0, w, w);
+      if(dead){ q.globalCompositeOperation = "saturation"; q.fillStyle = "#808080"; q.fillRect(0, 0, w, w); q.globalCompositeOperation = "source-over"; q.fillStyle = "rgba(12,16,21,.4)"; q.fillRect(0, 0, w, w); line(q, "#0B0E12", w * 0.07, [[w * 0.7, -4], [w + 4, w * 0.3]]); }
+      PORTRAITS[key] = P0;
     }
-    c.save(); c.translate(px / 2, px * (foe ? 0.54 : 0.48)); figure(c, px * (foe ? 0.32 : who.kind === "iron" ? 0.27 : 0.29), who.kind, who.look); c.restore();
-    if(dead){ c.fillStyle = "rgba(21,28,36,.5)"; c.fillRect(0, 0, px, px); line(c, "#9AA7B2", px * 0.03, [[px * 0.72, 0], [px, px * 0.28]]); }
+    c.drawImage(PORTRAITS[key], 0, 0);
   }
 
   /* ---------------------------------------------------------------------
@@ -1586,7 +1741,7 @@
     var app = el("app"), others = 0;
     canvas.style.height = "0px";
     ["stats", "unitbar", "acts"].forEach(function(i){ others += el(i).offsetHeight; });
-    var room = app.clientHeight - others - 84 - 8 * 4;
+    var room = app.clientHeight - others - 88 - 8 * 4;
     T = Math.max(24, Math.floor(Math.min(app.clientWidth / COLS, room / ROWS)));
     var k = Math.min(window.devicePixelRatio || 1, 3);
     canvas.width = COLS * T * k; canvas.height = ROWS * T * k;
