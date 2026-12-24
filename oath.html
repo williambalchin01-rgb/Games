@@ -96,6 +96,9 @@
   .say{color:var(--sel);font-size:12.5px} .acts i{font-style:normal;color:var(--muted)} .acts button[data-ab="true"]:not(:disabled){border-color:#4C7FA6}
   .unitbar canvas{flex:none;border-radius:8px}
   .acts{min-height:43px}
+  .yard{position:relative;line-height:0} canvas#board{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+  .whole{position:absolute;right:8px;bottom:8px;width:40px;height:40px;border-radius:12px;background:rgba(14,19,24,.78);border:1px solid var(--line);color:var(--muted);display:grid;place-items:center} .whole[aria-pressed="true"]{color:var(--ink);border-color:var(--accent)}
+  .unitbar{min-height:62px}
 </style>
 </head>
 <body>
@@ -116,25 +119,25 @@
      on a grid, taking turns one model at a time. Every attack goes hit,
      wound, save, damage, with the dice shown. Ranges and moves in tiles.
      --------------------------------------------------------------------- */
-  var COLS = 10, ROWS = 14;
+  var COLS = 14, ROWS = 20, HOME = 3, THEIRS = 5;
 
   /* rapid: one more shot inside half range. heavy: worse on the move.
      pistol: may be fired at whoever you are fighting. auto: needs no roll
      to hit. noCover: goes round it. clumsy: worse to hit. */
   var WEAPONS = {
-    bolter:  { name:"Bolt rifle",     range:8,  A:2, S:4, AP:0,  D:1, rapid:true },
-    pistol:  { name:"Bolt pistol",    range:4,  A:1, S:4, AP:0,  D:1, pistol:true },
-    heavy:   { name:"Heavy bolter",   range:10, A:3, S:5, AP:-1, D:2, heavy:true },
-    marksman:{ name:"Marksman rifle", range:12, A:1, S:5, AP:-2, D:3, heavy:true },
-    flamer:  { name:"Flamer",         range:3,  A:4, S:4, AP:0,  D:1, auto:true, noCover:true },
-    melta:   { name:"Melta gun",      range:4,  A:1, S:9, AP:-4, D:5 },
-    plasma:  { name:"Plasma gun",     range:8,  A:2, S:7, AP:-2, D:1 },
-    plasmaO: { name:"Plasma, overcharged", range:8, A:2, S:8, AP:-3, D:2 },
-    shotgun: { name:"Combat shotgun", range:4,  A:3, S:4, AP:0,  D:1 },
-    storm:   { name:"Storm bolter",   range:7,  A:3, S:4, AP:0,  D:1, rapid:true },
-    witch:   { name:"Witchfire",      range:6,  A:2, S:6, AP:-2, D:1, auto:true },
-    cannon:  { name:"Twin cannon",    range:10, A:3, S:7, AP:-1, D:2 },
-    sentryG: { name:"Sentry gun",     range:8,  A:3, S:4, AP:0,  D:1 },
+    bolter:  { name:"Bolt rifle",     range:10,  A:2, S:4, AP:0,  D:1, rapid:true },
+    pistol:  { name:"Bolt pistol",    range:5,  A:1, S:4, AP:0,  D:1, pistol:true },
+    heavy:   { name:"Heavy bolter",   range:12, A:3, S:5, AP:-1, D:2, heavy:true },
+    marksman:{ name:"Marksman rifle", range:15, A:1, S:5, AP:-2, D:3, heavy:true },
+    flamer:  { name:"Flamer",         range:4,  A:4, S:4, AP:0,  D:1, auto:true, noCover:true },
+    melta:   { name:"Melta gun",      range:5,  A:1, S:9, AP:-4, D:5 },
+    plasma:  { name:"Plasma gun",     range:10,  A:2, S:7, AP:-2, D:1 },
+    plasmaO: { name:"Plasma, overcharged", range:10, A:2, S:8, AP:-3, D:2 },
+    shotgun: { name:"Combat shotgun", range:5,  A:3, S:4, AP:0,  D:1 },
+    storm:   { name:"Storm bolter",   range:9,  A:3, S:4, AP:0,  D:1, rapid:true },
+    witch:   { name:"Witchfire",      range:8,  A:2, S:6, AP:-2, D:1, auto:true },
+    cannon:  { name:"Twin cannon",    range:12, A:3, S:7, AP:-1, D:2 },
+    sentryG: { name:"Sentry gun",     range:10,  A:3, S:4, AP:0,  D:1 },
     knife:   { name:"Combat knife",   melee:true, A:3, S:4, AP:0,  D:1 },
     sword:   { name:"Chainsword",     melee:true, A:4, S:4, AP:-1, D:1 },
     axe:     { name:"Servo-axe",      melee:true, A:3, S:6, AP:-2, D:2 },
@@ -145,20 +148,20 @@
     fist:    { name:"Power fist",     melee:true, A:3, S:8, AP:-2, D:2 },
     ancient: { name:"Siege fist",     melee:true, A:4, S:12, AP:-3, D:3 },
     // what abilities throw
-    frag:    { name:"Frag grenade",   range:5,  A:3, S:4, AP:0,  D:1 },
+    frag:    { name:"Frag grenade",   range:6,  A:3, S:4, AP:0,  D:1 },
     impact:  { name:"Landing",        range:1,  A:1, S:5, AP:-1, D:1, auto:true, noCover:true },
-    rubble:  { name:"Falling stone",  range:4,  A:2, S:6, AP:-1, D:1, auto:true, noCover:true },
+    rubble:  { name:"Falling stone",  range:5,  A:2, S:6, AP:-1, D:1, auto:true, noCover:true },
     stomp:   { name:"Earthshaker",    range:1,  A:3, S:8, AP:-1, D:1, noCover:true },
     fire:    { name:"Burning ground", range:0,  A:2, S:4, AP:0,  D:1, auto:true, noCover:true },
     drum:    { name:"Exploding fuel", range:0,  A:2, S:5, AP:-1, D:2, auto:true, noCover:true },
 
-    stikka:  { name:"Stikka",         range:4,  A:1, S:3, AP:0,  D:1 },
-    slugga:  { name:"Slugga",         range:4,  A:1, S:4, AP:0,  D:1, pistol:true },
-    shoota:  { name:"Shoota",         range:6,  A:2, S:4, AP:0,  D:1 },
-    burna:   { name:"Burna",          range:3,  A:3, S:4, AP:0,  D:1, auto:true, noCover:true },
-    rokkit:  { name:"Rokkit",         range:10, A:1, S:9, AP:-2, D:3, heavy:true },
-    zap:     { name:"Green lightning",range:8,  A:1, S:8, AP:-3, D:2, noCover:true },
-    bigshoota:{ name:"Big shoota",    range:8,  A:4, S:5, AP:0,  D:1 },
+    stikka:  { name:"Stikka",         range:5,  A:1, S:3, AP:0,  D:1 },
+    slugga:  { name:"Slugga",         range:5,  A:1, S:4, AP:0,  D:1, pistol:true },
+    shoota:  { name:"Shoota",         range:8,  A:2, S:4, AP:0,  D:1 },
+    burna:   { name:"Burna",          range:4,  A:3, S:4, AP:0,  D:1, auto:true, noCover:true },
+    rokkit:  { name:"Rokkit",         range:12, A:1, S:9, AP:-2, D:3, heavy:true },
+    zap:     { name:"Green lightning",range:10,  A:1, S:8, AP:-3, D:2, noCover:true },
+    bigshoota:{ name:"Big shoota",    range:10,  A:4, S:5, AP:0,  D:1 },
     fists:   { name:"Fists",          melee:true, A:2, S:3, AP:0,  D:1 },
     choppa:  { name:"Choppa",         melee:true, A:3, S:4, AP:-1, D:1 },
     jaws:    { name:"Jaws",           melee:true, A:3, S:5, AP:-1, D:1 },
@@ -167,30 +170,30 @@
     buzz:    { name:"Buzz-saw",       melee:true, A:3, S:8, AP:-2, D:2 },
     bigklaw: { name:"Boss klaw",      melee:true, A:5, S:9, AP:-2, D:2, clumsy:true },
 
-    spines:  { name:"Bone spines",    range:6,  A:2, S:4, AP:0,  D:1 },
-    acid:    { name:"Acid spray",     range:3,  A:3, S:4, AP:-1, D:1, auto:true, noCover:true },
-    barbs:   { name:"Barbed cannon",  range:7,  A:3, S:5, AP:-1, D:1 },
-    mind:    { name:"Mind lance",     range:8,  A:1, S:9, AP:-3, D:2, noCover:true },
+    spines:  { name:"Bone spines",    range:8,  A:2, S:4, AP:0,  D:1 },
+    acid:    { name:"Acid spray",     range:4,  A:3, S:4, AP:-1, D:1, auto:true, noCover:true },
+    barbs:   { name:"Barbed cannon",  range:9,  A:3, S:5, AP:-1, D:1 },
+    mind:    { name:"Mind lance",     range:10,  A:1, S:9, AP:-3, D:2, noCover:true },
     nip:     { name:"Teeth",          melee:true, A:2, S:3, AP:0,  D:1 },
     rend:    { name:"Rending claws",  melee:true, A:4, S:4, AP:-1, D:1 },
     scythe:  { name:"Scythe arms",    melee:true, A:4, S:5, AP:-1, D:1 },
     crush:   { name:"Crushing claws", melee:true, A:4, S:9, AP:-2, D:2, clumsy:true },
     brood:   { name:"Brood talons",   melee:true, A:6, S:7, AP:-2, D:2 },
 
-    beam:    { name:"Flaying beam",   range:8,  A:1, S:4, AP:-1, D:1, rapid:true },
-    beam2:   { name:"Flaying carbine",range:8,  A:2, S:5, AP:-1, D:1 },
-    beam3:   { name:"Annihilator beam",range:10,A:2, S:9, AP:-3, D:2 },
-    staff:   { name:"Staff of dust",  range:8,  A:3, S:6, AP:-2, D:1 },
+    beam:    { name:"Flaying beam",   range:10,  A:1, S:4, AP:-1, D:1, rapid:true },
+    beam2:   { name:"Flaying carbine",range:10,  A:2, S:5, AP:-1, D:1 },
+    beam3:   { name:"Annihilator beam",range:12,A:2, S:9, AP:-3, D:2 },
+    staff:   { name:"Staff of dust",  range:10,  A:3, S:6, AP:-2, D:1 },
     stab:    { name:"Bayonet",        melee:true, A:1, S:4, AP:0,  D:1 },
     flense:  { name:"Flensing knives",melee:true, A:4, S:4, AP:0,  D:1 },
     whip:    { name:"Phase whips",    melee:true, A:4, S:6, AP:-2, D:1 },
     glaive:  { name:"War glaive",     melee:true, A:3, S:8, AP:-2, D:2 },
 
-    autogun: { name:"Autogun",        range:6,  A:1, S:3, AP:0,  D:1, rapid:true },
-    traitorB:{ name:"Defaced bolter", range:8,  A:2, S:4, AP:0,  D:1, rapid:true },
-    reaperC: { name:"Reaper cannon",  range:10, A:3, S:6, AP:-1, D:1, heavy:true },
-    doom:    { name:"Doom bolt",      range:8,  A:2, S:6, AP:-2, D:1, auto:true, noCover:true },
-    hellgun: { name:"Hell cannon",    range:9,  A:2, S:8, AP:-2, D:2 },
+    autogun: { name:"Autogun",        range:8,  A:1, S:3, AP:0,  D:1, rapid:true },
+    traitorB:{ name:"Defaced bolter", range:10,  A:2, S:4, AP:0,  D:1, rapid:true },
+    reaperC: { name:"Reaper cannon",  range:12, A:3, S:6, AP:-1, D:1, heavy:true },
+    doom:    { name:"Doom bolt",      range:10,  A:2, S:6, AP:-2, D:1, auto:true, noCover:true },
+    hellgun: { name:"Hell cannon",    range:11,  A:2, S:8, AP:-2, D:2 },
     club:    { name:"Nailed club",    melee:true, A:2, S:3, AP:0,  D:1 },
     ritual:  { name:"Ritual blade",   melee:true, A:3, S:4, AP:-1, D:1 },
     talon:   { name:"Talons",         melee:true, A:4, S:4, AP:-1, D:1 },
@@ -204,84 +207,84 @@
      take away. Brothers have an ability; foes have a price, which is how a
      mission is put together, and `from`, the point in the war they turn up. */
   var KINDS = {
-    sgt:     { side:"p", name:"Sergeant",       M:3, WS:2, BS:3, T:4, W:3, Sv:3, ranged:"pistol",  melee:"sword",  abil:"rally",
+    sgt:     { side:"p", name:"Sergeant",       M:4, WS:2, BS:3, T:4, W:3, Sv:3, ranged:"pistol",  melee:"sword",  abil:"rally",
                about:"Leads from the front and gets more out of everyone else." },
-    bro:     { side:"p", name:"Battle-brother", M:3, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"bolter",  melee:"knife",  abil:"frag",
+    bro:     { side:"p", name:"Battle-brother", M:4, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"bolter",  melee:"knife",  abil:"frag",
                about:"The backbone of the company. Good at everything, and carries grenades." },
-    gunner:  { side:"p", name:"Heavy gunner",   M:2, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"heavy",   melee:"knife",  abil:"pin",
+    gunner:  { side:"p", name:"Heavy gunner",   M:3, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"heavy",   melee:"knife",  abil:"pin",
                about:"Slow, loud, and the reason nobody crosses open ground." },
-    sniper:  { side:"p", name:"Marksman",       M:3, WS:3, BS:2, T:4, W:2, Sv:3, ranged:"marksman",melee:"knife",  abil:"called",
+    sniper:  { side:"p", name:"Marksman",       M:4, WS:3, BS:2, T:4, W:2, Sv:3, ranged:"marksman",melee:"knife",  abil:"called",
                about:"One shot, from a long way off, at the one that matters." },
-    assault: { side:"p", name:"Skyhammer",      M:4, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"pistol",  melee:"sword",  abil:"slam", fly:true,
+    assault: { side:"p", name:"Skyhammer",      M:5, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"pistol",  melee:"sword",  abil:"slam", fly:true,
                about:"A jump pack and no patience. Goes over ruins, not round them." },
-    medic:   { side:"p", name:"Apothecary",     M:3, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"pistol",  melee:"knife",  abil:"heal",
+    medic:   { side:"p", name:"Apothecary",     M:4, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"pistol",  melee:"knife",  abil:"heal",
                about:"Puts brothers back on their feet, even ones who have fallen." },
-    flame:   { side:"p", name:"Flame-bearer",   M:3, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"flamer",  melee:"knife",  abil:"burn",
+    flame:   { side:"p", name:"Flame-bearer",   M:4, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"flamer",  melee:"knife",  abil:"burn",
                about:"Fire does not miss, and does not care what you hide behind." },
-    scout:   { side:"p", name:"Scout",          M:4, WS:3, BS:3, T:4, W:2, Sv:4, ranged:"shotgun", melee:"knife",  abil:"mark", stealth:true, ahead:true,
+    scout:   { side:"p", name:"Scout",          M:5, WS:3, BS:3, T:4, W:2, Sv:4, ranged:"shotgun", melee:"knife",  abil:"mark", stealth:true, ahead:true,
                about:"Not yet a full brother. Deploys forward, hard to hit from afar." },
-    plasma:  { side:"p", name:"Plasma gunner",  M:3, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"plasma",  melee:"knife",  abil:"over",
+    plasma:  { side:"p", name:"Plasma gunner",  M:4, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"plasma",  melee:"knife",  abil:"over",
                about:"Carries a small sun. It cuts armour, and now and then its owner." },
-    shield:  { side:"p", name:"Shieldbearer",   M:3, WS:3, BS:3, T:4, W:3, Sv:3, inv:4, ranged:"pistol", melee:"hammer", abil:"wall",
+    shield:  { side:"p", name:"Shieldbearer",   M:4, WS:3, BS:3, T:4, W:3, Sv:3, inv:4, ranged:"pistol", melee:"hammer", abil:"wall",
                about:"A tower shield and a thunder hammer. Stand behind him." },
-    breacher:{ side:"p", name:"Breacher",       M:3, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"melta",   melee:"knife",  abil:"breach",
+    breacher:{ side:"p", name:"Breacher",       M:4, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"melta",   melee:"knife",  abil:"breach",
                about:"Turns walls into doors and heavy armour into puddles." },
-    forge:   { side:"p", name:"Forge-brother",  M:3, WS:3, BS:3, T:4, W:3, Sv:2, ranged:"pistol",  melee:"axe",    abil:"sentry",
+    forge:   { side:"p", name:"Forge-brother",  M:4, WS:3, BS:3, T:4, W:3, Sv:2, ranged:"pistol",  melee:"axe",    abil:"sentry",
                about:"Half his heart belongs to machines. Brings one with him." },
-    seer:    { side:"p", name:"Seer",           M:3, WS:3, BS:3, T:4, W:3, Sv:3, inv:5, ranged:"witch", melee:"force", abil:"stasis",
+    seer:    { side:"p", name:"Seer",           M:4, WS:3, BS:3, T:4, W:3, Sv:3, inv:5, ranged:"witch", melee:"force", abil:"stasis",
                about:"Hears things before they are said. The others sit a little apart." },
-    blade:   { side:"p", name:"Blademaster",    M:3, WS:2, BS:3, T:4, W:3, Sv:3, ranged:"pistol",  melee:"power",  abil:"whirl", parry:true,
+    blade:   { side:"p", name:"Blademaster",    M:4, WS:2, BS:3, T:4, W:3, Sv:3, ranged:"pistol",  melee:"power",  abil:"whirl", parry:true,
                about:"Has practised one thing for a hundred years. Hard to land a blow on." },
-    iron:    { side:"p", name:"Ironclad",       M:2, WS:3, BS:3, T:5, W:4, Sv:2, inv:4, ranged:"storm", melee:"fist", abil:"jump",
+    iron:    { side:"p", name:"Ironclad",       M:3, WS:3, BS:3, T:5, W:4, Sv:2, inv:4, ranged:"storm", melee:"fist", abil:"jump",
                about:"A walking bunker. Slow, until he simply arrives somewhere." },
-    oath:    { side:"p", name:"Oathkeeper",     M:3, WS:2, BS:3, T:4, W:3, Sv:3, inv:4, ranged:"pistol", melee:"crozius", abil:"litany", aura:true,
+    oath:    { side:"p", name:"Oathkeeper",     M:4, WS:2, BS:3, T:4, W:3, Sv:3, inv:4, ranged:"pistol", melee:"crozius", abil:"litany", aura:true,
                about:"Keeper of the company's vow. Brothers near him do not waver." },
-    ancient: { side:"p", name:"The Ancient",    M:2, WS:3, BS:3, T:8, W:7, Sv:3, ranged:"cannon",  melee:"ancient",abil:"shake", places:2, big:true,
+    ancient: { side:"p", name:"The Ancient",    M:3, WS:3, BS:3, T:8, W:7, Sv:3, ranged:"cannon",  melee:"ancient",abil:"shake", places:2, big:true,
                about:"He died four hundred years ago and has not stopped fighting. Takes two places." },
     sentry:  { side:"p", name:"Sentry gun",     M:0, WS:6, BS:4, T:5, W:2, Sv:3, ranged:"sentryG", melee:"fists",  machine:true,
                about:"Bolted down and patient." },
 
-    snik:    { side:"e", f:"grukk", cost:1, from:0, name:"Snik",          M:3, WS:5, BS:5, T:2, W:1, Sv:7, ranged:"stikka", melee:"fists", ai:"gun", about:"Small, spiteful, and never alone." },
-    boy:     { side:"e", f:"grukk", cost:2, from:0, name:"Grukk boy",     M:3, WS:3, BS:5, T:5, W:1, Sv:6, ranged:"slugga", melee:"choppa", about:"Runs at you. That is the plan." },
-    shoot:   { side:"e", f:"grukk", cost:2, from:0, name:"Grukk shoota",  M:3, WS:4, BS:5, T:5, W:1, Sv:6, ranged:"shoota", melee:"fists", ai:"gun", about:"Fires until it clicks." },
-    stormer: { side:"e", f:"grukk", cost:3, from:1, name:"Rokkit-packer", M:5, WS:3, BS:5, T:5, W:1, Sv:6, ranged:"slugga", melee:"choppa", fly:true, about:"A rocket on its back and no way to steer." },
-    gnash:   { side:"e", f:"grukk", cost:3, from:1, name:"Gnasher",       M:5, WS:4, BS:6, T:5, W:2, Sv:6, melee:"jaws", about:"Mostly mouth. Very fast mouth." },
-    burna:   { side:"e", f:"grukk", cost:3, from:1, name:"Grukk burna",   M:3, WS:4, BS:5, T:5, W:1, Sv:6, ranged:"burna", melee:"fists", ai:"gun", about:"Cover is no help. Kill it before it is close." },
-    rokkit:  { side:"e", f:"grukk", cost:3, from:1, name:"Rokkit grukk",  M:2, WS:4, BS:5, T:5, W:1, Sv:6, ranged:"rokkit", melee:"fists", ai:"far", about:"Rarely hits. You will notice when it does." },
-    dok:     { side:"e", f:"grukk", cost:4, from:2, name:"Bad Dok",       M:3, WS:3, BS:5, T:5, W:2, Sv:5, melee:"saw", ai:"heal", about:"Sews the big ones back together, mostly correctly." },
-    nob:     { side:"e", f:"grukk", cost:5, from:1, name:"Grukk nob",     M:3, WS:3, BS:5, T:5, W:3, Sv:4, ranged:"slugga", melee:"klaw", big:true, about:"The biggest boy in the mob, with a claw to prove it." },
-    weird:   { side:"e", f:"grukk", cost:5, from:2, name:"Weirdgrukk",    M:3, WS:4, BS:4, T:5, W:2, Sv:6, ranged:"zap", melee:"fists", ai:"far", about:"Green lightning comes out of its eyes. It seems surprised too." },
-    kan:     { side:"e", f:"grukk", cost:8, from:2, name:"Killa-kan",     M:2, WS:4, BS:5, T:7, W:5, Sv:3, ranged:"bigshoota", melee:"buzz", big:true, about:"A boiler with a saw. Bring something that cuts armour." },
-    boss:    { side:"e", f:"grukk", cost:12, boss:true, name:"Big Boss Skarg", M:3, WS:2, BS:5, T:6, W:7, Sv:3, ranged:"slugga", melee:"bigklaw", big:true, about:"Twice the size of a nob and three times as loud." },
+    snik:    { side:"e", f:"grukk", cost:1, from:0, name:"Snik",          M:4, WS:5, BS:5, T:2, W:1, Sv:7, ranged:"stikka", melee:"fists", ai:"gun", about:"Small, spiteful, and never alone." },
+    boy:     { side:"e", f:"grukk", cost:2, from:0, name:"Grukk boy",     M:4, WS:3, BS:5, T:5, W:1, Sv:6, ranged:"slugga", melee:"choppa", about:"Runs at you. That is the plan." },
+    shoot:   { side:"e", f:"grukk", cost:2, from:0, name:"Grukk shoota",  M:4, WS:4, BS:5, T:5, W:1, Sv:6, ranged:"shoota", melee:"fists", ai:"gun", about:"Fires until it clicks." },
+    stormer: { side:"e", f:"grukk", cost:3, from:1, name:"Rokkit-packer", M:6, WS:3, BS:5, T:5, W:1, Sv:6, ranged:"slugga", melee:"choppa", fly:true, about:"A rocket on its back and no way to steer." },
+    gnash:   { side:"e", f:"grukk", cost:3, from:1, name:"Gnasher",       M:6, WS:4, BS:6, T:5, W:2, Sv:6, melee:"jaws", about:"Mostly mouth. Very fast mouth." },
+    burna:   { side:"e", f:"grukk", cost:3, from:1, name:"Grukk burna",   M:4, WS:4, BS:5, T:5, W:1, Sv:6, ranged:"burna", melee:"fists", ai:"gun", about:"Cover is no help. Kill it before it is close." },
+    rokkit:  { side:"e", f:"grukk", cost:3, from:1, name:"Rokkit grukk",  M:3, WS:4, BS:5, T:5, W:1, Sv:6, ranged:"rokkit", melee:"fists", ai:"far", about:"Rarely hits. You will notice when it does." },
+    dok:     { side:"e", f:"grukk", cost:4, from:2, name:"Bad Dok",       M:4, WS:3, BS:5, T:5, W:2, Sv:5, melee:"saw", ai:"heal", about:"Sews the big ones back together, mostly correctly." },
+    nob:     { side:"e", f:"grukk", cost:5, from:1, name:"Grukk nob",     M:4, WS:3, BS:5, T:5, W:3, Sv:4, ranged:"slugga", melee:"klaw", big:true, about:"The biggest boy in the mob, with a claw to prove it." },
+    weird:   { side:"e", f:"grukk", cost:5, from:2, name:"Weirdgrukk",    M:4, WS:4, BS:4, T:5, W:2, Sv:6, ranged:"zap", melee:"fists", ai:"far", about:"Green lightning comes out of its eyes. It seems surprised too." },
+    kan:     { side:"e", f:"grukk", cost:8, from:2, name:"Killa-kan",     M:3, WS:4, BS:5, T:7, W:5, Sv:3, ranged:"bigshoota", melee:"buzz", big:true, about:"A boiler with a saw. Bring something that cuts armour." },
+    boss:    { side:"e", f:"grukk", cost:12, boss:true, name:"Big Boss Skarg", M:4, WS:2, BS:5, T:6, W:7, Sv:3, ranged:"slugga", melee:"bigklaw", big:true, about:"Twice the size of a nob and three times as loud." },
 
-    skitter: { side:"e", f:"skarn", cost:1, from:0, name:"Skitterling",   M:4, WS:4, BS:6, T:3, W:1, Sv:7, melee:"nip", about:"One is nothing. There is never one." },
-    spiner:  { side:"e", f:"skarn", cost:2, from:0, name:"Spiner",        M:3, WS:4, BS:4, T:3, W:1, Sv:5, ranged:"spines", melee:"nip", ai:"gun", about:"Throws its own bones." },
-    leaper:  { side:"e", f:"skarn", cost:3, from:0, name:"Leaper",        M:4, WS:3, BS:6, T:4, W:1, Sv:5, melee:"rend", leap:2, about:"Charges from further off than you think." },
-    lurker:  { side:"e", f:"skarn", cost:4, from:1, name:"Lurker",        M:3, WS:3, BS:6, T:5, W:2, Sv:4, melee:"scythe", below:true, about:"You will not see it arrive. It comes up through the floor." },
-    spewer:  { side:"e", f:"skarn", cost:4, from:1, name:"Spewer",        M:3, WS:4, BS:4, T:5, W:2, Sv:4, ranged:"acid", melee:"nip", ai:"gun", about:"Acid needs no aim." },
-    reaver:  { side:"e", f:"skarn", cost:5, from:1, name:"Reaver",        M:3, WS:3, BS:4, T:5, W:3, Sv:4, ranged:"barbs", melee:"scythe", big:true, about:"The swarm's soldiers. Dangerous near or far." },
-    worm:    { side:"e", f:"skarn", cost:5, from:2, name:"Mindworm",      M:3, WS:5, BS:4, T:5, W:2, Sv:5, inv:4, ranged:"mind", melee:"nip", ai:"far", fly:true, about:"Floats, and thinks at you. It hurts." },
-    crusher: { side:"e", f:"skarn", cost:9, from:2, name:"Crusher",       M:3, WS:4, BS:6, T:8, W:7, Sv:3, melee:"crush", big:true, about:"A battering ram that gets hungry." },
-    mother:  { side:"e", f:"skarn", cost:14, boss:true, name:"The Broodmother", M:3, WS:3, BS:6, T:7, W:10, Sv:4, inv:5, melee:"brood", big:true, spawns:"skitter", about:"Every one of them is hers. She is still laying." },
+    skitter: { side:"e", f:"skarn", cost:1, from:0, name:"Skitterling",   M:5, WS:4, BS:6, T:3, W:1, Sv:7, melee:"nip", about:"One is nothing. There is never one." },
+    spiner:  { side:"e", f:"skarn", cost:2, from:0, name:"Spiner",        M:4, WS:4, BS:4, T:3, W:1, Sv:5, ranged:"spines", melee:"nip", ai:"gun", about:"Throws its own bones." },
+    leaper:  { side:"e", f:"skarn", cost:3, from:0, name:"Leaper",        M:5, WS:3, BS:6, T:4, W:1, Sv:5, melee:"rend", leap:2, about:"Charges from further off than you think." },
+    lurker:  { side:"e", f:"skarn", cost:4, from:1, name:"Lurker",        M:4, WS:3, BS:6, T:5, W:2, Sv:4, melee:"scythe", below:true, about:"You will not see it arrive. It comes up through the floor." },
+    spewer:  { side:"e", f:"skarn", cost:4, from:1, name:"Spewer",        M:4, WS:4, BS:4, T:5, W:2, Sv:4, ranged:"acid", melee:"nip", ai:"gun", about:"Acid needs no aim." },
+    reaver:  { side:"e", f:"skarn", cost:5, from:1, name:"Reaver",        M:4, WS:3, BS:4, T:5, W:3, Sv:4, ranged:"barbs", melee:"scythe", big:true, about:"The swarm's soldiers. Dangerous near or far." },
+    worm:    { side:"e", f:"skarn", cost:5, from:2, name:"Mindworm",      M:4, WS:5, BS:4, T:5, W:2, Sv:5, inv:4, ranged:"mind", melee:"nip", ai:"far", fly:true, about:"Floats, and thinks at you. It hurts." },
+    crusher: { side:"e", f:"skarn", cost:9, from:2, name:"Crusher",       M:4, WS:4, BS:6, T:8, W:7, Sv:3, melee:"crush", big:true, about:"A battering ram that gets hungry." },
+    mother:  { side:"e", f:"skarn", cost:14, boss:true, name:"The Broodmother", M:4, WS:3, BS:6, T:7, W:10, Sv:4, inv:5, melee:"brood", big:true, spawns:"skitter", about:"Every one of them is hers. She is still laying." },
 
-    mite:    { side:"e", f:"husks", cost:1, from:0, name:"Tomb mite",     M:4, WS:4, BS:6, T:3, W:1, Sv:6, melee:"nip", fly:true, about:"Eats metal. Yours will do." },
-    husk:    { side:"e", f:"husks", cost:3, from:0, name:"Husk",          M:2, WS:4, BS:4, T:4, W:1, Sv:4, ranged:"beam", melee:"stab", ai:"gun", about:"Walks slowly. Gets up again." },
-    flenser: { side:"e", f:"husks", cost:3, from:1, name:"Flenser",       M:3, WS:3, BS:6, T:4, W:1, Sv:4, melee:"flense", below:true, about:"Wears other people. Digs up beside you." },
-    warden:  { side:"e", f:"husks", cost:4, from:0, name:"Tomb warden",   M:2, WS:4, BS:3, T:5, W:1, Sv:3, ranged:"beam2", melee:"stab", ai:"gun", about:"A better husk, with a better gun." },
-    phantom: { side:"e", f:"husks", cost:5, from:1, name:"Phantom",       M:4, WS:4, BS:6, T:5, W:3, Sv:4, inv:4, melee:"whip", fly:true, about:"Walls do not apply to it." },
-    glaive:  { side:"e", f:"husks", cost:6, from:2, name:"Lord's guard",  M:2, WS:3, BS:6, T:5, W:2, Sv:3, inv:4, melee:"glaive", big:true, about:"Has stood at the same door for sixty million years." },
-    annihil: { side:"e", f:"husks", cost:7, from:2, name:"Annihilator",   M:3, WS:5, BS:3, T:5, W:3, Sv:3, ranged:"beam3", melee:"stab", ai:"far", fly:true, big:true, about:"Hates everything alive, one shot at a time." },
-    khet:    { side:"e", f:"husks", cost:14, boss:true, name:"Overseer Khet", M:2, WS:3, BS:2, T:6, W:7, Sv:2, inv:4, ranged:"staff", melee:"glaive", big:true, about:"While it stands, the others rise more often." },
+    mite:    { side:"e", f:"husks", cost:1, from:0, name:"Tomb mite",     M:5, WS:4, BS:6, T:3, W:1, Sv:6, melee:"nip", fly:true, about:"Eats metal. Yours will do." },
+    husk:    { side:"e", f:"husks", cost:3, from:0, name:"Husk",          M:3, WS:4, BS:4, T:4, W:1, Sv:4, ranged:"beam", melee:"stab", ai:"gun", about:"Walks slowly. Gets up again." },
+    flenser: { side:"e", f:"husks", cost:3, from:1, name:"Flenser",       M:4, WS:3, BS:6, T:4, W:1, Sv:4, melee:"flense", below:true, about:"Wears other people. Digs up beside you." },
+    warden:  { side:"e", f:"husks", cost:4, from:0, name:"Tomb warden",   M:3, WS:4, BS:3, T:5, W:1, Sv:3, ranged:"beam2", melee:"stab", ai:"gun", about:"A better husk, with a better gun." },
+    phantom: { side:"e", f:"husks", cost:5, from:1, name:"Phantom",       M:5, WS:4, BS:6, T:5, W:3, Sv:4, inv:4, melee:"whip", fly:true, about:"Walls do not apply to it." },
+    glaive:  { side:"e", f:"husks", cost:6, from:2, name:"Lord's guard",  M:3, WS:3, BS:6, T:5, W:2, Sv:3, inv:4, melee:"glaive", big:true, about:"Has stood at the same door for sixty million years." },
+    annihil: { side:"e", f:"husks", cost:7, from:2, name:"Annihilator",   M:4, WS:5, BS:3, T:5, W:3, Sv:3, ranged:"beam3", melee:"stab", ai:"far", fly:true, big:true, about:"Hates everything alive, one shot at a time." },
+    khet:    { side:"e", f:"husks", cost:14, boss:true, name:"Overseer Khet", M:3, WS:3, BS:2, T:6, W:7, Sv:2, inv:4, ranged:"staff", melee:"glaive", big:true, about:"While it stands, the others rise more often." },
 
-    cultist: { side:"e", f:"sworn", cost:1, from:0, name:"Cultist",       M:3, WS:4, BS:4, T:3, W:1, Sv:6, ranged:"autogun", melee:"club", ai:"gun", about:"Promised something. Probably not this." },
-    zealot:  { side:"e", f:"sworn", cost:2, from:0, name:"Zealot",        M:4, WS:3, BS:5, T:3, W:1, Sv:6, melee:"ritual", about:"Has stopped being afraid, which is not the same as brave." },
-    traitor: { side:"e", f:"sworn", cost:4, from:0, name:"Forsworn",      M:3, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"traitorB", melee:"ritual", ai:"gun", about:"He took the same oath you did." },
-    raptor:  { side:"e", f:"sworn", cost:5, from:1, name:"Carrion wing",  M:4, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"slugga", melee:"talon", fly:true, about:"A Skyhammer once. Listen for the screaming." },
-    havoc:   { side:"e", f:"sworn", cost:6, from:1, name:"Reaper",        M:2, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"reaperC", melee:"club", ai:"far", about:"A heavy gunner once. Break his line of sight." },
-    changed: { side:"e", f:"sworn", cost:6, from:1, name:"The Changed",   M:4, WS:3, BS:6, T:5, W:3, Sv:4, inv:5, melee:"warp", big:true, about:"Something else is wearing the armour now." },
-    sorc:    { side:"e", f:"sworn", cost:7, from:2, name:"Sorcerer",      M:3, WS:3, BS:3, T:4, W:3, Sv:3, inv:4, ranged:"doom", melee:"force", ai:"far", about:"A Seer who listened too long." },
-    hulk:    { side:"e", f:"sworn", cost:10, from:2, name:"Hell-hulk",    M:2, WS:4, BS:4, T:8, W:6, Sv:3, ranged:"hellgun", melee:"maul", big:true, about:"An Ancient they would not let die." },
-    varkesh: { side:"e", f:"sworn", cost:15, boss:true, name:"Captain Varkesh", M:3, WS:2, BS:2, T:5, W:8, Sv:2, inv:4, ranged:"pistol", melee:"broken", big:true, about:"The man who broke the oath." }
+    cultist: { side:"e", f:"sworn", cost:1, from:0, name:"Cultist",       M:4, WS:4, BS:4, T:3, W:1, Sv:6, ranged:"autogun", melee:"club", ai:"gun", about:"Promised something. Probably not this." },
+    zealot:  { side:"e", f:"sworn", cost:2, from:0, name:"Zealot",        M:5, WS:3, BS:5, T:3, W:1, Sv:6, melee:"ritual", about:"Has stopped being afraid, which is not the same as brave." },
+    traitor: { side:"e", f:"sworn", cost:4, from:0, name:"Forsworn",      M:4, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"traitorB", melee:"ritual", ai:"gun", about:"He took the same oath you did." },
+    raptor:  { side:"e", f:"sworn", cost:5, from:1, name:"Carrion wing",  M:5, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"slugga", melee:"talon", fly:true, about:"A Skyhammer once. Listen for the screaming." },
+    havoc:   { side:"e", f:"sworn", cost:6, from:1, name:"Reaper",        M:3, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"reaperC", melee:"club", ai:"far", about:"A heavy gunner once. Break his line of sight." },
+    changed: { side:"e", f:"sworn", cost:6, from:1, name:"The Changed",   M:5, WS:3, BS:6, T:5, W:3, Sv:4, inv:5, melee:"warp", big:true, about:"Something else is wearing the armour now." },
+    sorc:    { side:"e", f:"sworn", cost:7, from:2, name:"Sorcerer",      M:4, WS:3, BS:3, T:4, W:3, Sv:3, inv:4, ranged:"doom", melee:"force", ai:"far", about:"A Seer who listened too long." },
+    hulk:    { side:"e", f:"sworn", cost:10, from:2, name:"Hell-hulk",    M:3, WS:4, BS:4, T:8, W:6, Sv:3, ranged:"hellgun", melee:"maul", big:true, about:"An Ancient they would not let die." },
+    varkesh: { side:"e", f:"sworn", cost:15, boss:true, name:"Captain Varkesh", M:4, WS:2, BS:2, T:5, W:8, Sv:2, inv:4, ranged:"pistol", melee:"broken", big:true, about:"The man who broke the oath." }
   };
 
   var FACTIONS = {
@@ -300,22 +303,22 @@
      use them too.
      --------------------------------------------------------------------- */
   var ABIL = {
-    rally:  { name:"Rally",        uses:1, free:true, pick:"gone",  range:6, how:"A brother within 6 who has already gone may go again." },
-    frag:   { name:"Frag grenade", uses:2, pick:"tile", range:5, area:1, how:"Three attacks on every foe within a tile of where it lands." },
+    rally:  { name:"Rally",        uses:1, free:true, pick:"gone",  range:8, how:"A brother within 8 who has already gone may go again." },
+    frag:   { name:"Frag grenade", uses:2, pick:"tile", range:6, area:1, how:"Three attacks on every foe within a tile of where it lands." },
     pin:    { name:"Suppress",     uses:2, pick:"foe",  gun:true, how:"Fires, and pins the target and those beside it: they cannot move on their next go and hit worse." },
     called: { name:"Called shot",  uses:2, pick:"foe",  gun:true, how:"Better to hit, wounds on 2+, and cover does not count." },
-    slam:   { name:"Skyfall",      uses:1, pick:"foe",  range:7, how:"Leaps up to 7 tiles onto a foe, hurting all it lands beside, and fights as if charging." },
+    slam:   { name:"Skyfall",      uses:1, pick:"foe",  range:9, how:"Leaps up to 9 tiles onto a foe, hurting all it lands beside, and fights as if charging." },
     heal:   { name:"Tend",         uses:2, pick:"hurt", range:1.5, how:"Heals 2 wounds beside him, or puts a fallen brother back on his feet with 1." },
-    burn:   { name:"Wall of fire", uses:1, pick:"tile", range:4, area:1, how:"Sets the ground alight for two rounds. Anything that stands in it burns." },
-    mark:   { name:"Mark target",  uses:3, free:true, pick:"foe", range:12, see:true, how:"Everyone hits this foe better, and it gets no cover, until the round ends." },
+    burn:   { name:"Wall of fire", uses:1, pick:"tile", range:5, area:1, how:"Sets the ground alight for two rounds. Anything that stands in it burns." },
+    mark:   { name:"Mark target",  uses:3, free:true, pick:"foe", range:16, see:true, how:"Everyone hits this foe better, and it gets no cover, until the round ends." },
     over:   { name:"Overcharge",   uses:9, pick:"foe",  gun:true, how:"Harder and deadlier, but any roll of 1 to hit wounds him." },
     wall:   { name:"Shield wall",  uses:2, free:true, pick:"none", how:"Until the round ends, brothers within 2 tiles save better." },
-    breach: { name:"Breach",       uses:2, pick:"ruin", range:4, how:"Brings down a ruin within 4. Whoever is beside it is hit by the stone." },
+    breach: { name:"Breach",       uses:2, pick:"ruin", range:5, how:"Brings down a ruin within 5. Whoever is beside it is hit by the stone." },
     sentry: { name:"Sentry gun",   uses:1, free:true, pick:"beside", range:1.5, how:"Sets up a gun beside him that takes its own turns." },
-    stasis: { name:"Stasis",       uses:2, free:true, pick:"foe", range:8, how:"A foe within 8 loses its next go entirely. Too strong for the great ones." },
+    stasis: { name:"Stasis",       uses:2, free:true, pick:"foe", range:10, how:"A foe within 10 loses its next go entirely. Too strong for the great ones." },
     whirl:  { name:"Whirlwind",    uses:2, pick:"none", how:"Attacks every foe beside him, one after another." },
     jump:   { name:"Teleport",     uses:1, free:true, pick:"open", how:"Appears on any open tile not right beside a foe." },
-    litany: { name:"Litany",       uses:1, free:true, pick:"none", how:"Until the round ends, brothers within 4 strike once more and wound more easily." },
+    litany: { name:"Litany",       uses:1, free:true, pick:"none", how:"Until the round ends, brothers within 5 strike once more and wound more easily." },
     shake:  { name:"Earthshaker",  uses:2, pick:"none", how:"Stamps. Every foe beside him is hit and pinned." }
   };
 
@@ -383,44 +386,38 @@
     return out;
   }
 
-  /* Placed in clusters and checked so the two ends are always joined. */
+  /* Broken buildings rather than scattered blocks: an L or a run of wall
+     with a gap in it, then crates and fuel about the place. Checked, so
+     that nowhere anybody might need to stand is walled in. */
   function makeMap(r){
-    for(var tries = 0; tries < 50; tries++){
+    for(var tries = 0; tries < 80; tries++){
       var t = [], i, k, x, y;
       for(i = 0; i < COLS * ROWS; i++) t.push(0);
-      var n = 6 + Math.floor(r() * 3);
+      function put(x, y, v){ if(inside(x, y) && y > THEIRS - 2 && y < ROWS - HOME - 1 && !t[idx(x, y)]) t[idx(x, y)] = v; }
+      var n = 7 + Math.floor(r() * 3);
       for(k = 0; k < n; k++){
-        x = Math.floor(r() * COLS); y = 3 + Math.floor(r() * (ROWS - 6));
-        var len = 1 + Math.floor(r() * 3), horiz = r() < 0.5;
-        for(var j = 0; j < len; j++){
-          var xx = x + (horiz ? j : 0), yy = y + (horiz ? 0 : j);
-          if(inside(xx, yy) && yy > 2 && yy < ROWS - 3) t[idx(xx, yy)] = 1;
-        }
+        x = Math.floor(r() * COLS); y = THEIRS + Math.floor(r() * (ROWS - HOME - THEIRS - 2));
+        var a = 2 + Math.floor(r() * 3), c = r() < 0.55 ? 1 + Math.floor(r() * 2) : 0, gap = r() < 0.4 ? 1 : -1, sx = r() < 0.5 ? 1 : -1, sy = r() < 0.5 ? 1 : -1, tall = r() < 0.4;
+        for(i = 0; i < a; i++) if(i !== gap) put(x + (tall ? 0 : i * sx), y + (tall ? i * sy : 0), 1);
+        for(i = 1; i <= c; i++) put(x + (tall ? i * sx : 0), y + (tall ? 0 : i * sy), 1);
       }
-      for(k = 0; k < 10; k++){
-        x = Math.floor(r() * COLS); y = 2 + Math.floor(r() * (ROWS - 4));
-        if(!t[idx(x, y)]) t[idx(x, y)] = 2;
-      }
-      for(k = 0; k < 3; k++){
-        x = Math.floor(r() * COLS); y = 3 + Math.floor(r() * (ROWS - 7));
-        if(!t[idx(x, y)]) t[idx(x, y)] = 3;
-      }
+      for(k = 0; k < 18; k++) put(Math.floor(r() * COLS), 3 + Math.floor(r() * (ROWS - 6)), 2);
+      for(k = 0; k < 5; k++) put(Math.floor(r() * COLS), 4 + Math.floor(r() * (ROWS - 9)), 3);
       if(joined(t)) return t;
     }
     return t;
   }
   function joined(t){
-    var seen = {}, q = [];
+    var seen = {}, q = [], free = t.filter(function(v){ return !v; }).length, n = 0;
     for(var x = 0; x < COLS; x++) if(!t[idx(x, ROWS - 1)]){ seen[idx(x, ROWS - 1)] = 1; q.push([x, ROWS - 1]); }
     while(q.length){
-      var p = q.shift();
-      if(p[1] === 0) return true;
+      var p = q.shift(); n++;
       [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
         var nx = p[0] + d[0], ny = p[1] + d[1];
         if(inside(nx, ny) && !t[idx(nx, ny)] && !seen[idx(nx, ny)]){ seen[idx(nx, ny)] = 1; q.push([nx, ny]); }
       });
     }
-    return false;
+    return n >= free - 2;
   }
 
   function unitAt(b, x, y){
@@ -692,7 +689,7 @@
       case "stasis": t.held = true; res.note = the(t).replace(/^t/, "T") + " hangs in the air, quite still."; break;
       case "whirl": res.list = foes.filter(function(o){ return beside(o, u) && !o.captive; }).map(function(o){ return attack(b, u, o, weapon(u, "melee"), { quick:true }); }); break;
       case "jump": res.from = { x:u.x, y:u.y }; u.x = t.x; u.y = t.y; res.blink = true; break;
-      case "litany": alive(b, "p").forEach(function(o){ if(dist(o, u) <= 4) o.hate = b.round; }); res.note = "\u201CWe hold.\u201D"; break;
+      case "litany": alive(b, "p").forEach(function(o){ if(dist(o, u) <= 5) o.hate = b.round; }); res.note = "\u201CWe hold.\u201D"; break;
       case "shake": res.boom.push({ x:u.x, y:u.y }); res.list = blast(b, u, u.x, u.y, WEAPONS.stomp); foes.forEach(function(o){ if(beside(o, u)) pin(o); }); break;
     }
     function hurtAt(p){ return foes.filter(function(o){ return near(o, p, 1); }).length; }
@@ -712,21 +709,21 @@
      the one you came for.
      --------------------------------------------------------------------- */
   var TYPES = {
-    purge:  { name:"Purge",      rounds:5, how:"Kill three-quarters of them in five rounds." },
-    hold:   { name:"Hold",       rounds:5, how:"Control the relays at the end of rounds 2 to 5. Each is worth 1 a round, and you need 4." },
-    sabot:  { name:"Sabotage",   rounds:6, how:"Set charges at all three marks within six rounds. Stand beside one and press Set charge." },
-    rescue: { name:"Rescue",     rounds:6, how:"Reach the captive, free him, and get him back to your lines within six rounds. He joins the company." },
+    purge:  { name:"Purge",      rounds:6, how:"Kill three-quarters of them in six rounds." },
+    hold:   { name:"Hold",       rounds:6, how:"Control the relays at the end of rounds 2 to 6. Each is worth 1 a round, and you need 5." },
+    sabot:  { name:"Sabotage",   rounds:7, how:"Set charges at all three marks within seven rounds. Stand beside one and press Set charge." },
+    rescue: { name:"Rescue",     rounds:7, how:"Reach the captive, free him, and get him back to your lines within seven rounds. He joins the company." },
     stand:  { name:"Last stand", rounds:5, how:"They keep coming. Have at least two brothers standing after five rounds." },
-    hunt:   { name:"Hunt",       rounds:6, how:"Kill the leader within six rounds. Nothing else matters." }
+    hunt:   { name:"Hunt",       rounds:7, how:"Kill the leader within seven rounds. Nothing else matters." }
   };
   var ACTS = [
-    { name:"The Green Tide", f:"grukk", boss:"boss", budget:[17, 21, 24, 17], free:["shield","forge"],
+    { name:"The Green Tide", f:"grukk", boss:"boss", budget:[17, 20, 21, 10], free:["shield","forge"],
       places:["Landing Zone Six","the Tannery","Burning Streets","Rokkit Ridge","the Foundry","Pump Station Nine","the Scrapfields","Ferrymen's Gate"], lair:"Skarg's Camp" },
-    { name:"What the Noise Woke", f:"skarn", boss:"mother", budget:[27, 29, 31, 23], free:["breacher","seer"],
+    { name:"What the Noise Woke", f:"skarn", boss:"mother", budget:[27, 28, 29, 21], free:["breacher","seer"],
       places:["the Salt Pans","the Drowned Mine","Outpost Hale","the Bone Road","the Grain Silos","Sinkhole Four","the Quiet Village","the Long Culvert"], lair:"the Nest" },
-    { name:"The Unsleeping", f:"husks", boss:"khet", budget:[27, 29, 30, 20], free:["blade","iron"],
+    { name:"The Unsleeping", f:"husks", boss:"khet", budget:[27, 28, 28, 14], free:["blade","iron"],
       places:["the First Stair","the Hall of Doors","the Black Canal","the Counting Room","the Sunless Garden","the Gallery of Names","the Second Stair","the Weighing Hall"], lair:"the Overseer's Court" },
-    { name:"The Forsworn", f:"sworn", boss:"varkesh", budget:[36, 37, 40, 28], free:["oath","ancient"],
+    { name:"The Forsworn", f:"sworn", boss:"varkesh", budget:[36, 36, 38, 23], free:["oath","ancient"],
       places:["the Outer Wall","Chapel Yard","the Armoury","the Broken Gate","the Muster Hall","Beacon Hill","the Cloister","the Roll of Names"], lair:"the High Chapel" }
   ];
   var STORY = [
@@ -819,22 +816,22 @@
     return u;
   }
   function deployZone(b, u){
-    var out = [], deep = KINDS[u.kind].ahead ? 6 : 2;
+    var out = [], deep = KINDS[u.kind].ahead ? 8 : HOME;
     for(var y = ROWS - deep; y < ROWS; y++) for(var x = 0; x < COLS; x++) if(!b.tiles[idx(x, y)]) out.push({ x:x, y:y });
     return out;
   }
 
   function newBattle(squad, m, c){
     var r = mulberry(m.seed), t = TYPES[m.type];
-    var b = { m:m, type:m.type, round:1, rounds:t.rounds, tiles:makeMap(r), units:[], fire:{}, vp:0, over:null, turn:"p", ow:{}, reserve:[], nextId:0, phase:"deploy" };
-    function clear(x, y){ b.tiles[idx(x, y)] = 0; return { x:x, y:y }; }
-    if(m.type === "hold") b.objs = [clear(2, 6), clear(7, 8)];
-    if(m.type === "sabot") b.objs = [clear(1 + Math.floor(r() * 2), 5), clear(7 + Math.floor(r() * 2), 6), clear(4 + Math.floor(r() * 2), 3)];
+    var b = { cols:COLS, m:m, type:m.type, round:1, rounds:t.rounds, tiles:makeMap(r), units:[], fire:{}, vp:0, over:null, turn:"p", ow:{}, reserve:[], nextId:0, phase:"deploy" };
+    function clear(x, y){ b.tiles[idx(x, y)] = 0; around(x, y, 1).forEach(function(p){ if(b.tiles[idx(p.x, p.y)] === 1) b.tiles[idx(p.x, p.y)] = 0; }); return { x:x, y:y }; }
+    if(m.type === "hold") b.objs = [clear(3, 9), clear(10, 11)];
+    if(m.type === "sabot") b.objs = [clear(2 + Math.floor(r() * 2), 9), clear(10 + Math.floor(r() * 2), 10), clear(6 + Math.floor(r() * 2), 6)];
 
     // the squad, spread along the near edge: the middle first
-    var order = [4,5,2,7,1,8,3,6,0,9];
+    var order = [6,7,4,9,3,10,5,8,2,11];
     squad.forEach(function(s, i){
-      var u = field(s, c), y = u.has && KINDS[s.kind].ranged === "pistol" ? ROWS - 2 : ROWS - 1;
+      var u = field(s, c), y = u.has && KINDS[s.kind].ranged === "pistol" ? ROWS - 3 : ROWS - 2;
       var spots = deployZone(b, { kind:"bro" }).filter(function(p){ return !unitAt(b, p.x, p.y); });
       spots.sort(function(p, q){ return Math.abs(p.x - order[i % 10]) + Math.abs(p.y - y) * 0.6 - Math.abs(q.x - order[i % 10]) - Math.abs(q.y - y) * 0.6; });
       u.id = "p" + i; u.x = spots[0].x; u.y = spots[0].y;
@@ -842,7 +839,7 @@
     });
 
     if(m.type === "rescue"){
-      var cell = clear(3 + Math.floor(r() * 4), 3);
+      var cell = clear(4 + Math.floor(r() * 6), 6);
       around(cell.x, cell.y, 1).forEach(function(p){ if(p.y >= cell.y) b.tiles[idx(p.x, p.y)] = 0; });
       b.captive = { id:"cap", side:"p", captive:true, kind:m.captive, name:m.capName || "Captive", look:m.capLook, x:cell.x, y:cell.y, w:1, maxW:1, done:true };
       b.units.push(b.captive);
@@ -856,13 +853,13 @@
       who.splice(Math.ceil(who.length * 0.45)).forEach(function(k, i){ b.reserve.push({ kind:k, round:2 + (i % 3) }); });
     }
     who = who.filter(function(k){ if(!KINDS[k].below) return true; b.reserve.push({ kind:k, round:2 + Math.floor(r() * 2), below:true }); return false; });
-    var top = [];
-    for(var y = 0; y < 3; y++) for(var x = 0; x < COLS; x++) if(open(b, x, y)) top.push({ x:x, y:y });
     who.forEach(function(k){
-      var ai = KINDS[k].ai, want = ai === "far" ? 0 : ai === "gun" ? 1 : 2;
-      top.sort(function(){ return r() - 0.5; });
-      top.sort(function(p, q){ return Math.abs(p.y - want) - Math.abs(q.y - want); });
-      if(top.length) foe(b, k, top.shift());
+      var ai = KINDS[k].ai, want = ai === "far" ? 1 : ai === "gun" ? 2 : 3.5, best = null, bs = Infinity;
+      for(var y = 0; y < THEIRS; y++) for(var x = 0; x < COLS; x++){
+        var v = Math.abs(y - want) + r() * 3 + (b.units.some(function(u){ return near(u, { x:x, y:y }, 1); }) ? 0.8 : 0);
+        if(v < bs && open(b, x, y)){ bs = v; best = { x:x, y:y }; }
+      }
+      if(best) foe(b, k, best);
     });
     b.total = who.length + b.reserve.length;
     b.need = Math.ceil(b.total * 0.75);
@@ -904,7 +901,7 @@
     else if(b.type === "hunt" && !bossAlive(b)) b.over = "won";
     else if(b.type === "sabot" && b.objs.every(function(o){ return o.set; })) b.over = "won";
     else if(b.type === "purge" && kills(b) >= b.need) b.over = "won";
-    else if(b.type === "rescue" && b.captive.freed && b.captive.w > 0 && b.captive.y >= ROWS - 2) b.over = "won";
+    else if(b.type === "rescue" && b.captive.freed && b.captive.w > 0 && b.captive.y >= ROWS - HOME) b.over = "won";
     else if(b.type === "rescue" && b.captive.freed && b.captive.w <= 0) b.over = "lost";
     return b.over;
   }
@@ -916,7 +913,7 @@
     if(t === "hold" && b.round >= 2){
       var n = b.objs.filter(function(o){ return controls(b, o) === "p"; }).length;
       b.vp += n;
-      said.push("You hold " + n + (n === 1 ? " relay. " : " relays. ") + b.vp + " of 4.");
+      said.push("You hold " + n + (n === 1 ? " relay. " : " relays. ") + b.vp + " of 5.");
     }
     // the unsleeping get up again, unless somebody is standing over them
     if(b.m.f === "husks"){
@@ -929,7 +926,7 @@
       if(rose) said.push(rose === 1 ? "One of them gets up again." : rose + " of them get up again.");
     }
     if(b.round >= b.rounds){
-      b.over = t === "hold" ? (b.vp >= 4 ? "won" : "lost") : t === "purge" ? (kills(b) >= b.need ? "won" : "lost")
+      b.over = t === "hold" ? (b.vp >= 5 ? "won" : "lost") : t === "purge" ? (kills(b) >= b.need ? "won" : "lost")
              : t === "stand" ? (standing(b) >= 2 ? "won" : "lost") : "lost";
       return said;
     }
@@ -1572,11 +1569,11 @@
   }
 
   /* ---- below the neck ---- */
-  function arms(kind){
+  function arms(kind, hold){
     var steel = "#7C8791", darkS = "#3C4650", w = { bro:"rifle", plasma:"plasma", gunner:"heavy", sniper:"long", flame:"flamer", breacher:"melta", scout:"rifle", iron:"heavy", assault:"saw", sgt:"saw", blade:"sword", shield:"hammer", forge:"axe", seer:"staff", oath:"mace", medic:"rifle",
       boy:"cleaver", nob:"claw", boss:"claw", shoot:"gun", stormer:"cleaver", burna:"flamer", dok:"cleaver", snik:"spear", weird:"staff", husk:"beam", warden:"beam", glaive:"glaive", khet:"glaive", traitor:"rifle", havoc:"heavy", raptor:"cleaver", sorc:"staff", varkesh:"sword", cultist:"gun", zealot:"cleaver" }[kind], i;
     if(!w) return;
-    G.save(); G.translate(1.5, 1.5); G.rotate(0.28);
+    G.save(); if(hold) hold(w); else { G.translate(1.5, 1.5); G.rotate(0.28); }
     if(w === "saw" || w === "sword" || w === "cleaver"){
       tube("M0 .7L0 .1", "#4A3626", 0.14);
       if(w === "saw"){ for(i = 0; i < 9; i++) mirror(function(){ plate("M-.16 " + (-0.1 - i * 0.24) + "l-.13 .05l.13 .1Z", "#C5CDD3", { w:0.02, line:0.015 }); }); plate("M-.18 .1L.18 .1L.18-2.2L0-2.42L-.18-2.2Z", "#5A2F28"); ink("M0-.1L0-2.1", steel, 0.08); }
@@ -1660,19 +1657,133 @@
     var cv = document.createElement("canvas"); cv.width = cv.height = w; var keep = G; G = cv.getContext("2d"); G.body = body; FLIP = 1; G.translate(x, y); G.scale(scale, scale); fn(); G = keep; return cv;
   }
 
-  var SPRITES = {}, PORTRAITS = {};
+  /* ---- the whole figure, for the board ----
+     In the same units as the head, which sits at 0. The feet are at 3.5.
+     Big heads on purpose: that is what tells them apart at this size. */
+  var FEET = 3.5;
+  function legs(col, boot, wide){
+    mirror(function(){
+      plate("M-.1 2.1L-" + (0.78 * wide) + " 2.1L-" + (0.95 * wide) + " 3.1L-.22 3.1Z", col, { w:0.12 });
+      plate("M-" + (0.98 * wide) + " 2.98L-.18 2.98L-.14 " + FEET + "L-" + (1.18 * wide) + " " + FEET + "Z", boot, { w:0.1 });
+    });
+  }
+  function hand(x, y, col){ ball(x, y, 0.25, col, { w:0.07 }); }
+  var LONG = { rifle:1, plasma:1, heavy:1, long:1, flamer:1, melta:1, gun:1, beam:1 };
+  // a gun is carried across the body, pointing the way he faces; anything else is held up
+  function held(w){
+    if(LONG[w]){ G.translate(w === "long" ? 0.1 : 0.2, 1.95); G.rotate(1.36); G.scale(1.02, w === "long" ? 0.9 : 1.02); }
+    else if(w === "claw"){ G.translate(1.72, 1.95); G.rotate(0.12); G.scale(0.78, 0.78); }
+    else { G.translate(1.62, 2.0); G.rotate(0.3); G.scale(0.82, 0.82); }
+  }
+  function armoured(kind, look){
+    var f = KINDS[kind].f, a = kind === "scout" ? "#46593F" : coat(kind), d = mixed(a, "#05080E", 0.38), m = mixed(a, "#10161E", 0.6), trim = f ? "#A17B34" : TRIM, slim = kind === "scout", big = kind === "iron" ? 1.18 : 1, i;
+    var cloak = { sniper:"#3F5238", seer:"#24477F", oath:"#3A2A22", sorc:"#38204F", varkesh:"#5A1A16", blade:"#7E2A20" }[kind];
+    if(cloak) plate("M-1.1 .7C-1.7 1.6-1.75 2.6-1.6 3.2L-.9 3.05L0 3.3L.9 3.05L1.6 3.2C1.75 2.6 1.7 1.6 1.1 .7Z", cloak, { w:0.16 });
+    else if(!slim && kind !== "assault" && kind !== "raptor") mirror(function(){ plate("M-1.3 .1L-.7 .1L-.7 1.4L-1.3 1.2Z", m, { w:0.1 }); ball(-1, 0.1, 0.24, "#59636E"); });
+    legs(a, d, slim ? 0.85 : big);
+    plate("M-.95 .7L.95 .7L.86 1.8L.66 2.3L-.66 2.3L-.86 1.8Z", slim ? "#34422F" : a, { w:0.14 });
+    plate("M-.74 2.04L.74 2.04L.72 2.34L-.72 2.34Z", d, { w:0.05 }); plate("M-.16 2L.16 2L.16 2.38L-.16 2.38Z", trim, { w:0.04 });
+    if(!slim){ plate("M-.07 1L.07 1L.05 1.7L0 1.84L-.05 1.7Z", trim, { w:0.03, line:0.02 }); mirror(function(){ plate("M-.14 1.3C-.4 1.12-.6 1.12-.7 1.18C-.6 1.4-.4 1.5-.14 1.48Z", trim, { w:0.03, line:0.02 }); }); }
+    if(kind === "oath" || kind === "varkesh") plate("M-.24 2.3L.24 2.3L.3 3.2L0 3.05L-.3 3.2Z", kind === "oath" ? "#D8CDB2" : "#8A2A20", { w:0.06 });
+    var w = { shield:1, sgt:1, blade:1, assault:1, forge:1, seer:1, oath:1, raptor:1, sorc:1, varkesh:1 }[kind];
+    // the arms: both to a gun, or one to a blade and one to whatever is in the other hand
+    if(w){
+      tube("M1.35 1.3L1.62 1.95", a, 0.42); arms(kind, held); hand(1.62, 2, d);
+      tube("M-1.35 1.3L-1.55 1.9", a, 0.42);
+      if(kind === "shield") shieldAt(look, -1.35, 2.05, 0.86, a);
+      else if(kind === "seer" || kind === "sorc"){ hand(-1.7, 1.9, d); glow(-1.8, 1.75, 0.8, kind === "seer" ? "#8FC6FF" : "#B07BFF", 0.8); }
+      else { plate("M-2.1 1.72L-1.42 1.72L-1.42 1.98L-1.62 1.98L-1.62 2.26L-1.8 2.26L-1.8 1.98L-2.1 1.98Z", "#59636E", { w:0.05 }); hand(-1.55, 2, d); }
+    } else {
+      tube("M1.35 1.3L1.3 2L.95 2.1", a, 0.4); tube("M-1.35 1.3L-1.25 2.1L-.5 2.15", a, 0.4);
+      arms(kind, held); hand(0.95, 2.12, d); hand(-0.35, 2.2, d);
+      if(kind === "medic"){ plate("M-1.7 2.2L-1.05 2.2L-1.05 2.75L-1.7 2.75Z", "#C2362D", { w:0.05 }); ink("M-1.38 2.3L-1.38 2.65M-1.55 2.47L-1.2 2.47", "#FFFFFF", 0.09); }
+    }
+    mirror(function(){
+      if(slim){ plate("M-1.5 1.5C-1.55 1-1.3 .7-.95 .72L-.9 1.5Z", a, { w:0.1 }); return; }
+      plate("M-1.92 1.62C-2.02 .86-1.55 .46-1.05 .56C-.7 .7-.74 1.36-1 1.72Z", a, { w:0.14 }); ink("M-1.9 1.6C-1.98 .9-1.54 .52-1.06 .61C-.78 .72-.8 1.32-1.02 1.68", trim, 0.1);
+    });
+    if(!slim) plate("M-1.72 1.42C-1.76 1.12-1.6 .9-1.44 .84L-1.3 1.46Z", look.stripe, { w:0.04, line:0.03 });
+    if(f) mirror(function(){ for(i = 0; i < 2; i++) plate("M-" + (1.8 - i * 0.4) + " " + (0.86 - i * 0.22) + "l-.16-.44l.36 .3Z", "#CDBF9C", { w:0.03 }); });
+  }
+  function hulking(kind){
+    var a = kind === "kan" ? "#8A4F2C" : coat(kind), d = mixed(a, "#05080E", 0.4), i;
+    mirror(function(){ tube("M-.62 2L-.8 2.7", "#4C5761", 0.42); plate("M-1.2 2.6L-.32 2.6L-.24 " + FEET + "L-1.4 " + FEET + "Z", d, { w:0.14 }); for(i = 0; i < 2; i++) ink("M" + (-1.02 + i * 0.4) + " 3.15l0 .3", "rgba(0,0,0,.5)", 0.06); });
+    plate("M-1.25 .6L1.25 .6L1.05 2.15L-1.05 2.15Z", d, { w:0.16 }); rivets([[-1, 0.85], [1, 0.85], [-0.9, 1.9], [0.9, 1.9]]);
+    // a gun on one side, a claw on the other
+    plate("M1.3 .7L2.1 .7L2.1 1.7L1.3 1.7Z", a, { w:0.14 }); mirror(function(){}); [1.42, 1.72].forEach(function(x){ plate("M" + x + " 1.7l.22 0l0 .95l-.22 0Z", "#7C8791", { w:0.05 }); dark("M" + x + " 2.58l.22 0l0 .08l-.22 0Z"); });
+    plate("M-1.3 .7L-2.1 .7L-2.1 1.7L-1.3 1.7Z", a, { w:0.14 }); [-2.1, -1.72, -1.4].forEach(function(x, q){ plate("M" + x + " 1.7l.24 0l-.02 .55l-.14 .34l-.12-.34Z", q % 2 ? "#9AA5AD" : "#7C8791", { w:0.05 }); });
+  }
+  function brute(k){
+    var skin = { snik:"#86A83C", weird:"#55AC50", dok:"#5F9234", boss:"#527F2A" }[k] || "#5F9030", big = k === "boss" || k === "nob", rag = { dok:"#BDB4A2", stormer:"#6A3B26", weird:"#6B4A78", boss:"#4A2A1E" }[k] || "#5A3E28", i;
+    if(k === "boss") plate("M-1.3 .6C-2 1.8-1.9 2.8-1.6 3.3L0 3L1.6 3.3C1.9 2.8 2 1.8 1.3 .6Z", "#7A2A1C", { w:0.16 });
+    mirror(function(){ plate("M-.1 2.2L-.85 2.2C-1.2 2.6-1.1 2.9-.95 3.15L-.3 3.15Z", "#4B3A2A", { w:0.12 }); plate("M-1.02 3.02L-.2 3.02L-.16 " + FEET + "L-1.3 " + FEET + "Z", "#2E2620", { w:0.1 }); });
+    plate("M-1.3 .8C-1.55 1.5-1.2 2.2-.95 2.45L.95 2.45C1.2 2.2 1.55 1.5 1.3 .8C.7 .5-.7 .5-1.3 .8Z", skin, { w:0.18 });
+    plate("M-.9 .75C-.4 1.05 .4 1.05 .9 .75L1.02 2.45L-1.02 2.45Z", rag, { w:0.12 }); plate("M-1.04 2.1L1.04 2.1L1 2.4L-1 2.4Z", "#2C221A", { w:0.04 }); ball(0, 2.25, 0.18, "#C9A95A", { w:0.04 });
+    var two = k === "shoot" || k === "burna";
+    if(two){ tube("M1.3 1.2L1.55 1.9L1 2.1", skin, 0.44); tube("M-1.3 1.2L-1.5 2L-.6 2.15", skin, 0.44); arms(k, held); hand(1, 2.12, skin); hand(-0.4, 2.2, skin); }
+    else {
+      tube("M-1.3 1.2L-1.72 2", skin, 0.46); hand(-1.74, 2.15, skin); tube("M1.3 1.2L1.68 1.95", skin, 0.46);
+      if(k === "rokkit"){ G.save(); G.translate(1.5, 1.2); G.rotate(1.1); plate("M-.26-1.2L.26-1.2L.26 1.1L-.26 1.1Z", "#6E757B"); plate("M-.3-1.2L0-1.85L.3-1.2Z", "#B8402C"); G.restore(); } else arms(k, held);
+      hand(1.66, 2.02, skin);
+    }
+    if(k !== "snik" && k !== "weird"){ plate("M-1.95 1.55C-2 .9-1.6 .52-1 .62L-1 1.5Z", k === "boss" ? "#A8331F" : "#6A7178", { w:0.12 }); for(i = 0; i < 2; i++) plate("M" + (-1.78 + i * 0.42) + " " + (0.86 - i * 0.2) + "l-.04-.46l.3 .36Z", "#DCCBA6", { w:0.03 }); }
+    if(big) plate("M1.95 1.5C2 .9 1.6 .52 1 .62L1 1.45Z", k === "boss" ? "#A8331F" : "#6A7178", { w:0.12 });
+  }
+  function beast(k){
+    var hide = "#8A5AA0", back = "#4A2C5E", bone = "#DCCBA6", i, big = k === "crusher" || k === "mother";
+    tube("M.5 2.3C1.4 3 1.9 2.8 2.1 2", back, 0.26); plate("M1.95 2.1L2.3 1.4L2.28 2.2Z", bone, { w:0.04 });
+    mirror(function(){ tube("M-.5 2L-1.3 2.35L-.85 2.9L-1.1 " + (FEET - 0.1), back, big ? 0.42 : 0.3); plate("M-1.5 " + FEET + "L-1.2 3.2L-.7 " + FEET + "Z", bone, { w:0.05 }); });
+    plate("M-1.05 .7C-1.4 1.4-1 2.3-.5 2.6L.5 2.6C1 2.3 1.4 1.4 1.05 .7Z", hide, { w:0.16 });
+    for(i = 0; i < 4; i++) ink("M-" + (0.7 - i * 0.1) + " " + (1.05 + i * 0.4) + "C-.3 " + (1.24 + i * 0.4) + " .3 " + (1.24 + i * 0.4) + " " + (0.7 - i * 0.1) + " " + (1.05 + i * 0.4), "rgba(40,18,52,.65)", 0.09);
+    mirror(function(){ plate("M-1.65 1.6C-1.7 .9-1.4 .55-.85 .6L-.9 1.45Z", back, { w:0.12 }); if(big || k === "lurker") plate("M-1.6 .9L-2-.1L-1.2 .66Z", bone, { w:0.05 }); });
+    if(k === "spiner" || k === "reaver"){ tube("M1.1 1.4L1.5 1.9L.6 2", hide, 0.3); tube("M-1.1 1.4L-1.2 2L0 2.05", hide, 0.3); tube("M-.5 2.15L1.9 1.8", bone, 0.32); ball(0.4, 2.02, 0.3, "#9DBB3E", { w:0.07 }); ball(1.95, 1.78, 0.16, "#2A1236", { w:0.04 }); }
+    else if(k === "spewer") mirror(function(){ tube("M-1.1 1.4L-1.6 2L-1.3 2.5", hide, 0.28); }); else mirror(function(){ tube("M-1 1.7L-1.55 1.95L-1.4 2.4", hide, 0.24); for(i = 0; i < 2; i++) plate("M" + (-1.55 + i * 0.2) + " 2.36l.16 0l-.1 .34Z", bone, { w:0.02, line:0.02 }); });
+  }
+  function bones(k){
+    var metal = "#A7B3B8", deep = "#59656D", rich = k === "khet" || k === "glaive", plateC = rich ? "#D2AA44" : metal, i;
+    if(k === "khet") plate("M-1.2 .7C-1.7 1.8-1.8 2.7-1.6 3.4L1.6 3.4C1.8 2.7 1.7 1.8 1.2 .7Z", "#1E4A3C", { w:0.16 });
+    mirror(function(){ tube("M-.4 2.35L-.62 2.95", metal, 0.24); tube("M-.62 2.95L-.55 3.35", metal, 0.22); ball(-0.62, 2.92, 0.17, deep, { w:0.05 }); plate("M-1 3.28L-.32 3.28L-.24 " + FEET + "L-1.12 " + FEET + "Z", metal, { w:0.06 }); });
+    tube("M0 .7L0 2.3", deep, 0.26); for(i = 0; i < 3; i++) mirror(function(){ tube("M0 " + (1 + i * 0.36) + "C-.5 " + (0.92 + i * 0.36) + "-.78 " + (1.04 + i * 0.36) + "-.78 " + (1.26 + i * 0.32), metal, 0.17); });
+    glow(0, 1.4, 1, "#4DFF88", 0.6); plate("M-.66 2.08L.66 2.08L.4 2.62L0 2.8L-.4 2.62Z", plateC, { w:0.08 });
+    if(k === "flenser" || k === "annihil"){ mirror(function(){ tube("M-1.2 1L-1.62 1.7L-1.4 2.3", metal, 0.22); for(i = 0; i < 3; i++) plate("M" + (-1.62 + i * 0.16) + " 2.24l.12 0l" + (-0.06 - i * 0.05) + " .74Z", "#C9D3D8", { w:0.02, line:0.025 }); }); }
+    else { tube("M1.2 1L1.45 1.7L.95 2.05", metal, 0.22); tube("M-1.2 1L-1.4 1.8L-.45 2.1", metal, 0.22); var keep = held; arms(k, rich ? function(){ G.translate(1.4, 2); G.rotate(0.22); G.scale(0.86, 0.86); } : keep); if(rich) tube("M1.2 1L1.42 1.95", metal, 0.22); hand(rich ? 1.42 : 0.95, 2.05, metal); if(!rich) hand(-0.4, 2.12, metal); }
+    mirror(function(){ plate("M-1.62 1.42C-1.7 .86-1.4 .55-.6 .66L-.6 .92C-1 1-1.1 1.2-1.15 1.42Z", plateC, { w:0.09, hi:0.5 }); });
+  }
+  function robed(k){
+    var c = k === "zealot" ? "#641C16" : "#4C4036", i;
+    plate("M-1 .7C-1.4 1.9-1.5 2.9-1.45 " + FEET + "L1.45 " + FEET + "C1.5 2.9 1.4 1.9 1 .7Z", c, { w:0.18 }); ink("M-.5 1.4C-.7 2.2-.6 2.9-.7 3.4M.5 1.4C.7 2.2 .6 2.9 .7 3.4M0 2.5L0 3.4", "rgba(0,0,0,.45)", 0.08);
+    plate("M-1.06 2.05L1.06 2.05L1.1 2.3L-1.1 2.3Z", "#8A6A3A", { w:0.04 });
+    if(k === "zealot"){ tube("M1 1.2L1.6 1.95", c, 0.42); arms(k, held); hand(1.62, 2, "#A98468"); tube("M-1 1.2L-1.5 2", c, 0.42); hand(-1.52, 2.12, "#A98468"); }
+    else { tube("M1 1.2L1.35 1.95L1 2.1", c, 0.42); tube("M-1 1.2L-1.3 2L-.5 2.15", c, 0.42); arms(k, held); hand(1, 2.12, "#8A6A54"); hand(-0.38, 2.2, "#8A6A54"); }
+  }
+  // the ones who are all there already: they only need lifting to stand on the ground
+  var WHOLE = { sentry:2.35, gnash:2.35, skitter:2.2, mite:2.4, worm:1.3, phantom:1.2 };
+  function whole(kind, look){
+    var f = KINDS[kind].f;
+    if(WHOLE[kind]){ G.save(); G.translate(0, WHOLE[kind]); if(kind === "gnash" || kind === "sentry") G.scale(1.25, 1.25); else G.scale(1.35, 1.35); figure(kind, look); G.restore(); return; }
+    if(kind === "ancient" || kind === "hulk" || kind === "kan") hulking(kind);
+    else if(kind === "cultist" || kind === "zealot") robed(kind);
+    else if(!f || f === "sworn") armoured(kind, look);
+    else ({ grukk:brute, skarn:beast, husks:bones })[f](kind);
+    figure(kind, look);
+  }
+
+  var MINIS = {}, PORTRAITS = {};
   function dpr(){ return Math.min(window.devicePixelRatio || 1, 3); }
-  function sprite(kind, look, r){
-    r *= 1.08;
-    var k = dpr(), key = kind + "|" + r.toFixed(1) + (look ? look.stripe + look.lens + !!look.scar : "");
-    if(SPRITES[key]) return SPRITES[key];
-    var s = Math.ceil(r * 4), f = KINDS[kind].f || "p", w = Math.ceil(s * k), cv;
+  function tall(kind){ var k = KINDS[kind]; return k.boss ? 1.36 : k.big || kind === "iron" ? 1.18 : kind === "snik" ? 0.8 : kind === "skitter" || kind === "mite" ? 0.72 : 1; }
+  // drawn half as big again as it is shown, so that zooming in stays sharp; w and h are what it is on the board, and it stands at w/2, h - foot
+  function mini(kind, look, T){
+    look = look || { stripe:TRIM, lens:"#5CE07A" };
+    var key = kind + "|" + T + look.stripe + look.lens + !!look.scar;
+    if(MINIS[key]) return MINIS[key];
+    var U = T * 0.245 * tall(kind), k = Math.min(dpr() * 1.35, 3.6), w = U * 6.2, h = U * 6.1, foot = U * 0.35, px = Math.ceil(Math.max(w, h) * k), f = KINDS[kind].f || "p";
     HAND = mulberry(kind.length * 77 + kind.charCodeAt(0));
-    cv = studio(w, r * k, w / 2, w / 2, false, function(){ figure(kind, look); });
-    var rim = rimmed(cv, SKY[f][3], Math.max(1, r * k * 0.06)), c = cv.getContext("2d");
-    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-atop"; c.globalAlpha = 0.7; c.drawImage(rim, 0, 0);
-    cv._s = w / k;
-    return (SPRITES[key] = cv);
+    var cv = studio(px, U * k, w * k / 2, (h - foot - FEET * U) * k, true, function(){ whole(kind, look); });
+    var rim = rimmed(cv, SKY[f][3], Math.max(1, U * k * 0.07)), c = cv.getContext("2d");
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-atop"; c.globalAlpha = 0.6; c.drawImage(rim, 0, 0);
+    // and the same in plain white, for the moment it is hit
+    var wh = document.createElement("canvas"); wh.width = wh.height = px; var q = wh.getContext("2d"); q.drawImage(cv, 0, 0); q.globalCompositeOperation = "source-in"; q.fillStyle = "#fff"; q.fillRect(0, 0, px, px);
+    return (MINIS[key] = { cv:cv, white:wh, s:px / k, w:w, h:h, foot:foot, top:U * (FEET + 1.1) });
   }
 
   function portrait(cv, px, who, dead){
@@ -1730,46 +1841,172 @@
      THE BOARD
      --------------------------------------------------------------------- */
   var LANDS = {
-    grukk:{ a:"#1A1E1D", b:"#171B1A", side:"#3C3730", top:"#6A6155", edge:"#857A6A", home:"rgba(79,120,150,.13)" },
-    skarn:{ a:"#1D1922", b:"#1A161E", side:"#3B2F40", top:"#665470", edge:"#80698B", home:"rgba(79,120,170,.13)" },
-    husks:{ a:"#121C1B", b:"#101918", side:"#1E312E", top:"#3A5650", edge:"#52766E", home:"rgba(79,130,150,.13)" },
-    sworn:{ a:"#1C1B21", b:"#19181D", side:"#33323B", top:"#5D5B69", edge:"#777485", home:"rgba(79,110,160,.14)" }
+    grukk:{ a:"#2A302C", warm:"rgba(120,96,60,.16)", side:"#3C3730", top:"#6A6155", edge:"#857A6A", home:"rgba(79,120,150,.13)" },
+    skarn:{ a:"#2B2533", warm:"rgba(130,80,150,.16)", side:"#3B2F40", top:"#665470", edge:"#80698B", home:"rgba(79,120,170,.13)" },
+    husks:{ a:"#1D2B29", warm:"rgba(70,130,110,.16)", side:"#1E312E", top:"#3A5650", edge:"#52766E", home:"rgba(79,130,150,.13)" },
+    sworn:{ a:"#2A2830", warm:"rgba(140,70,60,.15)", side:"#33323B", top:"#5D5B69", edge:"#777485", home:"rgba(79,110,160,.14)" }
   };
   var SIDE = { grukk:["#26331A", "#5C8433"], skarn:["#2C1F35", "#8B5BA3"], husks:["#1A2B26", "#5FA88A"], sworn:["#331C1A", "#A8443A"] };
 
+  /* The board is far bigger than the screen, so there is a camera. It looks
+     at a place on the ground (x, y, in board pixels) from a height (z). A
+     finger drags it, two pinch it, and it goes to wherever something is
+     about to happen, unless a finger is on it at the time. */
+  var cam = { x:0, y:0, z:1, w:0, h:0 }, goal = null, glideId = 0, fingers = {}, wide = false;
+  function lowest(){ return Math.min(cam.w / (COLS * T), cam.h / (ROWS * T)); }
+  function keepIn(c){
+    var vw = cam.w / c.z, vh = cam.h / c.z, W = COLS * T, H = ROWS * T;
+    c.x = vw >= W ? (W - vw) / 2 : Math.max(0, Math.min(W - vw, c.x));
+    c.y = vh >= H ? (H - vh) / 2 : Math.max(0, Math.min(H - vh, c.y));
+    return c;
+  }
+  function glide(x, y, z, ms, ease){
+    var a = { x:cam.x, y:cam.y, z:cam.z }, to = keepIn({ x:x, y:y, z:z }), id = ++glideId;
+    if(CALM || Math.abs(a.x - to.x) + Math.abs(a.y - to.y) < 1 && a.z === to.z){ cam.x = to.x; cam.y = to.y; cam.z = to.z; goal = null; draw(); return; }
+    goal = to;
+    tween(ms, function(p){ if(id !== glideId) return; var e = (ease || smooth)(p); cam.x = a.x + (to.x - a.x) * e; cam.y = a.y + (to.y - a.y) * e; cam.z = a.z + (to.z - a.z) * e; }, function(){ if(id === glideId) goal = null; });
+  }
+  /* Moves only as far as it must for these to be comfortably in view. The
+     list is in order of importance: what does not fit is left off the end. */
+  function focus(list){
+    if(!canvas || !cam.w || Object.keys(fingers).length) return;
+    var g = goal || cam, pad = T * 0.9, vw = cam.w / g.z, vh = cam.h / g.z, box = null;
+    list.forEach(function(p){
+      var X = p.x * T, Y = p.y * T, n = box ? { a:Math.min(box.a, X), b:Math.max(box.b, X + T), c:Math.min(box.c, Y - T * 0.5), d:Math.max(box.d, Y + T) } : { a:X, b:X + T, c:Y - T * 0.5, d:Y + T };
+      if(!box || n.b - n.a + pad * 2 <= vw && n.d - n.c + pad * 2 <= vh) box = n;
+    });
+    function fit(lo, hi, pos, view){ return lo - pad < pos ? lo - pad : hi + pad > pos + view ? hi + pad - view : pos; }
+    var to = keepIn({ x:fit(box.a, box.b, g.x, vw), y:fit(box.c, box.d, g.y, vh), z:g.z });
+    if(Math.abs(to.x - g.x) + Math.abs(to.y - g.y) > 2) glide(to.x, to.y, g.z, P(520));
+  }
+  // keeps up with somebody on the move, gently, once they near the edge
+  function follow(v){
+    if(goal || Object.keys(fingers).length) return;
+    var X = cx(v.x), Y = cx(v.y), m = T * 1.6, vw = cam.w / cam.z, vh = cam.h / cam.z;
+    var dx = X - m < cam.x ? X - m - cam.x : X + m > cam.x + vw ? X + m - cam.x - vw : 0, dy = Y - m < cam.y ? Y - m - cam.y : Y + m > cam.y + vh ? Y + m - cam.y - vh : 0;
+    cam.x += dx * 0.14; cam.y += dy * 0.14; keepIn(cam);
+  }
+  function overview(on){
+    wide = on;
+    var z = on ? lowest() : 1, who = sel || acting || alive(b, "p").filter(function(u){ return !u.done; })[0] || { x:COLS / 2, y:ROWS - 3 };
+    glide(on ? 0 : cx(who.x) - cam.w / 2, on ? 0 : cx(who.y) - cam.h / 2, z, 360);
+    el("whole").setAttribute("aria-pressed", String(on));
+  }
   function size(){
-    var app = el("app"), others = 0;
+    var app = el("app"), others = 0, first = !cam.w, mid = { x:cam.x + cam.w / cam.z / 2, y:cam.y + cam.h / cam.z / 2 }, was = T;
     canvas.style.height = "0px";
     ["stats", "unitbar", "acts"].forEach(function(i){ others += el(i).offsetHeight; });
-    var room = app.clientHeight - others - 88 - 8 * 4;
-    T = Math.max(24, Math.floor(Math.min(app.clientWidth / COLS, room / ROWS)));
-    var k = Math.min(window.devicePixelRatio || 1, 3);
-    canvas.width = COLS * T * k; canvas.height = ROWS * T * k;
-    canvas.style.width = COLS * T + "px"; canvas.style.height = ROWS * T + "px";
-    ctx.setTransform(k, 0, 0, k, 0, 0);
+    cam.w = app.clientWidth; cam.h = Math.max(260, Math.floor(app.clientHeight - others - 92 - 8 * 4));
+    T = Math.max(36, Math.min(48, Math.round(cam.w / 10)));
+    var k = dpr();
+    canvas.width = Math.round(cam.w * k); canvas.height = Math.round(cam.h * k);
+    canvas.style.width = cam.w + "px"; canvas.style.height = cam.h + "px";
+    if(first){ cam.z = 1; cam.x = (COLS * T - cam.w) / 2; cam.y = ROWS * T; }
+    else { cam.z = wide ? lowest() : Math.max(lowest(), cam.z); cam.x = mid.x * T / was - cam.w / cam.z / 2; cam.y = mid.y * T / was - cam.h / cam.z / 2; }
+    goal = null; glideId++; keepIn(cam);
     paintLand();
   }
+  function handle(cv){
+    var moved = 0, last = null, speed = { x:0, y:0 }, pinch = null;
+    function list(){ return Object.keys(fingers).map(function(k){ return fingers[k]; }); }
+    function spot(e){ var r = cv.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; }
+    function begin(){
+      var f = list(); last = null; pinch = null;
+      if(f.length === 1) last = { x:f[0].x, y:f[0].y, t:performance.now() };
+      if(f.length === 2){ var m = { x:(f[0].x + f[1].x) / 2, y:(f[0].y + f[1].y) / 2 }; pinch = { d:Math.max(20, Math.hypot(f[0].x - f[1].x, f[0].y - f[1].y)), z:cam.z, x:cam.x + m.x / cam.z, y:cam.y + m.y / cam.z }; moved = 99; }
+    }
+    function zoomed(){ wide = cam.z <= lowest() * 1.02; el("whole").setAttribute("aria-pressed", String(wide)); }
+    cv.addEventListener("pointerdown", function(e){
+      if(!list().length){ moved = 0; speed.x = speed.y = 0; }
+      try{ cv.setPointerCapture(e.pointerId); }catch(x){}
+      fingers[e.pointerId] = spot(e); begin();
+    });
+    cv.addEventListener("pointermove", function(e){
+      if(!fingers[e.pointerId]) return;
+      var q = spot(e), o = fingers[e.pointerId]; fingers[e.pointerId] = q;
+      var f = list();
+      if(pinch && f.length === 2){
+        var m = { x:(f[0].x + f[1].x) / 2, y:(f[0].y + f[1].y) / 2 };
+        glideId++; goal = null;
+        cam.z = Math.max(lowest(), Math.min(1.6, pinch.z * Math.hypot(f[0].x - f[1].x, f[0].y - f[1].y) / pinch.d));
+        cam.x = pinch.x - m.x / cam.z; cam.y = pinch.y - m.y / cam.z; keepIn(cam); zoomed(); redraw(); return;
+      }
+      if(!last) return;
+      moved += Math.hypot(q.x - o.x, q.y - o.y);
+      if(moved < 9) return;
+      var now = performance.now(), dt = Math.max(1, now - last.t), dx = (q.x - last.x) / cam.z, dy = (q.y - last.y) / cam.z;
+      glideId++; goal = null;
+      cam.x -= dx; cam.y -= dy; keepIn(cam);
+      speed.x = speed.x * 0.6 - dx / dt * 0.4; speed.y = speed.y * 0.6 - dy / dt * 0.4;
+      last = { x:q.x, y:q.y, t:now }; redraw();
+    });
+    function lift(e){
+      if(!fingers[e.pointerId]) return;
+      var one = list().length === 1; delete fingers[e.pointerId];
+      if(one && e.type === "pointerup"){
+        if(moved < 9){ var q = spot(e); touch(cam.x + q.x / cam.z, cam.y + q.y / cam.z); }
+        else if(last && performance.now() - last.t < 60 && Math.hypot(speed.x, speed.y) > 0.15) glide(cam.x + speed.x * 260, cam.y + speed.y * 260, cam.z, 620, out);
+      }
+      begin();
+    }
+    ["pointerup", "pointercancel"].forEach(function(n){ cv.addEventListener(n, lift); });
+    cv.addEventListener("wheel", function(e){
+      e.preventDefault(); var q = spot(e), wx = cam.x + q.x / cam.z, wy = cam.y + q.y / cam.z;
+      glideId++; goal = null; cam.z = Math.max(lowest(), Math.min(1.6, cam.z * Math.exp(-e.deltaY * 0.0015))); cam.x = wx - q.x / cam.z; cam.y = wy - q.y / cam.z; keepIn(cam); zoomed(); redraw();
+    }, { passive:false });
+  }
+  var due = false;
+  function redraw(){ if(ticking || due) return; due = true; requestAnimationFrame(function(){ due = false; draw(); }); }
+  /* A figure stands taller than its tile, so a touch on its head lands on
+     the tile behind. If that tile means nothing, he is who was meant. */
+  function touch(X, Y){
+    var x = Math.floor(X / T), y = Math.floor(Y / T);
+    if(x < 0 || y < 0 || x >= COLS || y >= ROWS) return;
+    if(b && !busy && !unitAt(b, x, y) && Y / T - y > 0.3 && unitAt(b, x, y + 1)){
+      var free = b.phase === "deploy" ? sel && deployZone(b, sel).some(function(p){ return p.x === x && p.y === y; })
+        : aim && aim.kind === "abil" ? aim.list.some(function(p){ return p.x === x && p.y === y; })
+        : sel && !sel.done && (drumShot(b, sel, x, y) || !sel.moved && lands(reach(b, sel, moveOf(b, sel)), idx(x, y)));
+      if(!free) y++;
+    }
+    tap(x, y);
+  }
+
   // the ground never moves, so it is painted once and again only when a wall comes down
   function paintLand(){
     var k = Math.min(window.devicePixelRatio || 1, 3), L = LANDS[b.m.f], r = mulberry(b.m.seed + 1), x, y;
     land = document.createElement("canvas"); land.width = COLS * T * k; land.height = ROWS * T * k;
     var c = land.getContext("2d"); c.scale(k, k);
-    for(y = 0; y < ROWS; y++) for(x = 0; x < COLS; x++){
-      c.fillStyle = (x + y) % 2 ? L.a : L.b; c.fillRect(x * T, y * T, T, T);
-      if(y >= ROWS - 2){ c.fillStyle = L.home; c.fillRect(x * T, y * T, T, T); }
-      for(var i = 0; i < 3; i++){ c.fillStyle = r() < 0.5 ? "rgba(255,255,255,.035)" : "rgba(0,0,0,.2)"; var s = 1 + r() * 2.5; c.fillRect(x * T + r() * (T - 3), y * T + r() * (T - 3), s, s); }
+    c.fillStyle = L.a; c.fillRect(0, 0, COLS * T, ROWS * T);
+    // big soft patches first, so that it is ground and not a chessboard
+    for(var n = 0; n < 60; n++){
+      var px = r() * COLS * T, py = r() * ROWS * T, pr = T * (0.8 + r() * 2.2), g = c.createRadialGradient(px, py, 0, px, py, pr);
+      g.addColorStop(0, r() < 0.5 ? L.warm : "rgba(0,0,0,.2)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(px - pr, py - pr, pr * 2, pr * 2);
     }
+    for(y = 0; y < ROWS; y++) for(x = 0; x < COLS; x++){
+      if((x + y) % 2){ c.fillStyle = "rgba(0,0,0,.1)"; c.fillRect(x * T, y * T, T, T); }
+      if(y >= ROWS - HOME){ c.fillStyle = L.home; c.fillRect(x * T, y * T, T, T); }
+      for(var i = 0; i < 5; i++){ c.fillStyle = r() < 0.5 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.24)"; var s = 1 + r() * 2.6; c.fillRect(x * T + r() * (T - 3), y * T + r() * (T - 3), s, s * 0.7); }
+      if(r() < 0.09){ var gx = x * T + r() * T * 0.6, gy = y * T + T * (0.3 + r() * 0.4); line(c, "rgba(0,0,0,.3)", 1.2, [[gx, gy], [gx + T * 0.2, gy + T * 0.08], [gx + T * 0.32, gy - T * 0.05]]); }
+    }
+    function wall(x, y){ return inside(x, y) && b.tiles[idx(x, y)] === 1; }
     for(y = 0; y < ROWS; y++) for(x = 0; x < COLS; x++){
       var t = b.tiles[idx(x, y)], X = x * T, Y = y * T;
       if(!t) continue;
-      c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(X + T * 0.55, Y + T * 0.86, T * 0.5, T * 0.16, 0, 0, TAU); c.fill();
+      if(!wall(x, y + 1)){ c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(X + T * 0.55, Y + T * 0.88, T * 0.54, T * 0.17, 0, 0, TAU); c.fill(); }
       if(t === 1){
-        c.fillStyle = L.side; c.fillRect(X + 1, Y + T * 0.2, T - 2, T * 0.76);
-        c.fillStyle = L.top; c.fillRect(X + 1, Y + 1, T - 2, T * 0.56);
-        c.fillStyle = L.edge; c.fillRect(X + 1, Y + 1, T - 2, 2);
-        line(c, "rgba(0,0,0,.28)", 1, [[X + T * 0.5, Y + T * 0.58], [X + T * 0.5, Y + T * 0.76]]); line(c, "rgba(0,0,0,.28)", 1, [[X + 2, Y + T * 0.76], [X + T - 2, Y + T * 0.76]]);
-        if(b.m.f === "husks") line(c, "rgba(92,255,143,.4)", 1.4, [[X + T * 0.3, Y + T * 0.3], [X + T * 0.5, Y + T * 0.3], [X + T * 0.5, Y + T * 0.45], [X + T * 0.7, Y + T * 0.45]]);
-        if(b.m.f === "sworn") line(c, "rgba(201,178,107,.4)", 1.4, [[X + T * 0.5, Y + T * 0.14], [X + T * 0.5, Y + T * 0.48]]);
+        // a length of wall runs on into the next, and is broken off at the end
+        var le = wall(x - 1, y) ? 0 : 1.5, ri = wall(x + 1, y) ? 0 : 1.5, up = wall(x, y - 1), dn = wall(x, y + 1), W = T - le - ri, face = dn ? T : T * 0.54, jag = r() * T * 0.1;
+        if(!dn){
+          var sg = c.createLinearGradient(0, Y + T * 0.5, 0, Y + T * 0.96); sg.addColorStop(0, L.side); sg.addColorStop(1, mixed(L.side, "#000000", 0.45)); c.fillStyle = sg; c.fillRect(X + le, Y + T * 0.3, W, T * 0.66);
+          line(c, "rgba(0,0,0,.3)", 1, [[X + le, Y + T * 0.75], [X + T - ri, Y + T * 0.75]]); line(c, "rgba(0,0,0,.3)", 1, [[X + T * 0.34, Y + T * 0.55], [X + T * 0.34, Y + T * 0.75]]); line(c, "rgba(0,0,0,.3)", 1, [[X + T * 0.7, Y + T * 0.75], [X + T * 0.7, Y + T * 0.95]]);
+        }
+        c.fillStyle = L.top; c.fillRect(X + le, Y + (up ? 0 : 1 + jag), W, face - (up ? 0 : 1 + jag));
+        if(!up){ c.fillStyle = L.edge; c.fillRect(X + le, Y + 1 + jag, W, 2); }
+        if(!dn){ c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(X + le, Y + face - 1.5, W, 1.5); }
+        for(var m = 0; m < 4; m++){ c.fillStyle = r() < 0.5 ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.18)"; c.fillRect(X + le + r() * (W - 6), Y + jag + 3 + r() * (face - jag - 8), 2 + r() * 5, 1.5 + r() * 2); }
+        if(!dn) for(m = 0; m < 3; m++) if(r() < 0.6){ var rb = 1.5 + r() * 2.5; c.fillStyle = L.side; c.fillRect(X + r() * T, Y + T * 0.94 + r() * T * 0.1, rb * 1.4, rb); }
+        if(b.m.f === "husks" && (x + y) % 2) line(c, "rgba(92,255,143,.4)", 1.4, [[X + T * 0.3, Y + T * 0.22], [X + T * 0.5, Y + T * 0.22], [X + T * 0.5, Y + T * 0.4], [X + T * 0.7, Y + T * 0.4]]);
+        if(b.m.f === "sworn" && (x + y) % 2) line(c, "rgba(201,178,107,.4)", 1.4, [[X + T * 0.5, Y + T * 0.14], [X + T * 0.5, Y + T * 0.46]]);
       } else if(t === 2){
         var q = T * 0.17;
         c.fillStyle = "#4C3722"; c.fillRect(X + q, Y + T * 0.34, T - 2 * q, T * 0.5);
@@ -1785,7 +2022,7 @@
   }
   function cx(x){ return x * T + T / 2; }
   function shownW(u){ return dispW[u.id] !== undefined ? dispW[u.id] : u.w; }
-  function at(u){ var v = vis[u.id]; return { x:cx(v && v.x !== undefined ? v.x : u.x), y:cx(v && v.y !== undefined ? v.y : u.y), lift:v && v.lift || 0, a:v && v.a !== undefined ? v.a : 1, s:v && v.s !== undefined ? v.s : 1 }; }
+  function at(u){ var v = vis[u.id]; return { x:cx(v && v.x !== undefined ? v.x : u.x), y:cx(v && v.y !== undefined ? v.y : u.y), lift:v && v.lift || 0, a:v && v.a !== undefined ? v.a : 1, s:v && v.s !== undefined ? v.s : 1, tilt:v && v.tilt || 0 }; }
   function tile(x, y, fill, stroke, dash){
     if(fill){ ctx.fillStyle = fill; ctx.fillRect(x * T + 2, y * T + 2, T - 4, T - 4); }
     if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.setLineDash(dash || []); ctx.strokeRect(x * T + 2, y * T + 2, T - 4, T - 4); ctx.setLineDash([]); }
@@ -1793,7 +2030,9 @@
 
   function draw(){
     if(!ctx || !b || !land) return;
-    ctx.save();
+    var k0 = dpr();
+    ctx.setTransform(k0, 0, 0, k0, 0, 0); ctx.fillStyle = "#10161C"; ctx.fillRect(0, 0, cam.w, cam.h);
+    ctx.save(); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
     if(shake.p) ctx.translate(Math.sin(shake.p * 40) * shake.p * 4, Math.cos(shake.p * 33) * shake.p * 3);
     ctx.drawImage(land, 0, 0, COLS * T, ROWS * T);
     Object.keys(b.fire).forEach(function(k){
@@ -1802,7 +2041,7 @@
       ctx.fillStyle = "rgba(245,120,50,.22)"; ctx.fillRect(X, Y, T, T);
       for(var i = 0; i < 3; i++){ var w = T * 0.13, fx0 = X + T * (0.22 + i * 0.28), tall = T * (0.42 + 0.14 * Math.sin(t + i * 2)); shape(ctx, i % 2 ? "#FFC65C" : "#F5834A", [[fx0 - w, Y + T * 0.9], [fx0 + w, Y + T * 0.9], [fx0, Y + T * 0.9 - tall]]); }
     });
-    if(b.type === "rescue" && b.captive){ ctx.strokeStyle = "rgba(79,168,139,.7)"; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(0, (ROWS - 2) * T); ctx.lineTo(COLS * T, (ROWS - 2) * T); ctx.stroke(); ctx.setLineDash([]); }
+    if(b.type === "rescue" && b.captive){ ctx.strokeStyle = "rgba(79,168,139,.7)"; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(0, (ROWS - HOME) * T); ctx.lineTo(COLS * T, (ROWS - HOME) * T); ctx.stroke(); ctx.setLineDash([]); }
     (b.objs || []).forEach(function(o){
       var c = b.type === "sabot" ? (o.set ? "#4FA88B" : "#E0A458") : { p:"#4FA88B", e:"#E0574A" }[controls(b, o)] || "#E0A458";
       ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.globalAlpha = 0.65; ctx.strokeRect(o.x * T - T + 3, o.y * T - T + 3, T * 3 - 6, T * 3 - 6); ctx.globalAlpha = 1;
@@ -1826,7 +2065,7 @@
     if(aim && aim.kind === "move"){
       ctx.strokeStyle = "rgba(79,168,139,.9)"; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]); ctx.lineJoin = "round";
       ctx.beginPath(); aim.path.forEach(function(p, i){ ctx[i ? "lineTo" : "moveTo"](cx(p.x), cx(p.y)); }); ctx.stroke(); ctx.setLineDash([]);
-      ctx.globalAlpha = 0.5; stamp(sel, cx(aim.x), cx(aim.y), 1); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.5; stamp(sel, cx(aim.x), cx(aim.y) + T * STAND, 1); ctx.globalAlpha = 1;
     }
     var mark = aim && (aim.kind === "target" ? aim.t : aim.kind === "abil" && aim.t) || peek;
     if(mark){
@@ -1838,39 +2077,66 @@
     b.units.forEach(function(u){
       if(shownW(u) > 0 || !(u.side === "p" && !KINDS[u.kind].machine || KINDS[u.kind].f === "husks" && u.kind !== "mite") || unitAt(b, u.x, u.y)) return;
       var v = vis[u.id]; if(v && v.dying) return;
-      ctx.save(); ctx.globalAlpha = 0.38; ctx.translate(cx(u.x), cx(u.y) + T * 0.1); ctx.rotate(1.3); var s = sprite(u.kind, u.look, T * 0.26); ctx.drawImage(s, -s._s / 2, -s._s / 2, s._s, s._s); ctx.restore();
+      ctx.save(); ctx.globalAlpha = 0.45; ctx.translate(cx(u.x) + T * 0.42, cx(u.y) + T * 0.2); ctx.rotate(-1.45); ctx.scale(0.8, 0.8); var s = mini(u.kind, u.look, T); ctx.drawImage(s.cv, -s.w / 2, -(s.h - s.foot), s.s, s.s); ctx.restore();
     });
-    b.units.filter(function(u){ return shownW(u) > 0 || vis[u.id] && vis[u.id].dying; }).sort(function(p, q){ return at(p).y - at(q).y; }).forEach(drawUnit);
+    b.units.filter(function(u){ return shownW(u) > 0 || vis[u.id] && vis[u.id].dying; }).sort(function(p, q){ return at(p).y - at(q).y; }).map(function(u){ drawBase(u); return u; }).map(function(u){ drawUnit(u); return u; }).forEach(drawMarks);
     fx.forEach(function(f){ if(f.over && f.p !== undefined){ ctx.save(); f.fn(f.p); ctx.restore(); } });
     ctx.restore();
+    // whoever is out of sight, at the edge nearest them
+    b.units.forEach(function(u){
+      if(u.w <= 0 || vis[u.id]) return;
+      var X = (cx(u.x) - cam.x) * cam.z, Y = (cx(u.y) - cam.y) * cam.z;
+      if(X > -4 && Y > -4 && X < cam.w + 4 && Y < cam.h + 4) return;
+      var ex = Math.max(7, Math.min(cam.w - 7, X)), ey = Math.max(7, Math.min(cam.h - 7, Y)), a = Math.atan2(Y - ey, X - ex);
+      ctx.save(); ctx.translate(ex, ey); ctx.rotate(a); ctx.globalAlpha = u.side === "p" && u.done ? 0.45 : 0.9;
+      shape(ctx, "#0E1318", [[7, 0], [-5, -7], [-5, 7]]); shape(ctx, u.side === "p" ? "#5CC79F" : "#E0574A", [[5, 0], [-3.5, -4.8], [-3.5, 4.8]]); ctx.restore();
+    });
   }
-  function stamp(u, x, y, s){
-    var k = KINDS[u.kind], r = T * (k.boss ? 0.36 : k.big ? 0.33 : 0.29), sp = sprite(u.kind, u.look, r), n = sp._s * s;
-    ctx.drawImage(sp, x - n / 2, y + T * 0.03 - n / 2, n, n);
+  // y is where the feet are
+  var facing = {};
+  function face(u, t){ if(t.x !== u.x) facing[u.id] = t.x > u.x ? 1 : -1; }
+  function stamp(u, x, y, s, tilt, white){
+    var m = mini(u.kind, u.look, T);
+    ctx.save(); ctx.translate(x, y); if(tilt) ctx.rotate(tilt); ctx.scale((facing[u.id] || 1) * s, s);
+    ctx.drawImage(white ? m.white : m.cv, -m.w / 2, -(m.h - m.foot), m.s, m.s); ctx.restore();
+  }
+  var STAND = 0.32;
+  function dimmed(u){ return u.done && !busy && b.phase !== "deploy" && !u.captive ? 0.55 : 1; }
+  function broad(u){ var k = KINDS[u.kind]; return T * (k.boss ? 0.52 : k.big || u.kind === "iron" ? 0.46 : 0.4); }
+  function drawBase(u){
+    var k = KINDS[u.kind], v = at(u), p = u.side === "p", R = broad(u) * v.s, y = v.y + T * STAND, side = SIDE[k.f], on = sel === u ? "#FFFFFF" : acting === u ? "#FFC65C" : "";
+    ctx.globalAlpha = v.a * dimmed(u);
+    disc(ctx, "rgba(0,0,0,.42)", v.x + 1.5, y + 2.5, R * 1.1 * (1 - v.lift / T * 0.25), R * 0.5);
+    ctx.fillStyle = p ? "rgba(38,62,92,.85)" : side[0]; ctx.beginPath(); ctx.ellipse(v.x, y, R, R * 0.44, 0, 0, TAU); ctx.fill();
+    ctx.lineWidth = on ? 2.6 : 1.6; ctx.strokeStyle = on || (p ? (u.captive ? "#8A959F" : TRIM) : side[1]); ctx.stroke();
+    ctx.lineWidth = 2.2;
+    function ring(col, dash){ ctx.strokeStyle = col; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.ellipse(v.x, y, R + 4, R * 0.44 + 3.5, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+    if(b.ow[u.id]) ring("#E0A458", [7, 4]);
+    if(u.wall === b.round) ring("#7AA8E0");
+    if(u.held) ring("#9FD0FF", [3, 3]);
+    ctx.globalAlpha = 1;
   }
   function drawUnit(u){
-    var k = KINDS[u.kind], v = at(u), p = u.side === "p", w = shownW(u), R = T * (k.boss ? 0.5 : 0.45) * v.s, y = v.y - v.lift, side = SIDE[k.f];
-    ctx.globalAlpha = v.a * (u.done && !busy && b.phase !== "deploy" && !u.captive ? 0.6 : 1);
-    disc(ctx, "rgba(0,0,0,.4)", v.x, v.y + T * 0.36, R * 0.95 * (1 - v.lift / T * 0.3), R * 0.36);
-    disc(ctx, p ? "#1A2738" : side[0], v.x, y, R);
-    ctx.lineWidth = sel === u || acting === u ? 2.6 : 1.5;
-    ctx.strokeStyle = sel === u ? "#FFFFFF" : acting === u ? "#E0A458" : p ? (u.captive ? "#8A959F" : TRIM) : side[1];
-    ctx.beginPath(); ctx.arc(v.x, y, R, 0, TAU); ctx.stroke();
-    stamp(u, v.x, y, v.s);
-    if(v.white){ ctx.globalAlpha = v.white; disc(ctx, "#fff", v.x, y, R); ctx.globalAlpha = 1; }
-    var fl = vis[u.id] && vis[u.id].flash; if(fl){ ctx.globalAlpha = fl * 0.7; disc(ctx, "#FFFFFF", v.x, y, R); ctx.globalAlpha = v.a; }
+    var v = at(u), y = v.y + T * STAND - v.lift, fl = vis[u.id] && vis[u.id].flash;
+    ctx.globalAlpha = v.a * dimmed(u);
+    stamp(u, v.x, y, v.s, v.tilt);
+    if(fl){ ctx.globalAlpha = fl * 0.75 * v.a; stamp(u, v.x, y, v.s, v.tilt, true); }
+    ctx.globalAlpha = 1;
+  }
+  // wounds and warnings go on last, so nobody's head is ever in front of them
+  function drawMarks(u){
+    var v = at(u), p = u.side === "p", w = shownW(u), feet = v.y + T * STAND, top = feet - v.lift - mini(u.kind, u.look, T).top * v.s, mid = feet - T * 0.5;
+    if(vis[u.id] && vis[u.id].dying) return;
+    ctx.globalAlpha = v.a;
     if(u.maxW > 1){
-      var gap = Math.min(5, T * 0.95 / u.maxW), left = v.x - u.maxW * gap / 2;
-      ctx.fillStyle = "rgba(10,14,18,.75)"; ctx.fillRect(left - 1, y + R - 3, u.maxW * gap + 1, 5);
-      for(var i = 0; i < u.maxW; i++){ ctx.fillStyle = i < w ? (p ? "#5CC79F" : "#E0A458") : "#3A4652"; ctx.fillRect(left + i * gap, y + R - 2, gap - 1, 3); }
+      var gap = Math.min(6, T * 0.95 / u.maxW), left = v.x - u.maxW * gap / 2, Y = feet + broad(u) * 0.44 - 2;
+      ctx.fillStyle = "rgba(10,14,18,.85)"; ctx.fillRect(left - 1, Y - 1, u.maxW * gap + 1, 5.5);
+      for(var i = 0; i < u.maxW; i++){ ctx.fillStyle = i < w ? (p ? "#5CC79F" : "#E0A458") : "#3A4652"; ctx.fillRect(left + i * gap, Y, gap - 1, 3.5); }
     }
-    ctx.lineWidth = 1.8;
-    if(b.ow[u.id]){ ctx.strokeStyle = "#E0A458"; ctx.beginPath(); ctx.arc(v.x, y, R + 3, -2.4, -0.7); ctx.stroke(); }
-    if(u.wall === b.round){ ctx.strokeStyle = "#7A9CC6"; ctx.beginPath(); ctx.arc(v.x, y, R + 3, 3.5, 5.9); ctx.stroke(); }
-    if(u.held){ ctx.strokeStyle = "#9FD0FF"; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(v.x, y, R + 3, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
-    if(u.mark === b.round){ ctx.strokeStyle = "#FF5A4A"; [0, 1, 2, 3].forEach(function(q){ var a = q * Math.PI / 2; line(ctx, "#FF5A4A", 2, [[v.x + Math.cos(a) * R * 0.85, y + Math.sin(a) * R * 0.85], [v.x + Math.cos(a) * R * 1.2, y + Math.sin(a) * R * 1.2]]); }); }
-    if(u.pinned) [0, 1].forEach(function(q){ line(ctx, "#FFD45C", 2, [[v.x - T * 0.12, y - R - 4 + q * 4 - 3], [v.x, y - R + q * 4 - 3], [v.x + T * 0.12, y - R - 4 + q * 4 - 3]]); });
-    if(u.captive) line(ctx, "#8A959F", 2.2, [[v.x - R * 0.7, y + R * 0.3], [v.x + R * 0.7, y + R * 0.3]]);
+    if(u.held){ ctx.globalAlpha = 0.22; ctx.fillStyle = "#9FD0FF"; ctx.fillRect(v.x - broad(u), top, broad(u) * 2, feet - top); ctx.globalAlpha = 1; }
+    if(u.mark === b.round) [0, 1, 2, 3].forEach(function(q){ var a = q * Math.PI / 2, R = T * 0.42; line(ctx, "#FF5A4A", 2.2, [[v.x + Math.cos(a) * R * 0.7, mid + Math.sin(a) * R * 0.7], [v.x + Math.cos(a) * R * 1.2, mid + Math.sin(a) * R * 1.2]]); });
+    if(u.pinned) [0, 1].forEach(function(q){ line(ctx, "#FFD45C", 2.2, [[v.x - T * 0.13, top - 9 + q * 5], [v.x, top - 5 + q * 5], [v.x + T * 0.13, top - 9 + q * 5]]); });
+    if(u.captive) [0, 1].forEach(function(q){ line(ctx, "#C5CCD2", 2.2, [[v.x - T * 0.26, mid + q * 6], [v.x + T * 0.26, mid + q * 6]]); });
     ctx.globalAlpha = 1;
   }
 
@@ -1883,8 +2149,9 @@
     var end = path[path.length - 1], a = path[0], v = vis[u.id] = {};
     function finish(){ delete vis[u.id]; u.x = end.x; u.y = end.y; done(); }
     if(path.length < 2){ finish(); return; }
+    focus([a, end]); face(u, end);
     if(hop || KINDS[u.kind].fly){
-      tween(P(420 + 75 * dist(a, end)), function(p){ var e = smooth(p); v.x = a.x + (end.x - a.x) * e; v.y = a.y + (end.y - a.y) * e; v.lift = Math.sin(Math.PI * e) * T * (hop ? 1.5 : 0.8); v.s = 1 + Math.sin(Math.PI * e) * 0.2; }, finish);
+      tween(P(420 + 75 * dist(a, end)), function(p){ var e = smooth(p); v.x = a.x + (end.x - a.x) * e; v.y = a.y + (end.y - a.y) * e; v.lift = Math.sin(Math.PI * e) * T * (hop ? 1.5 : 0.8); v.s = 1 + Math.sin(Math.PI * e) * 0.2; follow(v); }, finish);
       return;
     }
     var n = path.length - 1;
@@ -1892,19 +2159,22 @@
     tween(P(260 + 210 * n), function(p){
       var s = smooth(p) * 0.55 + p * 0.45, t = Math.min(n - 1e-6, s * n), i = Math.floor(t), f = t - i, A = pt(i - 1), B = pt(i), C = pt(i + 1), D = pt(i + 2);
       ["x", "y"].forEach(function(q){ v[q] = 0.5 * (2 * B[q] + (C[q] - A[q]) * f + (2 * A[q] - 5 * B[q] + 4 * C[q] - D[q]) * f * f + (3 * B[q] - A[q] - 3 * C[q] + D[q]) * f * f * f); });
-      v.lift = Math.abs(Math.sin(t * Math.PI)) * T * 0.05;
+      v.lift = Math.abs(Math.sin(t * Math.PI)) * T * 0.07; v.tilt = Math.sin(t * Math.PI) * (i % 2 ? -1 : 1) * 0.07;
+      if(Math.abs(D.x - B.x) > 0.5) facing[u.id] = D.x > B.x ? 1 : -1;
+      follow(v);
     }, finish);
   }
   function lunge(u, t){
+    face(u, t); face(t, u);
     var v = vis[u.id] = vis[u.id] || {}, dx = Math.sign(t.x - u.x), dy = Math.sign(t.y - u.y);
     tween(P(420), function(p){ var e = p < 0.4 ? -0.12 * smooth(p / 0.4) : -0.12 + 0.5 * Math.sin((p - 0.4) / 0.6 * Math.PI) + 0.12 * (p - 0.4) / 0.6; v.x = u.x + dx * e; v.y = u.y + dy * e; }, function(){ delete v.x; delete v.y; });
   }
   function flashOn(u){ var v = vis[u.id] = vis[u.id] || {}; tween(P(260), function(p){ v.flash = 1 - p; if(!v.dying) v.x = u.x + Math.sin(p * 18) * 0.06 * (1 - p); }, function(){ delete v.flash; if(!v.dying) delete v.x; }); }
   function fall(u){ var v = vis[u.id] = vis[u.id] || {}; v.dying = true; tween(P(620), function(p){ v.a = 1 - smooth(p); v.s = 1 - p * 0.25; v.y = u.y + p * 0.12; }, function(){ delete vis[u.id]; }); }
-  function arrive(u){ var v = vis[u.id] = { a:0 }; tween(P(520), function(p){ v.a = p; v.s = 0.4 + 0.6 * out(p); v.y = u.y + (1 - out(p)) * 0.3; }, function(){ delete vis[u.id]; }); }
+  function arrive(u){ focus([u]); var v = vis[u.id] = { a:0 }; tween(P(520), function(p){ v.a = p; v.s = 0.4 + 0.6 * out(p); v.y = u.y + (1 - out(p)) * 0.3; }, function(){ delete vis[u.id]; }); }
   function floatText(u, text, col){ overlay(P(1100), function(p){
     ctx.globalAlpha = p < 0.7 ? 1 : (1 - p) / 0.3; ctx.font = "700 " + Math.round(T * 0.48) + "px -apple-system,system-ui,sans-serif"; ctx.textAlign = "center";
-    var y = cx(u.y) - T * (0.35 + 0.45 * out(p)); ctx.lineWidth = 4; ctx.strokeStyle = "#0E1318"; ctx.lineJoin = "round"; ctx.strokeText(text, cx(u.x), y); ctx.fillStyle = col; ctx.fillText(text, cx(u.x), y); }); }
+    var y = cx(u.y) - T * (0.75 + 0.45 * out(p)); ctx.lineWidth = 4; ctx.strokeStyle = "#0E1318"; ctx.lineJoin = "round"; ctx.strokeText(text, cx(u.x), y); ctx.fillStyle = col; ctx.fillText(text, cx(u.x), y); }); }
   function boom(x, y, big){
     rattle(big || 1);
     overlay(P(560), function(p){
@@ -1915,7 +2185,7 @@
   function say(u, text){
     overlay(P(1700), function(p){
       ctx.globalAlpha = Math.min(1, p * 8, (1 - p) * 6); ctx.font = "600 12px -apple-system,system-ui,sans-serif"; ctx.textAlign = "center";
-      var v = at(u), w = ctx.measureText(text).width + 16, x = Math.max(w / 2 + 3, Math.min(COLS * T - w / 2 - 3, v.x)), y = v.y - T * 0.62 - 20; if(y < 3) y = v.y + T * 0.6;
+      var v = at(u), w = ctx.measureText(text).width + 16, x = Math.max(cam.x + w / 2 + 3, Math.min(cam.x + cam.w / cam.z - w / 2 - 3, v.x)), y = v.y - T * 1.05 - 20; if(y < cam.y + 3) y = v.y + T * 0.6;
       ctx.fillStyle = "#E6EBEF"; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x - w / 2, y, w, 21, 7); else ctx.rect(x - w / 2, y, w, 21); ctx.fill(); ctx.fillStyle = "#151C24"; ctx.fillText(text, x, y + 14.5);
     });
   }
@@ -1925,16 +2195,18 @@
   }
   function banner(text, sub){
     overlay(P(1500), function(p){
-      var a = Math.min(1, p * 5, (1 - p) * 4), y = ROWS * T * 0.44; ctx.globalAlpha = a * 0.82; ctx.fillStyle = "#0E1318"; ctx.fillRect(0, y - 34, COLS * T, sub ? 76 : 58);
-      ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.fillStyle = "#E6EBEF"; ctx.font = "300 26px -apple-system,system-ui,sans-serif"; ctx.fillText(text, COLS * T / 2, y + 4);
-      if(sub){ ctx.fillStyle = "#E0A458"; ctx.font = "13px -apple-system,system-ui,sans-serif"; ctx.fillText(sub, COLS * T / 2, y + 27); }
+      var a = Math.min(1, p * 5, (1 - p) * 4), y = cam.h * 0.44, k = dpr(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = a * 0.85; ctx.fillStyle = "#0E1318"; ctx.fillRect(0, y - 34, cam.w, sub ? 76 : 58);
+      ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.fillStyle = "#E6EBEF"; ctx.font = "300 26px -apple-system,system-ui,sans-serif"; ctx.fillText(text, cam.w / 2, y + 4);
+      if(sub){ ctx.fillStyle = "#E0A458"; ctx.font = "13px -apple-system,system-ui,sans-serif"; ctx.fillText(sub, cam.w / 2, y + 27); }
     });
   }
   // what comes out of the end of it
   var FIRES = { "Flamer":"#F5934A", "Burna":"#F5934A", "Acid spray":"#A8D24A" };
   var BEAMS = { "Melta gun":"#FFB37A", "Witchfire":"#9FD0FF", "Green lightning":"#7BFF6A", "Mind lance":"#C79BFF", "Flaying beam":"#5CFF8F", "Flaying carbine":"#5CFF8F", "Annihilator beam":"#5CFF8F", "Staff of dust":"#5CFF8F", "Doom bolt":"#B07BFF" };
   function shoot(a){
-    var A = at(a.att), D = at(a.def), n = a.hits.length, dx = D.x - A.x, dy = D.y - A.y, name = a.w.name;
+    face(a.att, a.def); if(a.def.side) face(a.def, a.att);
+    var A = at(a.att), D = at(a.def), n = a.hits.length; A.x += (facing[a.att.id] || 1) * T * 0.3; A.y -= T * 0.12; D.y -= T * 0.2;
+    var dx = D.x - A.x, dy = D.y - A.y, name = a.w.name;
     if(FIRES[name]){
       overlay(P(620), function(p){ for(var i = 0; i < 16; i++){ var q = p * 1.5 - i * 0.03; if(q < 0 || q > 1) continue; var s = Math.sin(i * 2.4) * T * 0.4 * q; ctx.globalAlpha = 1 - q; disc(ctx, i % 3 ? FIRES[name] : "#FFE3A0", A.x + dx * q - dy / 60 * s * 0.4, A.y + dy * q + dx / 60 * s * 0.4, T * (0.07 + 0.17 * q)); } });
       return;
@@ -2013,6 +2285,7 @@
       if(i >= list.length){ dispW = {}; draw(); wait(250, done); return; }
       var a = list[i++], stages = stagesOf(a), k = 0;
       a.stage = 0;
+      focus([a.def, a.att]);
       if(a.quick){ land_(a); renderLog(); wait(560, nextAttack); return; }
       renderLog();
       if(a.w.melee) lunge(a.att, a.def); else shoot(a);
@@ -2138,7 +2411,7 @@
   }
   function doDrum(){
     var x = aim.x, y = aim.y, u = sel, g = gen;
-    start();
+    start(); focus([{ x:x, y:y }, u]);
     shoot({ att:u, def:{ id:"-", x:x, y:y }, w:weapon(u, "ranged"), hits:[6], hitNeed:2 });
     wait(350, function(){ var e = explode(b, u, x, y); prime(e.list); e.at.forEach(function(p){ boom(p.x, p.y, 1.4); }); paintLand(); note = "The fuel goes up."; renderBattle(); showAttacks(e.list, finish); });
   }
@@ -2166,6 +2439,7 @@
   function doAbility(){
     var id = aim.id, t = aim.t, u = sel, a = ABIL[id], had = b.units.length, g = gen;
     start();
+    focus([t, u]);
     var res = useAbility(b, u, id, t);
     prime(res.list);
     note = res.note; u.used = true;
@@ -2217,12 +2491,21 @@
       note = said.join(" "); lastAtk = [];
       b.units.forEach(function(u){ if(u.w > 0 && !known[u.id]) arrive(u); if(u.side === "e") camp.seen[u.kind] = 1; });
       banner("Round " + b.round, b.round === b.rounds ? "The last" : "");
+      if(b.turn === "p") yours();
       renderBattle();
       return;
     }
     save();
     if(next === "e"){ if(camp.step1) waitingStep = true; else wait(450, enemyGo); }
+    else yours();
     renderBattle();
+  }
+  // your go, and nobody who has yet to act is on the screen: go and find one
+  function yours(){
+    var left = alive(b, "p").filter(function(u){ return !u.done && !u.captive; }), mx = cam.x + cam.w / cam.z / 2, my = cam.y + cam.h / cam.z / 2;
+    function seen(u){ return cx(u.x) > cam.x && cx(u.y) > cam.y && cx(u.x) < cam.x + cam.w / cam.z && cx(u.y) < cam.y + cam.h / cam.z; }
+    if(!left.length || left.some(seen)) return;
+    focus([left.sort(function(p, q){ return Math.hypot(cx(p.x) - mx, cx(p.y) - my) - Math.hypot(cx(q.x) - mx, cx(q.y) - my); })[0]]);
   }
   function over(){ sel = null; aim = null; banner(b.over === "won" ? "Victory" : "Defeat", b.m.place); renderBattle(); }
 
@@ -2239,12 +2522,13 @@
     waitingStep = false;
     var u = foeOrder(b)[0];
     if(!u || b.turn !== "e"){ advance(); return; }
-    start(); acting = u; peek = null;
+    start(); acting = u; peek = null; focus([u]);
     function done(){ u.done = true; u.pinned = false; busy = false; acting = null; hurry = false; advance(); }
     showAttacks(scorch(b, u), function(){
       if(u.w <= 0){ done(); return; }
       var plan = enemyPlan(b, u), from = { x:u.x, y:u.y };
       note = describe(u, plan);
+      focus([u, plan].concat(plan.target ? [plan.target] : []));
       renderBattle();
       wait(900, function(){
         if(plan.act === "held"){ u.held = false; done(); return; }
@@ -2518,17 +2802,21 @@
   function renderBattleShell(app){
     app.appendChild(h("div", { "class":"statline", id:"stats" }));
     canvas = h("canvas", { id:"board" });
-    app.appendChild(canvas);
+    var yard = h("div", { "class":"yard" }); yard.appendChild(canvas); app.appendChild(yard);
+    yard.appendChild(button("whole", '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V3h4M17 7V3h-4M3 13v4h4M17 13v4h-4"/></svg>', function(){ overview(!wide); }, { id:"whole", "aria-label":"See the whole field", "aria-pressed":"false" }));
     ctx = canvas.getContext("2d");
     app.appendChild(h("div", { "class":"unitbar", id:"unitbar" }));
     app.appendChild(h("div", { "class":"acts", id:"acts" }));
     app.appendChild(h("div", { "class":"log", id:"log" }));
-    canvas.addEventListener("click", function(e){ var r = canvas.getBoundingClientRect(); tap(Math.floor((e.clientX - r.left) / T), Math.floor((e.clientY - r.top) / T)); });
+cam.w = 0; wide = false; fingers = {}; facing = {}; goal = null; b.units.forEach(function(u){ if(u.x > COLS / 2) facing[u.id] = -1; });
+    handle(canvas);
     renderBattle(); size(); renderBattle();
+    // show them what is waiting at the far end, then come home
+    if(b.phase === "deploy" && !CALM){ var home = cam.y; cam.y = 0; keepIn(cam); draw(); wait(700, function(){ if(!Object.keys(fingers).length && !wide) glide(cam.x, home, cam.z, P(1300)); }); }
     if(b.phase !== "deploy" && b.turn === "e" && !b.over){ if(camp.step1){ waitingStep = true; renderBattle(); } else wait(500, enemyGo); }
   }
   function score(){
-    if(b.type === "hold") return b.vp + '<span class="lbl">of 4 held</span>';
+    if(b.type === "hold") return b.vp + '<span class="lbl">of 5 held</span>';
     if(b.type === "purge") return kills(b) + '<span class="lbl">of ' + b.need + " killed</span>";
     if(b.type === "sabot") return b.objs.filter(function(o){ return o.set; }).length + '<span class="lbl">of 3 set</span>';
     if(b.type === "stand") return standing(b) + '<span class="lbl">standing</span>';
@@ -2613,11 +2901,13 @@
     save();
   }
   b = camp.battle || null;
+  // a battle left half way on the old, smaller field cannot be finished on this one: fight it again
+  if(b && b.cols !== COLS){ b = null; save(); }
   if(b && b.captive) b.captive = b.units.filter(function(u){ return u.id === "cap"; })[0];
   render();
 
   window.__oath = { get camp(){ return camp; }, get b(){ return b; }, get busy(){ return busy; }, get sel(){ return sel; }, get aim(){ return aim; }, set rush(v){ rush = v; }, tap:tap, render:render, save:save,
-                    set(c, bb){ camp = c; b = bb || null; view = null; stack = []; sel = null; aim = null; render(); }, KINDS:KINDS, ABIL:ABIL, newCampaign:newCampaign, newBattle:newBattle, makeSoldier:makeSoldier, aims:aims, tab:function(t){ tab = t; view = null; render(); }, at:function(id){ return at(b.units.filter(function(u){ return u.id === id; })[0]); }, T:function(){ return T; } };
+                    set(c, bb){ camp = c; b = bb || null; view = null; stack = []; sel = null; aim = null; render(); }, KINDS:KINDS, ABIL:ABIL, newCampaign:newCampaign, newBattle:newBattle, makeSoldier:makeSoldier, aims:aims, tab:function(t){ tab = t; view = null; render(); }, at:function(id){ return at(b.units.filter(function(u){ return u.id === id; })[0]); }, T:function(){ return T; }, cam:cam, get gliding(){ return !!goal; }, get acting(){ return acting; }, get atk(){ return lastAtk; } };
 })();
 </script>
 </body>
