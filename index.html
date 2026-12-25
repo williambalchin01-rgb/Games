@@ -420,7 +420,7 @@
 
   var oa = read("arcade.oath.v2"), oa1 = read("arcade.oath.v1");
   if(oa && oa.roster){
-    document.getElementById("oath-meta").textContent = (oa.act >= 4 ? "The long war" : "Act " + (oa.act + 1) + " of 4") + "  \u00B7  " + oa.roster.length + " brothers" + (oa.battle ? "  \u00B7  in battle" : "");
+    document.getElementById("oath-meta").textContent = (oa.act >= 6 ? "The long war" : "Act " + (oa.act + 1) + " of 6") + "  \u00B7  " + oa.roster.length + " brothers" + (oa.battle ? "  \u00B7  in battle" : "");
   } else if(oa1 && oa1.roster) document.getElementById("oath-meta").textContent = "Your old squad is waiting";
 
   var fo = read("arcade.frontoffice.v1");

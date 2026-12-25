@@ -99,6 +99,7 @@
   .yard{position:relative;line-height:0} canvas#board{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
   .whole{position:absolute;right:8px;bottom:8px;width:40px;height:40px;border-radius:12px;background:rgba(14,19,24,.78);border:1px solid var(--line);color:var(--muted);display:grid;place-items:center} .whole[aria-pressed="true"]{color:var(--ink);border-color:var(--accent)}
   .unitbar{min-height:62px}
+  .panel.side{display:flex;gap:12px;align-items:center} .side canvas{flex:none;border-radius:8px} .side .place{font-size:14px!important} .side p{margin:2px 0}
 </style>
 </head>
 <body>
@@ -199,7 +200,29 @@
     talon:   { name:"Talons",         melee:true, A:4, S:4, AP:-1, D:1 },
     warp:    { name:"Changing claws", melee:true, A:4, S:6, AP:-2, D:1 },
     maul:    { name:"Hulk fists",     melee:true, A:4, S:10, AP:-2, D:3, clumsy:true },
-    broken:  { name:"The Broken Oath",melee:true, A:6, S:6, AP:-3, D:2 }
+    broken:  { name:"The Broken Oath",melee:true, A:6, S:6, AP:-3, D:2 },
+
+    blest:   { name:"Blessed bolter", range:9,  A:1, S:4, AP:0,  D:1, rapid:true },
+    twinP:   { name:"Twin pistols",   range:5,  A:2, S:4, AP:0,  D:1, pistol:true },
+    inferno: { name:"Inferno pistol", range:4,  A:1, S:8, AP:-4, D:3, pistol:true },
+    twinF:   { name:"Twin flamers",   range:4,  A:5, S:4, AP:0,  D:1, auto:true, noCover:true },
+    penance: { name:"Penance blade",  melee:true, A:3, S:6, AP:-2, D:2, clumsy:true },
+    scalpel: { name:"Surgeon's blade",melee:true, A:2, S:3, AP:-1, D:1 },
+    engineS: { name:"Penance saws",   melee:true, A:5, S:8, AP:-2, D:2, clumsy:true },
+    emberB:  { name:"The Ember Blade",melee:true, A:5, S:6, AP:-3, D:2 },
+
+    shard:   { name:"Shard rifle",    range:7,  A:2, S:4, AP:-1, D:1 },
+    longR:   { name:"Long rifle",     range:14, A:1, S:4, AP:-2, D:2 },
+    web:     { name:"Razor web",      range:4,  A:3, S:5, AP:-1, D:1, auto:true, noCover:true },
+    fusion:  { name:"Fusion lance",   range:5,  A:1, S:9, AP:-4, D:4 },
+    sun:     { name:"Sun rifle",      range:8,  A:3, S:3, AP:0,  D:1 },
+    soul:    { name:"Soul fire",      range:8,  A:2, S:5, AP:-1, D:1, auto:true, noCover:true },
+    rift:    { name:"Rift cannon",    range:5,  A:1, S:10, AP:-4, D:3 },
+    bright:  { name:"Bright lance",   range:12, A:1, S:10, AP:-4, D:3 },
+    storms:  { name:"Mind storm",     range:10, A:3, S:6, AP:-2, D:1, noCover:true },
+    mirror:  { name:"Mirror blades",  melee:true, A:3, S:4, AP:-2, D:1 },
+    ghostF:  { name:"Ghost fists",    melee:true, A:3, S:8, AP:-2, D:2 },
+    fate:    { name:"Spear of fate",  melee:true, A:4, S:6, AP:-2, D:2 }
   };
 
   /* Everybody who can stand on the board. M moves, WS/BS hit on that or
@@ -284,14 +307,37 @@
     changed: { side:"e", f:"sworn", cost:6, from:1, name:"The Changed",   M:5, WS:3, BS:6, T:5, W:3, Sv:4, inv:5, melee:"warp", big:true, about:"Something else is wearing the armour now." },
     sorc:    { side:"e", f:"sworn", cost:7, from:2, name:"Sorcerer",      M:4, WS:3, BS:3, T:4, W:3, Sv:3, inv:4, ranged:"doom", melee:"force", ai:"far", about:"A Seer who listened too long." },
     hulk:    { side:"e", f:"sworn", cost:10, from:2, name:"Hell-hulk",    M:3, WS:4, BS:4, T:8, W:6, Sv:3, ranged:"hellgun", melee:"maul", big:true, about:"An Ancient they would not let die." },
-    varkesh: { side:"e", f:"sworn", cost:15, boss:true, name:"Captain Varkesh", M:4, WS:2, BS:2, T:5, W:8, Sv:2, inv:4, ranged:"pistol", melee:"broken", big:true, about:"The man who broke the oath." }
+    varkesh: { side:"e", f:"sworn", cost:15, boss:true, name:"Captain Varkesh", M:4, WS:2, BS:2, T:5, W:8, Sv:2, inv:4, ranged:"pistol", melee:"broken", big:true, about:"The man who broke the oath." },
+
+    novice:  { side:"e", f:"ember", cost:1, from:0, name:"Novice",        M:4, WS:4, BS:4, T:3, W:1, Sv:5, melee:"club", about:"Sixteen, terrified, and will not run." },
+    sister:  { side:"e", f:"ember", cost:3, from:0, name:"Battle sister", M:4, WS:4, BS:3, T:3, W:1, Sv:3, inv:6, ranged:"blest", melee:"stab", ai:"gun", about:"Armour like yours, and more certain than you are." },
+    penit:   { side:"e", f:"ember", cost:3, from:0, name:"Penitent",      M:5, WS:3, BS:6, T:3, W:1, Sv:7, inv:5, melee:"penance", about:"Looking for a good death. Yours would also do." },
+    burner:  { side:"e", f:"ember", cost:4, from:1, name:"Flame sister",  M:4, WS:4, BS:3, T:3, W:1, Sv:3, inv:6, ranged:"flamer", melee:"stab", ai:"gun", about:"Fire is how they pray. Stay five tiles back." },
+    seraph:  { side:"e", f:"ember", cost:4, from:1, name:"Seraph",        M:6, WS:3, BS:3, T:3, W:1, Sv:3, inv:5, ranged:"twinP", melee:"stab", fly:true, about:"Comes down out of the sun with a pistol in each hand." },
+    melter:  { side:"e", f:"ember", cost:5, from:1, name:"Melta sister",  M:4, WS:4, BS:3, T:3, W:1, Sv:3, inv:6, ranged:"melta", melee:"stab", ai:"gun", about:"One shot is enough for an Ironclad. Deal with her first." },
+    hospit:  { side:"e", f:"ember", cost:4, from:2, name:"Hospitaller",   M:4, WS:4, BS:3, T:3, W:2, Sv:3, inv:6, melee:"scalpel", ai:"heal", about:"Would have treated your wounded too, on another day." },
+    engine:  { side:"e", f:"ember", cost:9, from:2, name:"Penance engine",M:4, WS:3, BS:4, T:7, W:6, Sv:4, inv:6, ranged:"twinF", melee:"engineS", big:true, about:"Somebody is being punished inside it. She steers." },
+    canon:   { side:"e", f:"ember", cost:13, boss:true, she:true, name:"Canoness Avelyne", M:4, WS:2, BS:2, T:4, W:7, Sv:2, inv:4, ranged:"inferno", melee:"emberB", big:true, tall:1.22, about:"She has read the charges against you. She believes every word." },
+
+    warder:  { side:"e", f:"aelvar", cost:2, from:0, name:"Shard warder", M:5, WS:4, BS:3, T:3, W:1, Sv:5, ranged:"shard", melee:"stab", ai:"gun", about:"A poet, until the horns sounded. Quick, and thinly armoured." },
+    dancer:  { side:"e", f:"aelvar", cost:3, from:0, name:"Blade dancer", M:6, WS:2, BS:4, T:3, W:1, Sv:4, inv:5, melee:"mirror", parry:true, about:"You hear the scream first. That is the idea." },
+    ranger:  { side:"e", f:"aelvar", cost:4, from:0, name:"Wayfarer",     M:5, WS:4, BS:3, T:3, W:1, Sv:5, ranged:"longR", melee:"stab", ai:"far", stealth:true, about:"Left home for the quiet. Shoots from as far off as the board allows." },
+    spider:  { side:"e", f:"aelvar", cost:4, from:1, name:"Gate spider",  M:5, WS:4, BS:3, T:3, W:1, Sv:3, ranged:"web", melee:"stab", ai:"gun", below:true, about:"Steps out of the air beside you, with a gun that throws wire." },
+    drake:   { side:"e", f:"aelvar", cost:4, from:1, name:"Pyre drake",   M:5, WS:4, BS:3, T:3, W:1, Sv:3, ranged:"fusion", melee:"stab", ai:"gun", about:"Brings the sun close enough to touch armour." },
+    hawk:    { side:"e", f:"aelvar", cost:4, from:1, name:"Sky hawk",     M:7, WS:4, BS:3, T:3, W:1, Sv:4, ranged:"sun", melee:"stab", ai:"gun", fly:true, about:"Never where you just aimed." },
+    singer:  { side:"e", f:"aelvar", cost:5, from:2, name:"Rune singer",  M:5, WS:3, BS:3, T:3, W:2, Sv:6, inv:4, ranged:"soul", melee:"force", ai:"far", about:"Sings your name. Do not listen to the second verse." },
+    warden2: { side:"e", f:"aelvar", cost:7, from:2, name:"Ghost warden", M:4, WS:4, BS:3, T:7, W:3, Sv:3, ranged:"rift", melee:"ghostF", ai:"gun", big:true, about:"There is nobody inside. There was, once, and she remembers." },
+    lord:    { side:"e", f:"aelvar", cost:10, from:2, name:"Ghost lord",  M:4, WS:3, BS:3, T:8, W:7, Sv:3, ranged:"bright", melee:"ghostF", big:true, tall:1.34, about:"A dead hero in a body of singing bone, three men high." },
+    ilthaen: { side:"e", f:"aelvar", cost:13, boss:true, she:true, name:"Seer Ilthaen", M:5, WS:2, BS:2, T:4, W:9, Sv:3, inv:4, ranged:"storms", melee:"fate", ai:"far", big:true, tall:1.28, about:"She saw this fight nine hundred years ago. She came anyway." }
   };
 
   var FACTIONS = {
     grukk: { name:"The Grukk",      one:"The Grukk", rule:"Frenzy", how:"In round 3 the whole mob goes into a frenzy: an extra blow each in a fight, and an extra tile of movement." },
     skarn: { name:"The Skarn",      one:"The Skarn", rule:"From below", how:"Some of the swarm is under your feet. Lurkers burst up beside you from round 2." },
     husks: { name:"The Unsleeping", one:"The Unsleeping", rule:"They rise", how:"At the end of a round the fallen may stand again, on a 5 or 6. A brother standing next to the wreck prevents it." },
-    sworn: { name:"The Forsworn",   one:"The Forsworn", rule:"Your equals", how:"Fewer of them, and trained as you were. What works on you works on them." }
+    sworn: { name:"The Forsworn",   one:"The Forsworn", rule:"Your equals", how:"Fewer of them, and trained as you were. What works on you works on them." },
+    ember: { name:"The Ember Sisters", one:"The Ember Sisters", rule:"Martyrdom", how:"When one of them falls, every sister within 3 tiles is roused until the round ends: she hits more easily, and in a fight strikes once more. Kill the lone ones first, or all of them at once." },
+    aelvar:{ name:"The Aelvar",     one:"The Aelvar", rule:"Never still", how:"After shooting, they slip away up to 3 tiles, out of your sight if they can. Some step out of gates in the air beside you. Quick, deadly and fragile: pin them, or make them come to you." }
   };
 
   /* ---------------------------------------------------------------------
@@ -530,6 +576,7 @@
     if(melee && dk.parry) need++;
     if(!melee && dk.stealth && dist(att, def) > 4) need++;
     if(marked) need--;
+    if(hate && att.side === "e") need--;
     if(opts.called) need--;
     need = Math.max(2, Math.min(6, need));
 
@@ -573,6 +620,8 @@
     if(def.w > 0) return;
     def.w = 0;
     def.fell = b.round;
+    // a martyr
+    if(KINDS[def.kind].f === "ember") alive(b, "e").forEach(function(o){ if(near(o, def, 3)) o.hate = b.round; });
     if(att.side === "p" && def.side === "e"){
       // a sentry's kills are its builder's
       var who = att.owner ? b.units.filter(function(u){ return u.id === att.owner; })[0] || att : att;
@@ -724,14 +773,20 @@
     { name:"The Unsleeping", f:"husks", boss:"khet", budget:[27, 28, 28, 14], free:["blade","iron"],
       places:["the First Stair","the Hall of Doors","the Black Canal","the Counting Room","the Sunless Garden","the Gallery of Names","the Second Stair","the Weighing Hall"], lair:"the Overseer's Court" },
     { name:"The Forsworn", f:"sworn", boss:"varkesh", budget:[36, 36, 38, 23], free:["oath","ancient"],
-      places:["the Outer Wall","Chapel Yard","the Armoury","the Broken Gate","the Muster Hall","Beacon Hill","the Cloister","the Roll of Names"], lair:"the High Chapel" }
+      places:["the Outer Wall","Chapel Yard","the Armoury","the Broken Gate","the Muster Hall","Beacon Hill","the Cloister","the Roll of Names"], lair:"the High Chapel" },
+    { name:"The Burning Verdict", f:"ember", boss:"canon", budget:[43, 47, 51, 32], free:[],
+      places:["the Pilgrim Road","the Ash Orchard","Saint's Landing","the Candle Market","the Long Nave","the Bell Yard","the Field Hospital","the Refectory"], lair:"the Pyre Steps" },
+    { name:"The Long Memory", f:"aelvar", boss:"ilthaen", budget:[40, 45, 48, 36], free:[],
+      places:["the Standing Gates","the Glass Wood","the Still Lake","the Whispering Stair","the White Terraces","the Singing Stones","the Lantern Walk","the Last Orchard"], lair:"the Sealed Door" }
   ];
   var STORY = [
     "Calder is a farming world that never hurt anybody. Skarg's warband came down on it eleven days ago. The company can spare seven brothers and one ship. Break the tide, then break Skarg.",
     "Skarg is dead, and his guns carried a long way down. Something under the salt had been asleep since before there were farms. It is awake now, and it is hungry.",
     "The Skarn were not living under Calder. They were digging. Beneath the nest there is a stair, and at the foot of the stair a door, sixty million years shut. It is open.",
     "The Overseer said one word before it went dark, in your own company's battle-tongue. A name: Varkesh. He swore the oath beside your founders and was struck from the roll. He has come for what is under the stair, and he has brought the others who broke faith.",
-    "Varkesh is dead. The oath he broke is whole again, and the names of those who paid for it are cut into the chapel wall. Calder is quiet. Nobody who was there believes it will stay quiet, and so the company stays: for as long as it takes."
+    "Varkesh is dead, and the oath is whole. But he had already sent a confession to every shrine in the sector: all his crimes, signed with your company's name. The Ember Sisters believe it. They have come to Calder to burn a chapter of traitors, and nobody will be heard until their Canoness is made to stop.",
+    "Beaten, Avelyne asked to see the roll of names, and read it to the end. The Sisters were gone by morning. They left one warning: lights on the stair. The Unsleeping never shut that door. The Aelvar did, sixty million years ago, and they are back to seal it for good, with all of Calder on the wrong side.",
+    "The door is shut, and Calder is still here. Ilthaen said it would hold for a thousand years, and seemed sorry it was so few. The names of those who paid for it are cut into the chapel wall. Nobody who was there believes it will stay quiet, and so the company stays: for as long as it takes."
   ];
   var BRIEFS = {
     purge:"They are dug in at {p}. Dig them out.",
@@ -767,7 +822,7 @@
 
   function offers(c){
     var r = mulberry(c.seed + c.act * 1009 + c.step * 97 + c.tries * 13 + 5);
-    var long = c.act >= ACTS.length, a = long ? ACTS[c.step % 4 === 3 ? Math.floor(r() * 4) : Math.floor(r() * 4)] : ACTS[c.act];
+    var long = c.act >= ACTS.length, a = long ? ACTS[Math.floor(r() * ACTS.length)] : ACTS[c.act];
     function make(type, i){
       var step = long ? 3 : c.step, base = long ? (type === "hunt" ? 30 : 40) + Math.min(24, c.step * 1.5) : a.budget[c.step];
       var m = { type:type, f:a.f, step:step, seed:Math.floor(r() * 1e9), pay:type === "hunt" ? 5 : 3, bonus:any(type === "stand" ? ["whole","blade","gear"] : ["whole","swift","blade","gear"], r) };
@@ -787,6 +842,19 @@
     if(c.step === 1) return [make("rescue", 0), make(any(["purge","sabot","stand"], r), 1)];
     var two = ["purge","hold","sabot","stand"].sort(function(){ return r() - 0.5; });
     return [make(two[0], 0), make(two[1], 1)];
+  }
+
+  /* Elsewhere in the war: one fight against each of the two who are not yet
+     your business. Take one, or neither, between one step of the story and
+     the next. It pays, and it teaches, but it moves nothing on. */
+  function sides(c){
+    if(c.act >= 4 || c.sided) return [];
+    var r = mulberry(c.seed + c.act * 733 + c.step * 59 + c.tries * 17 + 91), base = ACTS[c.act].budget[Math.min(2, c.step)] * 0.95;
+    return [4, 5].map(function(n, i){
+      var a = ACTS[n], type = any(["purge","hold","sabot","stand"], r);
+      return { side:true, type:type, f:a.f, step:Math.min(3, c.act + (c.step > 1 ? 1 : 0)), seed:Math.floor(r() * 1e9), pay:2, bonus:any(type === "stand" ? ["whole","blade"] : ["whole","swift","blade"], r),
+               place:a.places[(c.act * 4 + c.step + c.tries + i) % a.places.length], budget:Math.round(base * { purge:1, hold:0.82, sabot:0.9, stand:1.12 }[type]) };
+    });
   }
 
   /* ---------------------------------------------------------------------
@@ -953,7 +1021,7 @@
       foe(b, q.kind, any(spots)).rose = b.round;
       if(q.below) under++;
     });
-    if(under) said.push(under === 1 ? "Something bursts up through the floor!" : under + " of them burst up through the floor!");
+    if(under) said.push(b.m.f === "aelvar" ? (under === 1 ? "A gate opens in the air beside you!" : under + " gates open in the air beside you!") : under === 1 ? "Something bursts up through the floor!" : under + " of them burst up through the floor!");
     if(come.length - under > 0) said.push("More of them are coming.");
     alive(b, "e").forEach(function(u){
       var k = KINDS[u.kind];
@@ -1043,6 +1111,25 @@
     return { act:"move", x:pick.x, y:pick.y };
   }
 
+  /* The Aelvar do not stand where they fired from. Up to three tiles, to
+     wherever the fewest of you can shoot back. Null if they stay put. */
+  function slip(b, u){
+    if(KINDS[u.kind].f !== "aelvar" || !KINDS[u.kind].ai || u.w <= 0 || u.pinned || u.held || engaged(b, u)) return null;
+    var r = reach(b, u, 3), ps = alive(b, "p").filter(function(p){ return !p.captive; }), best = null, bs = Infinity;
+    function risk(p){
+      var gap = nearest(ps, p).d, n = 0;
+      ps.forEach(function(q){ var w = weapon(q, "ranged"); if(w && dist(q, p) <= rangeOf(q, w) && canSee(b, q, p)) n += inCover(b, q, p) ? 0.7 : 1; });
+      return n + (gap < 3 ? (3 - gap) * 0.8 : 0) + (b.fire[idx(p.x, p.y)] ? 3 : 0);
+    }
+    var now = risk(u);
+    Object.keys(r).forEach(function(k){
+      if(r[k].no || !r[k].d) return;
+      var p = { x:k % COLS, y:Math.floor(k / COLS) }, v = risk(p) + r[k].d * 0.05;
+      if(v < bs){ bs = v; best = p; }
+    });
+    return best && bs < now - 0.25 ? best : null;
+  }
+
   /* ---------------------------------------------------------------------
      THE COMPANY
 
@@ -1086,7 +1173,7 @@
              look:{ stripe:any(STRIPES), lens:any(LENSES), scar:rng() < 0.35, age:Math.floor((kind === "scout" ? 16 : kind === "ancient" ? 480 : 60) + rng() * (kind === "scout" ? 6 : 140)) } };
   }
   function newCampaign(){
-    var c = { v:2, seed:Math.floor(rng() * 1e9), act:0, step:0, tries:0, rp:3, roster:[], fallen:[], bonds:{}, stock:[], shop:null, freed:[], nextId:0, battle:null, report:null,
+    var c = { v:2, six:1, seed:Math.floor(rng() * 1e9), act:0, step:0, tries:0, rp:3, roster:[], fallen:[], bonds:{}, stock:[], shop:null, freed:[], nextId:0, battle:null, report:null,
               squad:[], offers:null, seen:{}, pace:"normal", step1:false, won:0, lost:0 };
     ["sgt","bro","gunner","sniper","medic","assault","flame"].forEach(function(k){ c.roster.push(makeSoldier(c, k)); });
     restock(c);
@@ -1179,7 +1266,7 @@
       s.xp += row.xp; s.missions++; s.kills += n;
       (u.slew || []).forEach(function(k){ s.slew[k] = (s.slew[k] || 0) + 1; });
       var great = (u.slew || []).filter(function(k){ return KINDS[k].boss; })[0], big = (u.slew || []).filter(function(k){ return KINDS[k].cost >= 5; })[0];
-      if(great) deed(s, "Killed " + KINDS[great].name + " at " + where + ".");
+      if(great) deed(s, (KINDS[great].she ? "Defeated " : "Killed ") + KINDS[great].name + " at " + where + ".");
       else if(big) deed(s, "Brought down " + a_(big) + " at " + where + ".");
       if(n >= 3) deed(s, n + " kills at " + where + ".");
       if(best > 1 && n === best){ s.mvp++; row.best = true; }
@@ -1236,13 +1323,14 @@
         c.roster.push(n2); c.freed.push(m.captive);
         lines.push(n2.name + ", " + KINDS[n2.kind].name.replace(/^The /, "") + ", joins the company.");
       }
-      c.step++; c.tries = 0;
-    } else { c.lost++; c.tries++; pay = 1; }
+      if(!m.side){ c.step++; c.tries = 0; }
+    } else { c.lost++; if(!m.side) c.tries++; pay = 1; }
+    c.sided = !!m.side;
     c.rp += pay;
     // never fewer than a squad: the company sends somebody
     while(c.roster.length < squadMax(c) + 1){ var g = makeSoldier(c, any(["bro","bro","scout","gunner","flame"])); deed(g, "Sent by the company to make up the numbers."); c.roster.push(g); lines.push(g.name + " is sent to make up the numbers."); }
     c.offers = null;
-    var actDone = won && c.act < ACTS.length && c.step >= 4;
+    var actDone = won && !m.side && c.act < ACTS.length && c.step >= 4;
     if(actDone){ c.act++; c.step = 0; }
     restock(c);
     return { place:where, type:m.type, result:b.over, rows:rows, lines:lines, pay:pay, actDone:actDone ? c.act : 0 };
@@ -1628,21 +1716,223 @@
     if(k === "traitor" || k === "havoc") for(i = -2; i <= 2; i++) plate("M" + (i * 0.2 - 0.05) + "-.98l.1 0l-.05-.24Z", brass, { w:0.02, line:0.02 });
   }
 
+  /* ---- faces and flowers ---- */
+  function lily(x, y, s, col){ G.save(); G.translate(x, y); G.scale(s, s); plate("M0-1C.24-.6 .24-.2 0 .1C-.24-.2-.24-.6 0-1Z", col, { w:0.08 }); twin("M-.1 .06C-.3-.5-.8-.6-.84-.2C-.86 .1-.6 .16-.5 0C-.5 .2-.3 .24-.1 .16Z", col, { w:0.08 }); plate("M-.42 .1L.42 .1L.42 .26L-.42 .26Z", col, { w:0.05 }); plate("M-.12 .26L.12 .26L0 .8Z", col, { w:0.05 }); G.restore(); }
+  function visage(o){
+    var hair = o.hair, i;
+    if(G.back){
+      plate("M-.9 .72C-1.04-.4-.7-1.08 0-1.08C.7-1.08 1.04-.4 .9 .72C.4 .94-.4 .94-.9 .72Z", hair, { w:0.16 });
+      for(i = -2; i <= 2; i++) ink("M" + i * 0.12 + "-1C" + i * 0.34 + "-.4 " + i * 0.36 + " .2 " + i * 0.34 + " .74", "rgba(0,0,0,.22)", 0.05);
+      if(o.band) ink("M-.86-.2C-.4-.04 .4-.04 .86-.2", o.band, 0.13); return;
+    }
+    plate("M-.88 .7C-1.02-.4-.7-1.06 0-1.06C.7-1.06 1.02-.4 .88 .7L.4 .82L-.4 .82Z", mixed(hair, "#000000", 0.35), { w:0.1 });
+    plate("M-.6-.2C-.64-.7 .64-.7 .6-.2C.66 .3 .46 .7 .16 .9C.06 .95-.06 .95-.16 .9C-.46 .7-.66 .3-.6-.2Z", o.skin, { hi:0.34, lo:0.42, w:0.12 });
+    mirror(function(){
+      dark("M-.46-.02C-.38-.16-.16-.14-.1 .02C-.2 .1-.38 .1-.46-.02Z", "rgba(40,20,16,.5)"); dark("M-.4 .01C-.34-.08-.2-.07-.14 .02C-.22 .08-.34 .07-.4 .01Z", "#F1ECE4"); ball(-0.27, 0.005, 0.065, o.eye || "#4E7FA8", { line:0, w:0.02 }); dark("M-.29-.02l.04 0l0 .05l-.04 0Z", "#0A0C10");
+      ink("M-.46-.15C-.36-.24-.2-.22-.1-.14", mixed(hair, "#1A1210", 0.6), 0.055);
+    });
+    ink("M.03-.02C.08 .14 .1 .24 .02 .3L-.06 .29", "rgba(60,26,18,.5)", 0.035); ink("M-.17 .52C-.06 .48 .06 .48 .17 .52", "#8E3B36", 0.065); ink("M-.1 .62L.1 .62", "rgba(60,26,18,.3)", 0.04);
+    plate("M-.72 .06C-.8-.62-.4-1.02 0-1.02C.4-1.02 .8-.62 .72 .06C.6-.34 .36-.5 .06-.46C-.3-.5-.6-.34-.72 .06Z", hair, { w:0.1 });
+    twin("M-.7-.3C-.94 .06-.96 .5-.84 .84L-.5 .74C-.6 .4-.62 .1-.56-.16Z", hair, { w:0.1 });
+    if(o.band){ ink("M-.74-.3C-.4-.52 .4-.52 .74-.3", o.band, 0.12); lily(0, -0.5, 0.2, "#D0AE5C"); }
+    if(o.scar){ ink("M-.42-.34L-.14 .3", "rgba(120,40,34,.9)", 0.05); }
+    if(o.mark) lily(-0.4, 0.3, 0.13, "#7A2020");
+  }
+
+  /* ---- the Ember Sisters ---- */
+  var EM = { steel:"#343843", deep:"#1E2129", red:"#9E2428", gold:"#D0AE5C", bone:"#E6DECB" };
+  function visor(shell, mask, eye){
+    var i;
+    if(G.back){ plate(DOME, shell); plate("M-.78 .16C-.4 .36 .4 .36 .78 .16L.62 .82C.3 .94-.3 .94-.62 .82Z", EM.deep, { w:0.08 }); ink("M-.76 .18C-.4 .38 .4 .38 .76 .18", EM.gold, 0.06); lily(0, -0.3, 0.42, EM.gold); return; }
+    plate("M-.78 .4C-.92-.6-.5-1.02 0-1.02C.5-1.02 .92-.6 .78 .4L.6 .7L-.6 .7Z", shell); 
+    plate("M-.6-.34C-.3-.24-.14-.16 0-.04C.14-.16 .3-.24 .6-.34L.62 .3L.4 .78L.12 1L-.12 1L-.4 .78L-.62 .3Z", mask, { w:0.1 });
+    mirror(function(){ lens(-0.32, 0.12, eye, 0.94, 0.18); ink("M-.5 .4L-.24 .62", "rgba(0,0,0,.35)", 0.04); });
+    for(i = 0; i < 3; i++) dark("M" + (-0.13 + i * 0.1) + " .5l.06 0l0 .32l-.06 0Z", "#0B0C10");
+    ink("M-.74-.3C-.4-.3-.14-.2 0-.06C.14-.2 .4-.3 .74-.3", EM.gold, 0.055); lily(0, -0.5, 0.3, EM.gold); wear(7, -0.6, -0.9, 1.2, 0.6);
+  }
+  function wings(col, s, low){ mirror(function(){ for(var i = 4; i >= 0; i--){ var a = i * 0.27; plate("M-.5 " + (0.9 + low) + "L-" + (1.5 + i * 0.16) * s + " " + (-0.95 + a * 1.55 + low) + "L-" + (1.2 + i * 0.13) * s + " " + (-0.25 + a * 1.5 + low) + "Z", i % 2 ? mixed(col, "#000000", 0.14) : col, { w:0.07 }); } }); }
+  function ember(k){
+    var i, white = "#E9E6DF";
+    if(k === "engine"){
+      G.save(); G.translate(0, -0.1);
+      if(!G.back) for(i = 0; i < 9; i++){ G.save(); G.rotate(-1.75 + i * 0.4375); plate("M-.09-.9L0-1.5L.09-.9Z", "#8E969E", { w:0.03 }); G.restore(); }
+      ink("M-1 .1C-1-1.4 1-1.4 1 .1", EM.gold, 0.13); G.scale(0.8, 0.8);
+      visage({ hair:"#5A2A20", skin:"#C79A80", scar:true, eye:"#C23A2A" }); if(!G.back){ plate("M-.66-.12L.66-.12L.62 .12L-.62 .12Z", "#3A3F48", { w:0.05 }); rivets([[-0.5, 0], [0, 0], [0.5, 0]], EM.gold); }
+      G.restore(); return;
+    }
+    if(k === "novice" || k === "penit"){
+      var cl = k === "novice" ? "#C9BEA6" : "#7C2A24";
+      if(G.back){ plate("M-.94 1C-1.02-.4-.6-1.16 0-1.2C.6-1.16 1.02-.4 .94 1C.4 1.16-.4 1.16-.94 1Z", cl, { w:0.16 }); ink("M0-1.16C.06-.5-.06 .3 0 .96M-.5-.7C-.6 0-.5 .5-.56 .92M.5-.7C.6 0 .5 .5 .56 .92", "rgba(0,0,0,.3)", 0.05); return; }
+      if(k === "novice"){ visage({ hair:"#6B4A30", skin:"#D9AC8C", eye:"#5E8A5A" }); plate("M-.94 1C-1.02-.4-.6-1.16 0-1.2C.6-1.16 1.02-.4 .94 1L.6 .9C.72 0 .46-.66 0-.68C-.46-.66-.72 0-.6 .9Z", cl, { w:0.12 }); lily(0, -0.9, 0.17, EM.red); return; }
+      plate("M-.8 .8C-.94-.5-.5-1.1 0-1.14C.5-1.1 .94-.5 .8 .8L.3 1.06L-.3 1.06Z", cl, { w:0.14 });
+      mirror(function(){ dark("M-.52 .02L-.12 .12L-.14 .2L-.5 .14Z"); glow(-0.32, 0.1, 0.28, "#FFB347", 0.7); }); ink("M0-1.1L0 .96", "rgba(0,0,0,.4)", 0.05); for(i = 0; i < 4; i++) ink("M-.08 " + (-0.8 + i * 0.4) + "l.16 .1", EM.bone, 0.04);
+      plate("M-.2-.7L.22-.74L.26-.24L-.16-.2Z", EM.bone, { w:0.05 }); ink("M-.1-.58L.14-.6M-.09-.46L.16-.48M-.08-.34L.08-.35", "#4A3A30", 0.03); return;
+    }
+    if(k === "sister"){ visor(EM.steel, EM.bone, "#7FD6FF"); return; }
+    if(k === "melter"){ visor(EM.red, "#4A4F5A", "#FFB347"); return; }
+    if(k === "hospit"){ visor(EM.bone, EM.red, "#A8F0D0"); return; }
+    if(k === "burner"){ visage({ hair:white, skin:"#B98767", band:EM.red, eye:"#C07A2A", mark:true }); return; }
+    if(k === "seraph"){ if(!G.body) wings(EM.bone, 1, 0); visage({ hair:"#2A2024", skin:"#E2B898", band:EM.gold, eye:"#3F8FA0" }); return; }
+    // the Canoness, with a ring of candle flames
+    G.strokeStyle = "rgba(6,8,12,.85)"; G.lineWidth = 0.19; G.beginPath(); G.arc(0, -0.2, 1.24, 3.2, 6.22); G.stroke(); G.strokeStyle = EM.gold; G.lineWidth = 0.12; G.beginPath(); G.arc(0, -0.2, 1.24, 3.2, 6.22); G.stroke();
+    for(i = 0; i < 7; i++){ var A = 3.35 + i * 0.455, X = Math.cos(A) * 1.26, Y = -0.2 + Math.sin(A) * 1.26; dark("M" + (X - 0.09) + " " + Y + "C" + (X - 0.1) + " " + (Y - 0.2) + " " + X + " " + (Y - 0.2) + " " + X + " " + (Y - 0.42) + "C" + (X + 0.12) + " " + (Y - 0.2) + " " + (X + 0.1) + " " + (Y - 0.1) + " " + (X + 0.09) + " " + Y + "Z", "#FFC65C"); glow(X, Y - 0.15, 0.34, "#F5934A", 0.8); }
+    visage({ hair:"#DDE2E6", skin:"#D5A684", band:EM.gold, eye:"#B8862E", scar:true });
+  }
+  function pistol(x, y, dir, col){ G.save(); G.translate(x, y); G.scale(dir, 1); plate("M-.16-.12L.66-.12L.66 .1L.1 .12L.06 .46L-.14 .46Z", col || "#59636E", { w:0.05 }); dark("M.58-.07l.08 0l0 .1l-.08 0Z"); G.restore(); }
+  function pads(col, trim, s){ mirror(function(){ plate("M-1.6 1.44C-1.72 .82-1.38 .52-.98 .6C-.74 .7-.78 1.2-.94 1.5Z", col, { w:0.12 }); ink("M-1.58 1.42C-1.68 .86-1.36 .57-.99 .65", trim, 0.09); }); if(s) lily(-1.28, 1.06, 0.22, s); }
+  function sisterly(k){
+    var behind = G.back, rough = k === "novice" || k === "penit", robe = { hospit:EM.bone, novice:"#C9BEA6", penit:"#6E2620" }[k] || EM.red, shell = k === "canon" ? "#C9CDD4" : EM.steel, limb = k === "penit" ? "#C08E70" : rough ? "#B7AB92" : shell, glove = rough ? "#C08E70" : EM.deep, up = { novice:1, penit:1, hospit:1, canon:1 }[k], i;
+    if(k === "seraph" && !behind) wings(EM.bone, 1.12, 0.45);
+    if(k === "canon" && !behind) plate("M-1 .7C-1.6 1.7-1.7 2.6-1.55 3.3L0 3.1L1.55 3.3C1.7 2.6 1.6 1.7 1 .7Z", "#7A1A20", { w:0.16 });
+    function limbs(){
+      if(k === "seraph"){ mirror(function(){ tube("M-1.12 1.2L-1.5 1.8", limb, 0.34); }); [-1, 1].forEach(function(d){ pistol(d * 1.52, (G.pose === "aim" || G.pose === "kick" ? 1.62 : 1.86) - (behind ? 0.2 : 0), d, "#6E7A85"); }); hand(-1.52, 1.98, glove); hand(1.52, 1.98, glove); return; }
+      if(up){ tube("M1.1 1.2L1.6 1.95", limb, 0.34); arms(k, held); hand(1.62, 2, glove); tube("M-1.1 1.2L-1.45 1.95", limb, 0.34); if(k === "canon") pistol(-1.5, 1.9, -1, "#D0AE5C"); hand(-1.47, 2.02, glove); if(k === "hospit" && !behind){ plate("M-1.86 2.16L-1.14 2.16L-1.14 2.72L-1.86 2.72Z", EM.bone, { w:0.06 }); lily(-1.5, 2.46, 0.2, EM.red); } return; }
+      if(behind){ arms(k, heldAway); tube("M1.1 1.2L1.42 1.75L1.2 1.7", limb, 0.34); tube("M-1.1 1.2L-1.3 1.8L-.95 1.82", limb, 0.34); return; }
+      tube("M1.1 1.2L1.2 1.95L.9 2.08", limb, 0.34); tube("M-1.1 1.2L-1.15 2L-.45 2.12", limb, 0.34); arms(k, held); hand(0.92, 2.1, glove); hand(-0.36, 2.18, glove);
+    }
+    if(behind) limbs();
+    legs(rough ? "#5A4C40" : EM.steel, rough ? "#3B322A" : EM.deep, 0.78);
+    plate("M-.68 1.86L.68 1.86C1 2.4 1.16 2.8 1.18 3.22L" + (behind ? "0 3.32" : ".42 3.12L.24 2.5L-.24 2.5L-.42 3.12") + "L-1.18 3.22C-1.16 2.8-1 2.4-.68 1.86Z", robe, { w:0.14 }); mirror(function(){ ink("M-.6 2.2C-.7 2.6-.8 2.9-.82 3.1", "rgba(0,0,0,.35)", 0.07); });
+    plate("M-.92 .7L.92 .7L.62 1.5L.72 2.06L-.72 2.06L-.62 1.5Z", rough ? robe : shell, { w:0.14 });
+    if(!rough){ plate("M-.74 1.84L.74 1.84L.72 2.08L-.72 2.08Z", EM.deep, { w:0.05 }); if(!behind){ lily(0, 1.24, 0.38, k === "canon" ? EM.red : EM.gold); plate("M-.22 2.02L.22 2.02L.26 3L0 3.16L-.26 3Z", EM.bone, { w:0.07 }); ink("M0 2.3L0 2.8M-.12 2.46L.12 2.46", EM.red, 0.07); } }
+    else { tube("M-.72 1.95L.72 1.95", "#8A6A3A", 0.13); if(k === "penit" && !behind){ ink("M-.6 .9L.5 1.7M.6 .9L-.5 1.7", "#59636E", 0.11); plate("M-.2 1.5L.24 1.46L.28 2.2L-.16 2.2Z", EM.bone, { w:0.05 }); } }
+    if(!behind) limbs();
+    if(!rough) pads(shell, EM.gold, k === "canon" ? EM.red : EM.bone);
+    if(behind && !rough){
+      if(k === "canon"){ plate("M-.98 .62C-1.45 1.7-1.5 2.6-1.4 3.3L0 3.12L1.4 3.3C1.5 2.6 1.45 1.7 .98 .62Z", "#7A1A20", { w:0.18 }); lily(0, 1.9, 0.6, EM.gold); }
+      else if(k === "seraph"){ wings(EM.bone, 1.12, 0.45); mirror(function(){ dark("M-.6 2L-.2 2L-.4 2.8Z", "#F5934A"); glow(-0.4, 2.3, 0.45, "#F5934A", 0.8); plate("M-.7 .7L-.1 .7L-.1 2.05L-.7 2.05Z", "#5F6B76", { w:0.1 }); }); }
+      else { plate("M-.62 .74L.62 .74L.72 1.8L-.72 1.8Z", EM.deep, { w:0.1 }); if(k === "burner" || k === "melter") mirror(function(){ plate("M-.54 .9C-.54 .74-.08 .74-.08 .9L-.08 1.78L-.54 1.78Z", k === "burner" ? "#A8542A" : "#8A7A3A", { w:0.08 }); }); else lily(0, 1.36, 0.42, k === "hospit" ? EM.red : EM.gold); }
+    }
+  }
+  function engineBody(){
+    var a = "#7E2327", d = "#33363E", i, sw = G.pose === "wind" ? -0.7 : G.pose === "hit" ? 0.75 : 0;
+    mirror(function(){ tube("M-.6 2L-.95 2.6", "#4C5761", 0.36); tube("M-.95 2.6L-.74 3.1", "#6E7A85", 0.3); plate("M-1.35 3.06L-.36 3.06L-.28 " + FEET + "L-1.5 " + FEET + "Z", d, { w:0.1 }); });
+    plate("M-1.15 .55L1.15 .55L1.3 1.4L.85 2.2L-.85 2.2L-1.3 1.4Z", G.back ? d : a, { w:0.16 });
+    if(G.back){ mirror(function(){ tube("M-.5 1L-.6-.6", "#59636E", 0.2); glow(-0.6, -0.8, 0.4, "#F5934A", 0.8); plate("M-.9 .8L-.16 .8L-.16 1.9L-.9 1.9Z", "#A8542A", { w:0.1 }); }); }
+    else { plate("M-.5 .9L.5 .9L.4 2.05L-.4 2.05Z", EM.bone, { w:0.08 }); lily(0, 1.44, 0.4, EM.red); mirror(function(){ ink("M-1.1 .8L-.5 1.3M-1.1 1.5L-.5 1.6", "#8E969E", 0.08); }); }
+    mirror(function(){
+      G.save(); G.translate(-1.35, 0.95); G.rotate(sw * 0.7); ball(0, 0, 0.42, a, { w:0.1 }); tube("M0 .1L-.35 .9", "#6E7A85", 0.34);
+      G.translate(-0.4, 1.3); for(i = 0; i < 12; i++){ G.save(); G.rotate(i * TAU / 12); plate("M-.12-.5L.02-.76L.14-.5Z", "#C5CDD3", { w:0.02, line:0.02 }); G.restore(); } ball(0, 0, 0.54, "#8E969E", { w:0.1 }); ball(0, 0, 0.2, EM.gold, { w:0.05 }); G.restore();
+      dark("M-1.72 .74C-1.9 .5-1.7 .4-1.72 .14C-1.5 .4-1.4 .6-1.5 .76Z", "#FFC65C"); glow(-1.65, 0.5, 0.4, "#F5934A", 0.9);
+    });
+  }
+
+  /* ---- the Aelvar ---- */
+  var AE = { warder:["#2E7F86", "#E9E3D0"], dancer:["#D9D2BE", "#E9E3D0"], ranger:["#5C6B52", "#C9C3AE"], spider:["#2B2A33", "#B02A34"], drake:["#C2571F", "#E8A23C"], hawk:["#3B6FB8", "#8FC0EE"], singer:["#2B2140", "#D9C36A"], warden2:["#2F6E8C", "#E4C95A"], lord:["#2F6E8C", "#E4C95A"], ilthaen:["#3A2E6B", "#E9E3D0"] }, GEM = { spider:"#FF5A5A", drake:"#FFD45C", singer:"#C79BFF", ilthaen:"#8FE4FF", ranger:"#8FE4A8" };
+  function jewel(x, y, r, k){ var c = GEM[k] || "#FF5A6E"; ball(x, y, r, c, { hi:0.9, w:0.05 }, r * 1.3); glow(x, y, r * 3.4, c, 0.5); }
+  function aelvar(k){
+    var c = AE[k], a = c[0], t = c[1], i, HELM = "M-.6 .34C-.82-.5-.5-1.34 0-1.56C.5-1.34 .82-.5 .6 .34L.3 .82L0 .98L-.3 .82Z";
+    if(k === "warden2" || k === "lord"){
+      plate("M-.5 .6C-.92-.3-.72-1.5 0-1.8C.72-1.5 .92-.3 .5 .6L.2 .92L-.2 .92Z", t, { w:0.18, hi:0.6 });
+      if(G.back){ plate("M-.1-1.74L.1-1.74L.2 .8L-.2 .8Z", a, { w:0.05 }); return; }
+      plate("M-.34 .52C-.6-.2-.44-.8 0-.94C.44-.8 .6-.2 .34 .52L0 .84Z", a, { w:0.12, hi:0.5 }); jewel(0, -1.2, 0.13, k); ink("M0-.8L0 .7", "rgba(255,255,255,.22)", 0.04); glow(0, -0.2, 0.7, "#7FD6FF", 0.35);
+      if(k === "lord") mirror(function(){ plate("M-.5-.9C-1-1.3-1-1.9-.86-2.2C-.7-1.7-.5-1.4-.2-1.4Z", t, { w:0.07 }); }); return;
+    }
+    if(k === "ranger"){
+      var hood = "M-.92 1C-1-.4-.6-1.26 .06-1.4C.6-1.2 1-.4 .92 1";
+      if(G.back){ plate(hood + "C.4 1.16-.4 1.16-.92 1Z", a, { w:0.18 }); ink("M.04-1.3C.06-.5-.06 .3 0 .96", "rgba(0,0,0,.35)", 0.06); return; }
+      plate(hood + "Z", a, { w:0.16 }); dark("M-.6 .9C-.7-.3-.34-.86 0-.88C.34-.86 .7-.3 .6 .9Z", "#0A0F0C"); plate("M-.4-.1C-.36-.5 .36-.5 .4-.1L.3 .56L0 .86L-.3 .56Z", t, { w:0.08 }); mirror(function(){ lens(-0.2, 0.02, "#8FE4A8", 0.72, 0.35); }); ink("M0 .2L0 .8", "rgba(0,0,0,.3)", 0.04); return;
+    }
+    // what goes behind the helm
+    if(k === "dancer"){ for(i = 0; i < 9; i++) tube("M" + (i - 4) * 0.12 + "-1.2C" + (i - 4) * 0.34 + "-1.7 " + (i - 4) * 0.42 + "-" + (0.8 - Math.abs(i - 4) * 0.05) + " " + (i - 4) * 0.3 + " " + (0.3 + (i % 2) * 0.3), i % 2 ? "#C23A2A" : "#8E1F1F", 0.16); }
+    if(k === "hawk") mirror(function(){ plate("M-.5-.4L-1.36-1.3L-1.16-.6L-1.3-.66L-.96-.1L-.56 0Z", t, { w:0.07 }); });
+    if(k === "singer" || k === "ilthaen") mirror(function(){ tube("M-.3-1C-.9-1.2-1-1.7-.8-2.1M-.82-1.5C-1.2-1.5-1.4-1.8-1.34-2.1M-.5-1.14C-.5-1.6-.4-1.8-.3-1.9", k === "ilthaen" ? "#E8D9A0" : t, 0.12); });
+    if(k === "ilthaen") plate("M-.7-.2C-1.1 .4-1 .9-.9 1.3L.9 1.3C1 .9 1.1 .4 .7-.2Z", "#D8C48A", { w:0.12 });
+    plate(HELM, k === "warder" || k === "ilthaen" || k === "dancer" ? t : a, { w:0.14, hi:0.5 });
+    if(G.back){
+      if(k === "dancer") for(i = 0; i < 7; i++) tube("M" + (i - 3) * 0.05 + "-1.4C" + (i - 3) * 0.3 + "-.8 " + (i - 3) * 0.3 + " 0 " + (i - 3) * 0.26 + " " + (0.7 + (i % 2) * 0.24), i % 2 ? "#C23A2A" : "#8E1F1F", 0.2);
+      else if(k === "ilthaen") plate("M-.56-.6C-.9 .2-.8 .9-.66 1.5L.66 1.5C.8 .9 .9 .2 .56-.6Z", "#D8C48A", { w:0.14 });
+      else { plate("M-.1-1.52C-.2-.6-.16 .1-.14 .8L.14 .8C.16 .1 .2-.6 .1-1.52Z", k === "warder" ? a : t, { w:0.05 }); if(k === "drake") plate("M-.16-1.3L0-2.1L.16-1.3L.1 .2L-.1 .2Z", t, { w:0.06 }); }
+      return;
+    }
+    if(k === "warder") plate("M-.56 .1C-.74-.6-.4-1.2 0-1.5C-.1-.9-.2-.4-.56 .1Z", a, { w:0.08 });
+    if(k === "drake"){ plate("M-.14-1.2L0-2.1L.14-1.2L.08-.6L-.08-.6Z", t, { w:0.05 }); mirror(function(){ plate("M-.56-.5L-1-1L-.7-.1Z", t, { w:0.05 }); }); }
+    if(k === "spider"){ mirror(function(){ plate("M-.44 .3C-.8 .6-.7 1-.34 1.16C-.5 .9-.4 .7-.2 .56Z", t, { w:0.05 }); lens(-0.22, -0.26, "#FF5A5A", 0.45, 0.3); lens(-0.34, -0.46, "#FF5A5A", 0.36, 0.3); }); ink("M0-1.5L0-.5", t, 0.1); }
+    var eye = { dancer:"#FFB347", spider:"#FF5A5A", singer:"#C79BFF", ilthaen:"#8FE4FF", drake:"#FFD45C" }[k] || "#7FEBFF";
+    mirror(function(){ dark("M-.52-.2L-.1 .12L-.16 .2L-.48 .06Z"); dark("M-.46-.12L-.14 .12L-.18 .16L-.44 .03Z", eye); glow(-0.3, 0.02, 0.34, eye, 0.7); });
+    if(k === "dancer"){ dark("M-.16 .36C-.1 .28 .1 .28 .16 .36L.12 .74L-.12 .74Z", "#1A0A0A"); mirror(function(){ ink("M-.3 .24L-.34 .6", "#C23A2A", 0.05); }); }
+    else { ink("M-.16 .5L-.06 .66M.16 .5L.06 .66M0 .3L0 .52", "rgba(0,0,0,.45)", 0.05); }
+    jewel(0, -0.62, 0.11, k);
+  }
+  function elfin(k){
+    var c = AE[k], a = c[0], t = c[1], d = mixed(a, "#05080E", 0.45), under = k === "warder" || k === "hawk" ? "#22303A" : d, behind = G.back, robe = k === "singer" || k === "ilthaen", up = { dancer:1, singer:1, ilthaen:1 }[k], i;
+    var cape = k === "ranger" ? "#4C5B45" : k === "ilthaen" ? "#5B4A9A" : null;
+    function plume(){ mirror(function(){ for(i = 3; i >= 0; i--) plate("M-.4 .95L-" + (2.05 - i * 0.2) + " " + (0.05 + i * 0.62) + "L-" + (1.2 - i * 0.06) + " " + (0.98 + i * 0.36) + "Z", i % 2 ? a : t, { w:0.08 }); }); }
+    function legsOf(){ mirror(function(){ tube("M-.7 1L-1.5 .3L-2 1.1", "#5B5966", 0.15); tube("M-.7 1.5L-1.6 1.4L-2 2.3", "#5B5966", 0.15); }); }
+    if(!behind){ if(k === "hawk") plume(); if(k === "spider") legsOf(); if(cape) plate("M-.9 .7C-1.4 1.7-1.5 2.6-1.4 3.25L0 3.05L1.4 3.25C1.5 2.6 1.4 1.7 .9 .7Z", cape, { w:0.16 }); }
+    function limbs(){
+      if(up){ tube("M.95 1.1L1.6 1.95", a, 0.27); arms(k, k === "ilthaen" ? heldRich : held); hand(k === "ilthaen" ? 1.42 : 1.62, 2, under); tube("M-.95 1.1L-1.4 1.9", a, 0.27); hand(-1.42, 1.98, under); if(k === "dancer") pistol(-1.42, 1.9, -1, "#D9D2BE"); else glow(-1.5, 1.8, 0.8, GEM[k], 0.8); return; }
+      if(behind){ arms(k, heldAway); tube("M.95 1.1L1.3 1.7L1.1 1.66", a, 0.27); tube("M-.95 1.1L-1.2 1.75L-.9 1.8", a, 0.27); return; }
+      tube("M.95 1.1L1.12 1.9L.88 2.06", a, 0.27); tube("M-.95 1.1L-1.05 1.95L-.42 2.1", a, 0.27); arms(k, held); hand(0.9, 2.08, under); hand(-0.36, 2.16, under);
+    }
+    if(behind) limbs();
+    if(robe){ plate("M-.6 1.7C-1 2.4-1.1 3-1.08 " + FEET + "L1.08 " + FEET + "C1.1 3 1 2.4 .6 1.7Z", a, { w:0.16 }); mirror(function(){ ink("M-.36 2.2C-.5 2.7-.5 3.1-.56 3.4", "rgba(0,0,0,.4)", 0.07); }); if(!behind) plate("M-.2 1.9L.2 1.9L.28 3.3L0 3.44L-.28 3.3Z", t, { w:0.06 }); }
+    else mirror(function(){ tube("M-.36 2L-.54 2.75", under, 0.36); plate("M-.8 2.66L-.28 2.66L-.24 3.34L-.2 " + FEET + "L-1 " + FEET + "Z", a, { w:0.1 }); plate("M-.74 2.5L-.34 2.5L-.54 2.9Z", t, { w:0.04 }); });
+    plate("M-.8 .72L.8 .72C.74 1.2 .5 1.5 .46 1.7L.58 2.16L0 2.34L-.58 2.16L-.46 1.7C-.5 1.5-.74 1.2-.8 .72Z", a, { w:0.13, hi:0.45 });
+    if(!robe) plate("M-.24 1.96L.24 1.96L.2 2.9L0 3.04L-.2 2.9Z", t, { w:0.05 });
+    if(!behind){ mirror(function(){ plate("M-.66 .8C-.3 .9-.1 1-.06 1.1L-.1 1.5C-.36 1.44-.6 1.2-.66 .8Z", t, { w:0.06 }); }); jewel(0, 1.24, 0.13, k); }
+    else if(k !== "hawk" && k !== "spider" && !cape){ plate("M-.4 .8L.4 .8L.2 1.7L0 1.86L-.2 1.7Z", t, { w:0.07 }); jewel(0, 1.2, 0.12, k); }
+    if(!behind) limbs();
+    mirror(function(){ plate("M-1.5 1.24C-1.66 .8-1.3 .46-.72 .62C-.74 .96-.94 1.2-1.5 1.24Z", k === "dancer" ? "#C8BFA8" : a, { w:0.1, hi:0.45 }); ink("M-1.46 1.2C-1.56 .84-1.26 .54-.78 .66", t, 0.06); });
+    if(behind){ if(k === "hawk") plume(); if(k === "spider"){ legsOf(); plate("M-.56 .76L.56 .76L.66 1.5L0 1.9L-.66 1.5Z", t, { w:0.1 }); } if(cape){ plate("M-.9 .64C-1.3 1.7-1.36 2.6-1.3 3.25L0 3.4L1.3 3.25C1.36 2.6 1.3 1.7 .9 .64Z", cape, { w:0.18 }); ink("M-.45 1C-.6 1.9-.55 2.6-.6 3.1M.45 1C.6 1.9 .55 2.6 .6 3.1", "rgba(0,0,0,.35)", 0.07); if(k === "ilthaen") jewel(0, 1.7, 0.16, k); } }
+  }
+  function ghostly(k){
+    var a = AE[k][0], t = AE[k][1], big = k === "lord", behind = G.back, i;
+    if(!behind && big) mirror(function(){ plate("M-.7 .8L-1.9-.5L-1.5 .9Z", t, { w:0.08 }); });
+    if(behind && !big) arms(k, heldAway);
+    mirror(function(){ tube("M-.42 2L-.72 2.7", a, 0.42); plate("M-1.02 2.56C-.96 2.4-.4 2.4-.36 2.56L-.26 " + FEET + "L-1.3 " + FEET + "Z", t, { w:0.13 }); ball(-0.7, 2.66, 0.2, a, { w:0.06 }); });
+    plate("M-1.1 .7C-.6 .5 .6 .5 1.1 .7C1.06 1.4 .7 1.7 .62 2.04L.4 2.4L-.4 2.4L-.62 2.04C-.7 1.7-1.06 1.4-1.1 .7Z", a, { w:0.16, hi:0.5 });
+    if(!behind){ plate("M-.6 .8C-.2 1-.1 1.3 0 1.8C.1 1.3 .2 1 .6 .8C.2 .7-.2 .7-.6 .8Z", t, { w:0.06 }); jewel(0, 1.02, 0.16, k); plate("M-.24 2.04L.24 2.04L.2 2.9L0 3.06L-.2 2.9Z", t, { w:0.05 }); }
+    else { mirror(function(){ plate("M-.6 .5C-.9-.1-.8-.7-.5-1.1C-.3-.5-.3 .3-.2 1.5Z", t, { w:0.09 }); }); jewel(0, 1.1, 0.16, k); }
+    if(big){ mirror(function(){ tube("M-1.3 1.1L-1.7 1.8L-1.5 2.2", a, 0.36); ball(-1.48, 2.36, 0.32, t, { w:0.08 }); }); G.save(); G.translate(1.5, 0.5); G.rotate(G.pose === "aim" || G.pose === "kick" ? 0.7 : 0.35); sleek(k, 1.9); G.restore(); }
+    else if(!behind){ tube("M1.1 1.1L1.3 1.9L.95 2.1", a, 0.34); tube("M-1.1 1.1L-1.25 2L-.5 2.14", a, 0.34); arms(k, held); hand(0.96, 2.12, t); hand(-0.4, 2.2, t); }
+    else { tube("M1.1 1.1L1.45 1.75L1.2 1.75", a, 0.34); tube("M-1.1 1.1L-1.4 1.8L-1 1.85", a, 0.34); }
+    mirror(function(){ plate("M-1.9 1.2C-2 .6-1.5 .28-.86 .5C-.8 .96-1.1 1.4-1.9 1.2Z", t, { w:0.13, hi:0.5 }); });
+  }
+  // everything they shoot with is grown and not made
+  function sleek(k, long){
+    var body = { warder:"#E9E3D0", ranger:"#7A6A4E", spider:"#8E2A34", drake:"#C2571F", hawk:"#8FC0EE", warden2:"#D9CFA8", lord:"#E4C95A" }[k] || "#E9E3D0", g = { drake:"#FFB347", spider:"#FF8A8A", warden2:"#C79BFF", lord:"#8FE4FF", ranger:"#8FE4A8", hawk:"#7FD6FF" }[k] || "#7FEBFF";
+    if(k === "spider"){ plate("M-.3-" + (long - 0.5) + "C-.5-" + long + " .5-" + long + " .3-" + (long - 0.5) + "L.16-.7L-.16-.7Z", "#2B2A33", { w:0.07 }); } else plate("M-.08-" + long + "L.08-" + long + "L.13-.7L-.13-.7Z", mixed(body, "#000000", 0.35), { w:0.05 });
+    plate("M-.2-1C-.34-.5-.3 .1-.14 .6L.3 .72C.18 .3 .34-.4 .2-1Z", body, { w:0.08, hi:0.5 }); plate("M.2-.3C.5-.3 .52 .06 .3 .14Z", mixed(body, "#000000", 0.3), { w:0.04 });
+    ball(0, -0.3, 0.11, g, { line:0.02, hi:0.9 }); glow(0, -0.3, 0.5, g, 0.7); glow(0, -long, 0.4, g, 0.75);
+  }
+  function bust2(kind, f){
+    var i;
+    if(f === "ember"){
+      if(kind === "engine"){ plate("M-2.2 .8L2.2 .8L2 3L-2 3Z", "#7E2327", { w:0.2 }); plate("M-.9 1.1L.9 1.1L.8 3L-.8 3Z", EM.bone, { w:0.1 }); lily(0, 2, 0.6, EM.red); mirror(function(){ ink("M-2 1.1L-.9 1.7M-2 2L-.9 2.2", "#8E969E", 0.12); }); rivets([[-1.9, 1], [1.9, 1], [-1.8, 2.4], [1.8, 2.4]]); wear(16, -2, 0.9, 4, 1.6); return; }
+      if(kind === "novice" || kind === "penit"){ plate("M-1.9 3C-1.8 1.4-1.1 .84 0 .84C1.1 .84 1.8 1.4 1.9 3Z", kind === "novice" ? "#B7AB92" : "#6E2620", { w:0.2 }); if(kind === "penit"){ ink("M-1.3 1.3L.9 3M1.3 1.3L-.9 3", "#59636E", 0.16); plate("M-.3 1.6L.36 1.54L.44 2.8L-.24 2.86Z", EM.bone, { w:0.07 }); ink("M-.14 1.8L.24 1.76M-.12 2L.26 1.96M-.1 2.2L.14 2.18", "#4A3A30", 0.05); } else lily(0, 1.8, 0.4, EM.red); return; }
+      if(kind === "canon") plate("M-2.1 3C-2 1.2-1.1 .6 0 .6C1.1 .6 2 1.2 2.1 3Z", "#7A1A20", { w:0.2 });
+      var s = kind === "canon" ? "#C9CDD4" : EM.steel;
+      plate("M-1 1L1 1L1.05 3L-1.05 3Z", s, { w:0.14 }); plate("M-.6 .84C-.3 1.1 .3 1.1 .6 .84L.8 1.16C.3 1.5-.3 1.5-.8 1.16Z", kind === "hospit" ? EM.bone : EM.red, { w:0.08 }); lily(0, 1.98, 0.56, kind === "canon" ? EM.red : EM.gold);
+      mirror(function(){ plate("M-1.86 2.5C-2 1.4-1.5 .9-1 1.02C-.7 1.16-.74 1.9-1 2.5Z", s, { w:0.15 }); ink("M-1.83 2.46C-1.94 1.44-1.48 .96-1.02 1.07", EM.gold, 0.09); }); lily(-1.4, 1.84, 0.3, EM.bone); wear(12, -1.8, 1.1, 3.6, 1.4);
+      if(kind === "seraph"){ mirror(function(){ pistol(-1.35, 2.3, -1, "#6E7A85"); }); } return;
+    }
+    var c = AE[kind], a = c[0], t = c[1], gh = kind === "lord" || kind === "warden2", w = gh ? 2.1 : 1.6;
+    if(kind === "hawk") mirror(function(){ for(i = 3; i >= 0; i--) plate("M-.6 1.6L-" + (2.5 - i * 0.2) + " " + (0 + i * 0.6) + "L-1.5 " + (1.6 + i * 0.3) + "Z", i % 2 ? a : t, { w:0.09 }); });
+    if(kind === "spider") mirror(function(){ tube("M-.8 1.8L-1.9 .5L-2.4 1.6", "#5B5966", 0.18); });
+    if(kind === "ranger" || kind === "ilthaen" || kind === "singer") plate("M-1.9 3C-1.8 1.3-1 .7 0 .7C1 .7 1.8 1.3 1.9 3Z", { ranger:"#4C5B45", ilthaen:"#5B4A9A", singer:"#1E1730" }[kind], { w:0.2 });
+    plate("M-1 1C-.4 .8 .4 .8 1 1L.8 3L-.8 3Z", a, { w:0.14, hi:0.45 }); mirror(function(){ plate("M-.86 1.14C-.4 1.3-.12 1.5-.06 1.7L-.12 2.4C-.5 2.3-.8 1.9-.86 1.14Z", t, { w:0.08, hi:0.5 }); }); jewel(0, 1.8, 0.2, kind);
+    mirror(function(){ plate("M-" + w + " 2.2C-" + (w + 0.2) + " 1.4-" + (w - 0.3) + " .8-.8 1.02C-.8 1.6-1.1 2.1-" + w + " 2.2Z", gh ? t : a, { w:0.13, hi:0.5 }); ink("M-" + (w - 0.04) + " 2.14C-" + (w + 0.12) + " 1.42-" + (w - 0.3) + " .88-.86 1.08", gh ? a : t, 0.07); });
+  }
+
   function figure(kind, look){
     var f = KINDS[kind].f; look = look || { stripe:TRIM, lens:"#5CE07A" };
-    if(!f) brother(kind, look); else ({ grukk:grukk, skarn:skarn, husks:husk, sworn:sworn })[f](kind);
+    if(!f) brother(kind, look); else ({ grukk:grukk, skarn:skarn, husks:husk, sworn:sworn, ember:ember, aelvar:aelvar })[f](kind);
   }
 
   /* ---- below the neck ---- */
+  var EDGE = { varkesh:["#7A3A3A", "#FF4B33"], canon:["#E8C46A", "#FF9A3C"], dancer:["#CFEFF4", "#7FEBFF"], hospit:["#D5DBE0", "#A8F0D0"] };
+  // what each of them carries
+  var HOLDS = { bro:"rifle", plasma:"plasma", gunner:"heavy", sniper:"long", flame:"flamer", breacher:"melta", scout:"rifle", iron:"heavy", assault:"saw", sgt:"saw", blade:"sword", shield:"hammer", forge:"axe", seer:"staff", oath:"mace", medic:"rifle",
+      boy:"cleaver", nob:"claw", boss:"claw", shoot:"gun", stormer:"cleaver", burna:"flamer", dok:"cleaver", snik:"spear", weird:"staff", husk:"beam", warden:"beam", glaive:"glaive", khet:"glaive", traitor:"rifle", havoc:"heavy", raptor:"cleaver", sorc:"staff", varkesh:"sword", cultist:"gun", zealot:"cleaver" , sister:"rifle", burner:"flamer", melter:"melta", novice:"mace", penit:"saw", hospit:"sword", canon:"sword", warder:"sleek", ranger:"sleek", spider:"sleek", drake:"sleek", hawk:"sleek", warden2:"sleek", lord:"sleek", dancer:"sword", singer:"staff", ilthaen:"glaive" };
   function arms(kind, hold){
-    var steel = "#7C8791", darkS = "#3C4650", w = { bro:"rifle", plasma:"plasma", gunner:"heavy", sniper:"long", flame:"flamer", breacher:"melta", scout:"rifle", iron:"heavy", assault:"saw", sgt:"saw", blade:"sword", shield:"hammer", forge:"axe", seer:"staff", oath:"mace", medic:"rifle",
-      boy:"cleaver", nob:"claw", boss:"claw", shoot:"gun", stormer:"cleaver", burna:"flamer", dok:"cleaver", snik:"spear", weird:"staff", husk:"beam", warden:"beam", glaive:"glaive", khet:"glaive", traitor:"rifle", havoc:"heavy", raptor:"cleaver", sorc:"staff", varkesh:"sword", cultist:"gun", zealot:"cleaver" }[kind], i;
+    var steel = "#7C8791", darkS = "#3C4650", w = HOLDS[kind], i;
     if(!w) return;
     G.save(); if(hold) hold(w); else { G.translate(1.5, 1.5); G.rotate(0.28); }
     if(w === "saw" || w === "sword" || w === "cleaver"){
       tube("M0 .7L0 .1", "#4A3626", 0.14);
       if(w === "saw"){ for(i = 0; i < 9; i++) mirror(function(){ plate("M-.16 " + (-0.1 - i * 0.24) + "l-.13 .05l.13 .1Z", "#C5CDD3", { w:0.02, line:0.015 }); }); plate("M-.18 .1L.18 .1L.18-2.2L0-2.42L-.18-2.2Z", "#5A2F28"); ink("M0-.1L0-2.1", steel, 0.08); }
-      else if(w === "sword"){ plate("M-.14 .1L.14 .1L.12-2.3L0-2.7L-.12-2.3Z", kind === "varkesh" ? "#7A3A3A" : "#C3D3E2", { hi:0.6 }); ink("M0 0L0-2.4", kind === "varkesh" ? "#FF6A4A" : "#DDF2FF", 0.03); glow(0, -1.4, 1.1, kind === "varkesh" ? "#FF4B33" : "#7FC8FF", 0.35); }
+      else if(w === "sword"){ plate("M-.14 .1L.14 .1L.12-2.3L0-2.7L-.12-2.3Z", EDGE[kind] ? EDGE[kind][0] : "#C3D3E2", { hi:0.6 }); ink("M0 0L0-2.4", EDGE[kind] ? EDGE[kind][1] : "#DDF2FF", 0.03); glow(0, -1.4, 1.1, EDGE[kind] ? EDGE[kind][1] : "#7FC8FF", 0.35); }
       else { plate("M-.1 .1L.12 .1L.34-1.9L.1-2.3L-.24-2L-.16-1Z", "#98A2AA"); dark("M-.2-1.5l.1 .06l-.1 .08Z"); wear(8, -0.15, -2, 0.4, 1.8); }
       plate("M-.36 .06L.36 .06L.36 .2L-.36 .2Z", TRIM, { w:0.04 });
     } else if(w === "hammer" || w === "axe" || w === "mace" || w === "staff" || w === "spear" || w === "glaive"){
@@ -1650,10 +1940,11 @@
       if(w === "hammer"){ plate("M-.6-2.4L.6-2.4L.6-1.7L-.6-1.7Z", steel); plate("M-.22-2.44L.22-2.44L.22-1.66L-.22-1.66Z", TRIM); G.globalCompositeOperation = "lighter"; ink("M-.7-2.5L-.5-2.1L-.72-1.9M.6-2.6L.76-2.2L.6-1.9", "#9FD8FF", 0.05); G.globalCompositeOperation = "source-over"; glow(0, -2, 1, "#6FC7FF", 0.35); }
       if(w === "axe"){ plate("M.06-2.2C.7-2.4 .8-1.6 .5-1.2C.4-1.5 .2-1.6 .06-1.6Z", steel); plate("M-.06-2.1L-.5-2.2L-.44-1.7L-.06-1.7Z", "#8A6A3A"); }
       if(w === "mace"){ ball(0, -2.05, 0.4, TRIM); ball(0, -2.05, 0.24, "#D8CDB2"); mirror(function(){ plate("M-.3-2.1L-.8-2.5L-.62-1.9L-.36-1.8Z", TRIM); }); }
-      if(w === "staff"){ var g0 = { seer:"#8FC6FF", weird:"#7BFF6A", sorc:"#B07BFF" }[kind]; mirror(function(){ tube("M0-1.7C-.5-1.8-.5-2.3-.2-2.5", kind === "weird" ? "#DCCBA6" : TRIM, 0.1); }); ball(0, -2.15, 0.2, g0, { line:0 }); glow(0, -2.15, 0.9, g0, 0.9); }
+      if(w === "staff"){ var g0 = { seer:"#8FC6FF", weird:"#7BFF6A", sorc:"#B07BFF", singer:"#C79BFF" }[kind]; mirror(function(){ tube("M0-1.7C-.5-1.8-.5-2.3-.2-2.5", kind === "weird" ? "#DCCBA6" : TRIM, 0.1); }); ball(0, -2.15, 0.2, g0, { line:0 }); glow(0, -2.15, 0.9, g0, 0.9); }
       if(w === "spear") plate("M-.16-1.8L0-2.5L.16-1.8Z", steel);
-      if(w === "glaive"){ plate("M-.1-1.6C.7-1.7 .9-2.2 .5-2.8C.56-2.3 .3-2.1-.1-2.1Z", "#4DFF88", { w:0.05 }); glow(0.4, -2.2, 1, "#4DFF88", 0.6); }
+      if(w === "glaive"){ var gl = kind === "ilthaen" ? "#8FE4FF" : "#4DFF88"; plate("M-.1-1.6C.7-1.7 .9-2.2 .5-2.8C.56-2.3 .3-2.1-.1-2.1Z", gl, { w:0.05 }); glow(0.4, -2.2, 1, gl, 0.6); }
     } else if(w === "claw"){ G.translate(-0.1, -0.2); ball(0, 0.1, 0.5, "#6A7178"); mirror(function(){ plate("M-.44 0C-.8-.6-.6-1.3-.2-1.6C-.24-1.1-.1-.8-.06-.3Z", kind === "boss" ? "#A8331F" : "#7D858C"); }); rivets([[-0.3, 0.2], [0, 0.3], [0.3, 0.2]]); wear(10, -0.5, -1.2, 1, 1.4); }
+    else if(w === "sleek") sleek(kind, kind === "ranger" ? 2.5 : kind === "lord" ? 2.2 : 1.6);
     else {
       var long = { rifle:1.5, plasma:1.5, heavy:1.9, long:2.5, flamer:1.4, melta:1.2, gun:1.4, beam:1.7 }[w], wide = w === "heavy" ? 0.36 : 0.24;
       plate("M-.09-" + long + "L.09-" + long + "L.09 0L-.09 0Z", steel); dark("M-.06-" + long + "l.12 0l0 .12l-.12 0Z"); if(w === "heavy") mirror(function(){ plate("M-.26-" + (long - 0.2) + "L-.12-" + (long - 0.2) + "L-.12 0L-.26 0Z", steel, { w:0.04 }); });
@@ -1668,6 +1959,7 @@
   }
   function bust(kind, who){
     var f = KINDS[kind].f, a = coat(kind), i, look = who.look || {};
+    if(f === "ember" || f === "aelvar"){ bust2(kind, f); return; }
     if(!f && kind !== "sentry" && kind !== "ancient" || f === "sworn" && kind !== "cultist" && kind !== "zealot" && kind !== "hulk"){
       var d = mixed(a, "#05080E", 0.35), trim = f ? "#A17B34" : TRIM, sc = kind === "scout";
       if(sc) a = "#46593F";
@@ -1698,7 +1990,7 @@
   }
 
   /* ---- where they stand ---- */
-  var SKY = { p:["#3E5A78", "#141B26", "#0A0E14", "#8FB4E0"], grukk:["#8A4A20", "#2C1A10", "#0E0A07", "#FF9A4A"], skarn:["#5C2F6E", "#1E1228", "#0B070F", "#D08BFF"], husks:["#1E6A4C", "#0C211B", "#050C0A", "#4DFF88"], sworn:["#7A241C", "#240E0E", "#0C0606", "#FF6A4A"] };
+  var SKY = { p:["#3E5A78", "#141B26", "#0A0E14", "#8FB4E0"], grukk:["#8A4A20", "#2C1A10", "#0E0A07", "#FF9A4A"], skarn:["#5C2F6E", "#1E1228", "#0B070F", "#D08BFF"], husks:["#1E6A4C", "#0C211B", "#050C0A", "#4DFF88"], sworn:["#7A241C", "#240E0E", "#0C0606", "#FF6A4A"], ember:["#8A5A24", "#2A1712", "#0E0808", "#FFC27A"], aelvar:["#2C6E86", "#101F33", "#070C16", "#8FE4FF"] };
   var GRAIN = null;
   function grain(){ if(GRAIN) return GRAIN; GRAIN = document.createElement("canvas"); GRAIN.width = GRAIN.height = 128; var c = GRAIN.getContext("2d"), d = c.createImageData(128, 128), r = mulberry(9); for(var i = 0; i < d.data.length; i += 4){ var v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } c.putImageData(d, 0, 0); return GRAIN; }
   function backdrop(c, px, f){
@@ -1709,6 +2001,8 @@
     if(f === "grukk") for(i = 0; i < 6; i++) c.fill(new Path2D("M" + i * 0.19 + " 1l.02-" + (0.35 + r() * 0.4) + "l.07-.05l.05 .1l0 .6Z"));
     if(f === "skarn") for(i = 0; i < 6; i++) c.fill(new Path2D("M" + (i * 0.2 - 0.05) + " 1C" + i * 0.2 + " .7 " + (i * 0.2 + 0.1) + " " + (0.3 + r() * 0.2) + " " + (i * 0.2 + (r() - 0.5) * 0.2) + " " + (0.05 + r() * 0.3) + "C" + (i * 0.2 + 0.16) + " .5 " + (i * 0.2 + 0.1) + " .8 " + (i * 0.2 + 0.12) + " 1Z"));
     if(f === "husks"){ c.fill(new Path2D("M.1 1L.3 .2L.7 .2L.9 1Z")); c.strokeStyle = tint(s[3], 0.35); c.lineWidth = 0.008; c.stroke(new Path2D("M.3 .2L.7 .2M.24 .44L.4 .44L.4 .32M.76 .44L.6 .44L.6 .32M.18 .68L.3 .68M.82 .68L.7 .68")); }
+    if(f === "ember") for(i = 0; i < 5; i++){ var ax = i * 0.22 - 0.02; c.fill(new Path2D("M" + ax + " 1l0-.62c0-.12 .06-.2 .08-.24c.02 .04 .08 .12 .08 .24l0 .62Z")); }
+    if(f === "aelvar") for(i = 0; i < 5; i++){ var bx = 0.02 + i * 0.22; c.fill(new Path2D("M" + bx + " 1C" + (bx + 0.03) + " .6 " + (bx - 0.02) + " .3 " + (bx + 0.06) + " " + (0.04 + r() * 0.16) + "C" + (bx + 0.07) + " .36 " + (bx + 0.12) + " .6 " + (bx + 0.1) + " 1Z")); }
     c.globalCompositeOperation = "lighter";
     for(i = 0; i < 16; i++){ c.fillStyle = tint(s[3], 0.12 + r() * 0.5); c.beginPath(); c.arc(r(), r(), 0.002 + r() * 0.006, 0, TAU); c.fill(); }
     c.restore();
@@ -1734,7 +2028,7 @@
   }
   // from behind, a gun is on the far side of him and shows past his shoulder; anything held up is still up
   function heldAway(w){
-    if(LONG[w]){ G.translate(1.2, 1.42); G.rotate(0.6); G.scale(1, w === "long" ? 0.86 : 1); } else held(w);
+    if(LONG[w]){ G.translate(1.2, 1.42 - (aimed() ? 0.26 : 0)); G.rotate(aimed() ? 0.4 : 0.6); if(G.pose === "kick") G.translate(0, 0.24); G.scale(1, w === "long" ? 0.86 : 1); } else held(w);
   }
   // what every one of them has on his back
   function pack(kind, a, m, trim){
@@ -1768,14 +2062,18 @@
     figure(kind, look);
     if(slim) plate("M-.55 .95L.55 .95L.6 1.95L-.6 1.95Z", "#5A4C34", { w:0.1 }); else if(!cloak && kind !== "iron") pack(kind, a, m, trim);
   }
-  function hand(x, y, col){ ball(x, y, 0.25, col, { w:0.07 }); }
-  var LONG = { rifle:1, plasma:1, heavy:1, long:1, flamer:1, melta:1, gun:1, beam:1 };
+  // the pose it is being drawn in: aiming, the kick of the shot, the arm drawn back, and the blow
+  function aimed(){ return G.pose === "aim" || G.pose === "kick"; }
+  function hand(x, y, col){ ball(x, y - (aimed() && Math.abs(x) < 1.2 ? 0.3 : 0), 0.25, col, { w:0.07 }); }
+  var LONG = { rifle:1, plasma:1, heavy:1, long:1, flamer:1, melta:1, gun:1, beam:1, sleek:1 };
   // a gun is carried across the body, pointing the way he faces; anything else is held up
   function held(w){
-    if(LONG[w]){ G.translate(w === "long" ? 0.1 : 0.2, 1.95); G.rotate(1.36); G.scale(1.02, w === "long" ? 0.9 : 1.02); }
-    else if(w === "claw"){ G.translate(1.72, 1.95); G.rotate(0.12); G.scale(0.78, 0.78); }
-    else { G.translate(1.62, 2.0); G.rotate(0.3); G.scale(0.82, 0.82); }
+    var wind = G.pose === "wind", hit = G.pose === "hit";
+    if(LONG[w]){ G.translate((w === "long" ? 0.1 : 0.2) - (G.pose === "kick" ? 0.3 : 0), aimed() ? 1.62 : 1.95); G.rotate(aimed() ? (G.pose === "kick" ? 1.42 : 1.55) : 1.36); G.scale(1.02, w === "long" ? 0.9 : 1.02); }
+    else if(w === "claw"){ G.translate(hit ? 1.2 : 1.72, wind ? 1.7 : 1.95); G.rotate(wind ? 0.5 : hit ? -0.75 : 0.12); G.scale(0.78, 0.78); }
+    else { var tall_ = w === "staff" || w === "glaive" || w === "hammer" || w === "spear"; G.translate(1.62, wind && tall_ ? 1.5 : 2.0); G.rotate(wind ? (tall_ ? 0.16 : 0.62) : hit ? -1.02 : 0.3); G.scale(0.82, 0.82); }
   }
+  function heldRich(){ G.translate(1.4, G.pose === "wind" ? 1.6 : 2); G.rotate(G.pose === "wind" ? 0.08 : G.pose === "hit" ? -0.95 : 0.22); G.scale(0.86, 0.86); }
   function armoured(kind, look){
     var f = KINDS[kind].f, a = kind === "scout" ? "#46593F" : coat(kind), d = mixed(a, "#05080E", 0.38), m = mixed(a, "#10161E", 0.6), trim = f ? "#A17B34" : TRIM, slim = kind === "scout", big = kind === "iron" ? 1.18 : 1, i;
     var cloak = { sniper:"#3F5238", seer:"#24477F", oath:"#3A2A22", sorc:"#38204F", varkesh:"#5A1A16", blade:"#7E2A20" }[kind];
@@ -1859,7 +2157,7 @@
   }
   function bones(k){
     var metal = "#A7B3B8", deep = "#59656D", rich = k === "khet" || k === "glaive", plateC = rich ? "#D2AA44" : metal, i;
-    var behind = G.back, away = rich ? function(){ G.translate(1.4, 2); G.rotate(0.22); G.scale(0.86, 0.86); } : heldAway;
+    var behind = G.back, away = rich ? heldRich : heldAway;
     if(behind && k !== "flenser" && k !== "annihil"){ arms(k, away); tube("M1.2 1L1.5 1.7L1.4 1.95", metal, 0.22); tube("M-1.2 1L-1.45 1.7L-1.1 1.9", metal, 0.22); }
     if(k === "khet" && !behind) plate("M-1.2 .7C-1.7 1.8-1.8 2.7-1.6 3.4L1.6 3.4C1.8 2.7 1.7 1.8 1.2 .7Z", "#1E4A3C", { w:0.16 });
     mirror(function(){ tube("M-.4 2.35L-.62 2.95", metal, 0.24); tube("M-.62 2.95L-.55 3.35", metal, 0.22); ball(-0.62, 2.92, 0.17, deep, { w:0.05 }); plate("M-1 3.28L-.32 3.28L-.24 " + FEET + "L-1.12 " + FEET + "Z", metal, { w:0.06 }); });
@@ -1867,7 +2165,7 @@
     glow(0, 1.4, 1, "#4DFF88", 0.6); plate("M-.66 2.08L.66 2.08L.4 2.62L0 2.8L-.4 2.62Z", plateC, { w:0.08 });
     if(k === "flenser" || k === "annihil"){ mirror(function(){ tube("M-1.2 1L-1.62 1.7L-1.4 2.3", metal, 0.22); for(i = 0; i < 3; i++) plate("M" + (-1.62 + i * 0.16) + " 2.24l.12 0l" + (-0.06 - i * 0.05) + " .74Z", "#C9D3D8", { w:0.02, line:0.025 }); }); }
     else if(behind) for(i = 0; i < 4; i++) ball(0, 1 + i * 0.32, 0.17, metal, { w:0.05 }, 0.12);
-    else { tube("M1.2 1L1.45 1.7L.95 2.05", metal, 0.22); tube("M-1.2 1L-1.4 1.8L-.45 2.1", metal, 0.22); var keep = held; arms(k, rich ? function(){ G.translate(1.4, 2); G.rotate(0.22); G.scale(0.86, 0.86); } : keep); if(rich) tube("M1.2 1L1.42 1.95", metal, 0.22); hand(rich ? 1.42 : 0.95, 2.05, metal); if(!rich) hand(-0.4, 2.12, metal); }
+    else { tube("M1.2 1L1.45 1.7L.95 2.05", metal, 0.22); tube("M-1.2 1L-1.4 1.8L-.45 2.1", metal, 0.22); var keep = held; arms(k, rich ? heldRich : keep); if(rich) tube("M1.2 1L1.42 1.95", metal, 0.22); hand(rich ? 1.42 : 0.95, 2.05, metal); if(!rich) hand(-0.4, 2.12, metal); }
     mirror(function(){ plate("M-1.62 1.42C-1.7 .86-1.4 .55-.6 .66L-.6 .92C-1 1-1.1 1.2-1.15 1.42Z", plateC, { w:0.09, hi:0.5 }); });
     if(behind && k === "khet"){ plate("M-1 .7C-1.4 1.8-1.5 2.7-1.4 3.35L0 3.2L1.4 3.35C1.5 2.7 1.4 1.8 1 .7Z", "#1E4A3C", { w:0.18 }); ink("M-.5 1C-.7 2-.6 2.6-.7 3.2M.5 1C.7 2 .6 2.6 .7 3.2", "rgba(0,0,0,.4)", 0.08); }
   }
@@ -1888,26 +2186,30 @@
     if(kind === "ancient" || kind === "hulk" || kind === "kan") hulking(kind);
     else if(kind === "cultist" || kind === "zealot") robed(kind);
     else if(!f || f === "sworn"){ if(back){ armouredBack(kind, look); return; } armoured(kind, look); }
-    else ({ grukk:brute, skarn:beast, husks:bones })[f](kind);
+    else if(kind === "engine") engineBody(); else if(kind === "lord" || kind === "warden2") ghostly(kind);
+    else ({ grukk:brute, skarn:beast, husks:bones, ember:sisterly, aelvar:elfin })[f](kind);
     figure(kind, look);
   }
 
   var MINIS = {}, PORTRAITS = {};
   function dpr(){ return Math.min(window.devicePixelRatio || 1, 3); }
-  function tall(kind){ var k = KINDS[kind]; return k.boss ? 1.36 : k.big || kind === "iron" ? 1.18 : kind === "snik" ? 0.8 : kind === "skitter" || kind === "mite" ? 0.72 : 1; }
+  function tall(kind){ var k = KINDS[kind]; return k.tall ? k.tall : k.boss ? 1.36 : k.big || kind === "iron" ? 1.18 : kind === "snik" ? 0.8 : kind === "skitter" || kind === "mite" ? 0.72 : 1; }
   // drawn half as big again as it is shown, so that zooming in stays sharp; w and h are what it is on the board, and it stands at w/2, h - foot
-  function mini(kind, look, T, back){
+  function mini(kind, look, T, back, pose){
     look = look || { stripe:TRIM, lens:"#5CE07A" };
-    var key = kind + (back ? "<" : ">") + T + look.stripe + look.lens + !!look.scar;
+    var key = kind + (pose || "") + (back ? "<" : ">") + T + look.stripe + look.lens + !!look.scar;
     if(MINIS[key]) return MINIS[key];
     var U = T * 0.245 * tall(kind), k = Math.min(dpr() * 1.35, 3.6), w = U * 6.2, h = U * 6.1, foot = U * 0.35, px = Math.ceil(Math.max(w, h) * k), f = KINDS[kind].f || "p";
     HAND = mulberry(kind.length * 77 + kind.charCodeAt(0));
-    var cv = studio(px, U * k, w * k / 2, (h - foot - FEET * U) * k, true, function(){ whole(kind, look, back); });
+    var cv = studio(px, U * k, w * k / 2, (h - foot - FEET * U) * k, true, function(){ G.pose = pose; whole(kind, look, back); });
     var rim = rimmed(cv, SKY[f][3], Math.max(1, U * k * 0.07)), c = cv.getContext("2d");
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-atop"; c.globalAlpha = 0.6; c.drawImage(rim, 0, 0);
-    // and the same in plain white, for the moment it is hit
-    var wh = document.createElement("canvas"); wh.width = wh.height = px; var q = wh.getContext("2d"); q.drawImage(cv, 0, 0); q.globalCompositeOperation = "source-in"; q.fillStyle = "#fff"; q.fillRect(0, 0, px, px);
-    return (MINIS[key] = { cv:cv, white:wh, s:px / k, w:w, h:h, foot:foot, top:U * (FEET + 1.1) });
+    return (MINIS[key] = { cv:cv, s:px / k, w:w, h:h, foot:foot, u:U, top:U * (FEET + 1.1) });
+  }
+  // the same in plain white, for the moment it is hit
+  function whited(m){
+    if(m.white) return m.white;
+    var wh = m.white = document.createElement("canvas"), q = wh.getContext("2d"); wh.width = wh.height = m.cv.width; q.drawImage(m.cv, 0, 0); q.globalCompositeOperation = "source-in"; q.fillStyle = "#fff"; q.fillRect(0, 0, wh.width, wh.height); return wh;
   }
 
   function portrait(cv, px, who, dead){
@@ -1968,9 +2270,11 @@
     grukk:{ a:"#2A302C", warm:"rgba(120,96,60,.16)", side:"#3C3730", top:"#6A6155", edge:"#857A6A", home:"rgba(79,120,150,.13)" },
     skarn:{ a:"#2B2533", warm:"rgba(130,80,150,.16)", side:"#3B2F40", top:"#665470", edge:"#80698B", home:"rgba(79,120,170,.13)" },
     husks:{ a:"#1D2B29", warm:"rgba(70,130,110,.16)", side:"#1E312E", top:"#3A5650", edge:"#52766E", home:"rgba(79,130,150,.13)" },
-    sworn:{ a:"#2A2830", warm:"rgba(140,70,60,.15)", side:"#33323B", top:"#5D5B69", edge:"#777485", home:"rgba(79,110,160,.14)" }
+    sworn:{ a:"#2A2830", warm:"rgba(140,70,60,.15)", side:"#33323B", top:"#5D5B69", edge:"#777485", home:"rgba(79,110,160,.14)" },
+    ember:{ a:"#312B28", warm:"rgba(170,110,50,.15)", side:"#4A4038", top:"#8A7C6A", edge:"#B3A48C", home:"rgba(79,120,160,.14)" },
+    aelvar:{ a:"#1F2E33", warm:"rgba(80,170,160,.14)", side:"#3E5560", top:"#A9B8B4", edge:"#D8E4DE", home:"rgba(79,120,190,.14)" }
   };
-  var SIDE = { grukk:["#26331A", "#5C8433"], skarn:["#2C1F35", "#8B5BA3"], husks:["#1A2B26", "#5FA88A"], sworn:["#331C1A", "#A8443A"] };
+  var SIDE = { grukk:["#26331A", "#5C8433"], skarn:["#2C1F35", "#8B5BA3"], husks:["#1A2B26", "#5FA88A"], sworn:["#331C1A", "#A8443A"], ember:["#3A2A14", "#D0AE5C"], aelvar:["#12303A", "#6FD3DC"] };
 
   /* The board is far bigger than the screen, so there is a camera. It looks
      at a place on the ground (x, y, in board pixels) from a height (z). A
@@ -2130,6 +2434,8 @@
         for(var m = 0; m < 4; m++){ c.fillStyle = r() < 0.5 ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.18)"; c.fillRect(X + le + r() * (W - 6), Y + jag + 3 + r() * (face - jag - 8), 2 + r() * 5, 1.5 + r() * 2); }
         if(!dn) for(m = 0; m < 3; m++) if(r() < 0.6){ var rb = 1.5 + r() * 2.5; c.fillStyle = L.side; c.fillRect(X + r() * T, Y + T * 0.94 + r() * T * 0.1, rb * 1.4, rb); }
         if(b.m.f === "husks" && (x + y) % 2) line(c, "rgba(92,255,143,.4)", 1.4, [[X + T * 0.3, Y + T * 0.22], [X + T * 0.5, Y + T * 0.22], [X + T * 0.5, Y + T * 0.4], [X + T * 0.7, Y + T * 0.4]]);
+        if(b.m.f === "ember" && !dn && (x + y) % 2){ line(c, "rgba(20,12,8,.5)", 3, [[X + T * 0.5, Y + T * 0.62], [X + T * 0.5, Y + T * 0.88]]); disc(c, "rgba(255,190,90,.9)", X + T * 0.5, Y + T * 0.6, 2); }
+        if(b.m.f === "aelvar" && (x * 3 + y) % 4 === 0){ c.strokeStyle = "rgba(70,190,200,.55)"; c.lineWidth = 1.6; c.beginPath(); c.arc(X + T * 0.5, Y + T * 0.3, T * 0.17, 0.4, 5); c.stroke(); }
         if(b.m.f === "sworn" && (x + y) % 2) line(c, "rgba(201,178,107,.4)", 1.4, [[X + T * 0.5, Y + T * 0.14], [X + T * 0.5, Y + T * 0.46]]);
       } else if(t === 2){
         var q = T * 0.17;
@@ -2146,7 +2452,7 @@
   }
   function cx(x){ return x * T + T / 2; }
   function shownW(u){ return dispW[u.id] !== undefined ? dispW[u.id] : u.w; }
-  function at(u){ var v = vis[u.id]; return { x:cx(v && v.x !== undefined ? v.x : u.x), y:cx(v && v.y !== undefined ? v.y : u.y), lift:v && v.lift || 0, a:v && v.a !== undefined ? v.a : 1, s:v && v.s !== undefined ? v.s : 1, tilt:v && v.tilt || 0 }; }
+  function at(u){ var v = vis[u.id]; return { x:cx(v && v.x !== undefined ? v.x : u.x), y:cx(v && v.y !== undefined ? v.y : u.y), lift:(v && v.lift || 0) + hovers(u), a:v && v.a !== undefined ? v.a : 1, s:v && v.s !== undefined ? v.s : 1, tilt:v && v.tilt || 0 }; }
   function tile(x, y, fill, stroke, dash){
     if(fill){ ctx.fillStyle = fill; ctx.fillRect(x * T + 2, y * T + 2, T - 4, T - 4); }
     if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.setLineDash(dash || []); ctx.strokeRect(x * T + 2, y * T + 2, T - 4, T - 4); ctx.setLineDash([]); }
@@ -2238,15 +2544,63 @@
     });
     if(sel && aim && aim.t && aim.t !== sel) face(sel, aim.t); else if(sel && aim && aim.kind === "drum") face(sel, aim);
   }
-  // both views of everybody, a few at a time, so that nobody hitches the first time he turns round
+  // every view and pose of everybody, a few at a time, so that nobody hitches the first time he turns round or shoots
   function warm(){
-    var g = gen, list = []; b.units.forEach(function(u){ list.push([u, true], [u, false]); });
-    (function next(){ if(g !== gen || !list.length) return; if(!busy){ var q = list.shift(); mini(q[0].kind, q[0].look, T, q[1]); } setTimeout(next, 25); })();
+    var g = gen, list = [], more = []; b.units.forEach(function(u){ list.push([u, true], [u, false]); posesOf(u.kind).forEach(function(p){ more.push([u, true, p], [u, false, p]); }); });
+    list = list.concat(more);
+    (function next(){ if(g !== gen || !list.length) return; if(!busy){ var q = list.shift(); mini(q[0].kind, q[0].look, T, q[1], q[2]); } setTimeout(next, 25); })();
   }
-  function stamp(u, x, y, s, tilt, white){
-    var l = looks(u), m = mini(u.kind, u.look, T, l.back);
+
+  /* ---- how they move ----
+     Each figure is one picture for each pose, and it is cut at the hip when
+     it is drawn: the two legs lift in turn, and everything above breathes,
+     leans and nods about the waist. Whoever wears a long skirt swings it
+     instead, and whatever has no legs worth the name bobs. */
+  var SKIRTS = { cultist:2, zealot:2, singer:2, ilthaen:2, khet:1, sniper:1, seer:1, oath:1, sorc:1, varkesh:1, blade:1, boss:1, ranger:1, novice:1, penit:1, sister:1, burner:1, melter:1, seraph:1, hospit:1, canon:1 };
+  function shooter(kind){ return LONG[HOLDS[kind]] || kind === "seraph" || kind === "lord"; }
+  function posesOf(kind){ return shooter(kind) ? ["aim", "kick"] : HOLDS[kind] || kind === "engine" ? ["wind", "hit"] : []; }
+  function posed(u, pose){ return posesOf(u.kind).indexOf(pose) >= 0 ? pose : undefined; }
+  // everyone breathes at his own pace; the great ones slower
+  function own(u){ var n = 0, q = String(u.id); for(var i = 0; i < q.length; i++) n = n * 7 + q.charCodeAt(i); return n % 17; }
+  function idle(u){
+    if(CALM || !b || u.w <= 0 || u.held) return { t:0, breath:0 };
+    var k = KINDS[u.kind], t = performance.now() / 1000 * (k.big ? 0.75 : 1) + own(u) * 1.7;
+    return { t:t, breath:k.machine ? 0 : Math.sin(t * 2.1) * (u.pinned ? 0.03 : 0.018), sway:k.machine ? 0 : Math.sin(t * 0.9) * 0.014 };
+  }
+  function hovers(u){ return !CALM && (u.kind === "mite" || u.kind === "worm" || u.kind === "phantom") ? T * (0.12 + 0.05 * Math.sin(performance.now() / 420 + own(u))) : 0; }
+  function stamp(u, x, y, s, tilt, white, o){
+    o = o || {};
+    var l = looks(u), m = mini(u.kind, u.look, T, l.back, o.pose), img = white ? whited(m) : m.cv, X = -m.w / 2, Y = -(m.h - m.foot), q = img.width / m.s, step = o.step || 0, U = m.u;
     ctx.save(); ctx.translate(x, y); if(tilt) ctx.rotate(tilt); ctx.scale(l.x * s, s);
-    ctx.drawImage(white ? m.white : m.cv, -m.w / 2, -(m.h - m.foot), m.s, m.s); ctx.restore();
+    if(WHOLE[u.kind] || !step && !o.breath && !o.lean){
+      if(WHOLE[u.kind]){ var sq = (o.breath || 0) * 1.6 - Math.abs(step) * 0.08; ctx.rotate((o.lean || 0) * 0.7); ctx.scale(1 - sq, 1 + sq); }
+      ctx.drawImage(img, X, Y, m.s, m.s); ctx.restore(); return;
+    }
+    var hip = m.h - m.foot - 1.22 * U, low = m.s - hip, skirt = SKIRTS[u.kind], up = Math.abs(step) * U * 0.1;
+    if(skirt === 2 || skirt && l.back){
+      ctx.save(); ctx.transform(1, 0, step * 0.17, 1, 0, 0); ctx.translate(step * 0.17 * 1.22 * U, 0); ctx.drawImage(img, 0, hip * q, img.width, low * q, X, -1.22 * U, m.s, low); ctx.restore();
+    } else {
+      var half = m.w / 2, lift = U * 0.42;
+      ctx.drawImage(img, 0, hip * q, half * q, low * q, X, -1.22 * U - Math.max(0, step) * lift, half, low);
+      ctx.drawImage(img, half * q, hip * q, (m.s - half) * q, low * q, 0, -1.22 * U - Math.max(0, -step) * lift, m.s - half, low);
+    }
+    ctx.translate(0, -1.22 * U - up); ctx.rotate((o.lean || 0) + step * 0.045); ctx.scale(1, 1 + (o.breath || 0));
+    ctx.drawImage(img, 0, 0, img.width, (hip + 0.1 * U) * q, X, -hip, m.s, hip + 0.1 * U);
+    ctx.restore();
+  }
+  function motion(u){ var v = vis[u.id] || {}, i = v.dying ? {} : idle(u); return { pose:v.pose, step:v.step || 0, breath:(i.breath || 0) + (v.squash || 0), lean:(v.lean || 0) + (i.sway || 0) }; }
+
+  /* While it is waiting for you the board still breathes, at a third of the
+     usual rate, and it stops when nobody has touched it for a while. */
+  var stirred = performance.now(), idling = false;
+  ["pointerdown", "keydown"].forEach(function(n){ window.addEventListener(n, function(){ stirred = performance.now(); if(!idling) stir(); }, true); });
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden && !idling) stir(); });
+  function stir(){
+    if(CALM) return;
+    idling = !!(b && !view && canvas && !document.hidden && performance.now() - stirred < 60000);
+    if(!idling) return;
+    if(!ticking) redraw();
+    setTimeout(stir, 50);
   }
   var STAND = 0.32;
   function dimmed(u){ return u.done && !busy && b.phase !== "deploy" && !u.captive ? 0.55 : 1; }
@@ -2267,8 +2621,10 @@
   function drawUnit(u){
     var v = at(u), y = v.y + T * STAND - v.lift, fl = vis[u.id] && vis[u.id].flash;
     ctx.globalAlpha = v.a * dimmed(u);
-    stamp(u, v.x, y, v.s, v.tilt);
-    if(fl){ ctx.globalAlpha = fl * 0.75 * v.a; stamp(u, v.x, y, v.s, v.tilt, true); }
+    var o = motion(u);
+    if(b.over === "won" && u.side === "p" && !CALM && !vis[u.id]) y -= Math.abs(Math.sin(performance.now() / 230 + own(u))) * T * 0.13;
+    stamp(u, v.x, y, v.s, v.tilt, false, o);
+    if(fl){ ctx.globalAlpha = fl * 0.75 * v.a; stamp(u, v.x, y, v.s, v.tilt, true, o); }
     ctx.globalAlpha = 1;
   }
   // wounds and warnings go on last, so nobody's head is ever in front of them
@@ -2299,7 +2655,8 @@
     if(path.length < 2){ finish(); return; }
     focus([a, end]); face(u, end);
     if(hop || KINDS[u.kind].fly){
-      tween(P(420 + 75 * dist(a, end)), function(p){ var e = smooth(p); v.x = a.x + (end.x - a.x) * e; v.y = a.y + (end.y - a.y) * e; v.lift = Math.sin(Math.PI * e) * T * (hop ? 1.5 : 0.8); v.s = 1 + Math.sin(Math.PI * e) * 0.2; follow(v); }, finish);
+      tween(P(420 + 75 * dist(a, end)), function(p){ var e = smooth(p); v.x = a.x + (end.x - a.x) * e; v.y = a.y + (end.y - a.y) * e; v.lift = Math.sin(Math.PI * e) * T * (hop ? 1.5 : 0.8); v.s = 1 + Math.sin(Math.PI * e) * 0.2; v.lean = Math.sin(Math.PI * Math.min(1, p * 1.3)) * 0.2; v.step = Math.sin(Math.PI * p) * 0.5; follow(v); }, function(){ if(hop) dust(end.x, end.y, 1.3); finish(); });
+      dust(a.x, a.y, 1);
       return;
     }
     var n = path.length - 1;
@@ -2307,19 +2664,67 @@
     tween(P(260 + 210 * n), function(p){
       var s = smooth(p) * 0.55 + p * 0.45, t = Math.min(n - 1e-6, s * n), i = Math.floor(t), f = t - i, A = pt(i - 1), B = pt(i), C = pt(i + 1), D = pt(i + 2);
       ["x", "y"].forEach(function(q){ v[q] = 0.5 * (2 * B[q] + (C[q] - A[q]) * f + (2 * A[q] - 5 * B[q] + 4 * C[q] - D[q]) * f * f + (3 * B[q] - A[q] - 3 * C[q] + D[q]) * f * f * f); });
-      v.lift = Math.abs(Math.sin(t * Math.PI)) * T * 0.07; v.tilt = Math.sin(t * Math.PI) * (i % 2 ? -1 : 1) * 0.07;
+      var beat = t * Math.PI * (KINDS[u.kind].big ? 1 : 1.5), edge = Math.min(1, t * 3, (n - t) * 3);
+      v.step = Math.sin(beat) * edge; v.lift = Math.abs(v.step) * T * 0.035; v.lean = 0.05 * edge;
+      if(KINDS[u.kind].big && Math.floor(beat / Math.PI) !== v.foot){ if(v.foot !== undefined) dust(v.x, v.y, 0.8); v.foot = Math.floor(beat / Math.PI); }
       turn(u, C.x - B.x + (D.x - C.x) * f, C.y - B.y + (D.y - C.y) * f);
       follow(v);
     }, finish);
   }
-  function lunge(u, t){
-    face(u, t); face(t, u);
-    var v = vis[u.id] = vis[u.id] || {}, dx = Math.sign(t.x - u.x), dy = Math.sign(t.y - u.y);
-    tween(P(420), function(p){ var e = p < 0.4 ? -0.12 * smooth(p / 0.4) : -0.12 + 0.5 * Math.sin((p - 0.4) / 0.6 * Math.PI) + 0.12 * (p - 0.4) / 0.6; v.x = u.x + dx * e; v.y = u.y + dy * e; }, function(){ delete v.x; delete v.y; });
+  function dust(x, y, n){
+    if(CALM) return;
+    overlay(P(460), function(p){ for(var i = 0; i < 6; i++){ var d = (i - 2.5) / 2.5; ctx.globalAlpha = (1 - p) * 0.32; disc(ctx, "#B9AE9C", cx(x) + d * T * 0.5 * n * (0.5 + out(p)), cx(y) + T * STAND - out(p) * T * 0.12 * (1 - Math.abs(d)) - 1, T * 0.09 * n * (0.6 + p)); } });
   }
-  function flashOn(u){ var v = vis[u.id] = vis[u.id] || {}; tween(P(260), function(p){ v.flash = 1 - p; if(!v.dying) v.x = u.x + Math.sin(p * 18) * 0.06 * (1 - p); }, function(){ delete v.flash; if(!v.dying) delete v.x; }); }
-  function fall(u){ var v = vis[u.id] = vis[u.id] || {}; v.dying = true; tween(P(620), function(p){ v.a = 1 - smooth(p); v.s = 1 - p * 0.25; v.y = u.y + p * 0.12; }, function(){ delete vis[u.id]; }); }
-  function arrive(u){ focus([u]); var v = vis[u.id] = { a:0 }; tween(P(520), function(p){ v.a = p; v.s = 0.4 + 0.6 * out(p); v.y = u.y + (1 - out(p)) * 0.3; }, function(){ delete vis[u.id]; }); }
+  // one swing for every couple of blows: drawn back, brought down, and the arc it leaves
+  function lunge(u, t, blows){
+    face(u, t); face(t, u);
+    var v = vis[u.id] = vis[u.id] || {}, dx = Math.sign(t.x - u.x), dy = Math.sign(t.y - u.y), n = Math.max(1, Math.min(3, Math.ceil((blows || 1) / 2))), l = looks(u), cut = -1;
+    var col = (EDGE[u.kind] || [])[1] || (KINDS[u.kind].f === "skarn" ? "#E6D6A8" : "#EAF4FF");
+    tween(P(n === 1 ? 480 : 330 * n), function(p){
+      var q = Math.min(n - 1e-6, p * n), i = Math.floor(q), f = q - i, back = f < 0.42, e = back ? -0.14 * smooth(f / 0.42) : -0.14 + 0.56 * Math.sin((f - 0.42) / 0.58 * Math.PI) + 0.14 * (f - 0.42) / 0.58;
+      v.x = u.x + dx * e; v.y = u.y + dy * e; v.pose = posed(u, back ? "wind" : f < 0.86 ? "hit" : undefined);
+      v.lean = back ? -0.2 * smooth(f / 0.42) : 0.3 * Math.sin((f - 0.42) / 0.58 * Math.PI) - 0.2 * Math.max(0, 1 - (f - 0.42) * 8);
+      if(!back && cut !== i){ cut = i; slash(t, dx || l.x, dy, col, i); }
+    }, function(){ ["x", "y", "pose", "lean"].forEach(function(k){ delete v[k]; }); });
+  }
+  function slash(t, dx, dy, col, i){
+    var a = Math.atan2(dy, dx) + (i % 2 ? 0.5 : -0.5), way = i % 2 ? -1 : 1, X = cx(t.x), Y = cx(t.y) - T * 0.3;
+    overlay(P(240), function(p){
+      var from = a - way * 1.25, to = from + way * 2.5 * out(Math.min(1, p * 1.6)), tail = from + way * 2.5 * out(Math.max(0, p * 1.6 - 0.6));
+      ctx.translate(X - dx * T * 0.42, Y - dy * T * 0.42); ctx.globalAlpha = 1 - p * p; ctx.lineCap = "round"; ctx.shadowColor = col; ctx.shadowBlur = 8;
+      [[T * 0.13, col], [T * 0.05, "#FFFFFF"]].forEach(function(w){ ctx.lineWidth = w[0]; ctx.strokeStyle = w[1]; ctx.beginPath(); ctx.arc(0, 0, T * 0.62, tail, to, way < 0); ctx.stroke(); });
+    });
+  }
+  // what flies off them: sparks from armour, and whatever the others are full of
+  var SPILL = { grukk:"#5E8A2C", skarn:"#B7D24A", husks:"#6BFFA0", aelvar:"#9FF0FF" };
+  function spray(u, n, col){
+    if(CALM) return;
+    var r = []; for(var i = 0; i < n; i++) r.push([Math.random() * TAU, 0.3 + Math.random() * 0.8, 0.5 + Math.random()]);
+    var X = cx(u.x), Y = cx(u.y) - T * 0.35;
+    overlay(P(420), function(p){ r.forEach(function(q, i){ var d = T * q[1] * out(p); ctx.globalAlpha = 1 - p; disc(ctx, i % 3 ? col : "#FFFFFF", X + Math.cos(q[0]) * d, Y + Math.sin(q[0]) * d * 0.7 + p * p * T * 0.45, T * 0.045 * q[2] * (1 - p * 0.5)); }); });
+  }
+  function flashOn(u){
+    var v = vis[u.id] = vis[u.id] || {}, l = looks(u);
+    tween(P(320), function(p){ v.flash = Math.max(0, 1 - p * 1.4); if(v.dying) return; v.x = u.x - l.x * 0.1 * Math.sin(Math.min(1, p * 1.2) * Math.PI); v.lean = -0.26 * Math.sin(Math.min(1, p * 1.15) * Math.PI); }, function(){ delete v.flash; if(!v.dying){ delete v.x; delete v.lean; } });
+  }
+  /* Nobody goes quietly the same way twice: most topple, the light ones are
+     thrown, the great ones shudder and then come down all at once. */
+  function fall(u){
+    var v = vis[u.id] = vis[u.id] || {}, k = KINDS[u.kind], l = looks(u), way = -l.x, great = k.big || k.machine, thrown = !great && Math.random() < 0.4;
+    v.dying = true; delete v.pose; delete v.step; v.x = u.x; v.y = u.y;
+    var g = gen; if(great) setTimeout(function(){ if(g === gen){ dust(u.x, u.y, 1.8); rattle(0.6); } }, P(620));
+    tween(P(great ? 1150 : 900), function(p){
+      if(great){ var c = Math.max(0, (p - 0.35) / 0.3), d = Math.min(1, c); v.x = u.x + (p < 0.35 ? Math.sin(p * 90) * 0.05 : 0); v.tilt = way * d * d * 1.42; v.lean = 0; }
+      else { var e = Math.min(1, p / 0.5), bump = p > 0.5 && p < 0.72 ? Math.sin((p - 0.5) / 0.22 * Math.PI) * 0.09 : 0; v.tilt = way * (1.5 * e * e - bump); if(thrown){ v.lift = Math.sin(e * Math.PI) * T * 0.4; v.x = u.x + way * 0.45 * e; } }
+      v.a = p < 0.66 ? 1 : 1 - (p - 0.66) / 0.34;
+    }, function(){ delete vis[u.id]; });
+  }
+  function arrive(u){
+    focus([u]); var f = KINDS[u.kind].f, v = vis[u.id] = { a:0 }, under = KINDS[u.kind].below;
+    if(f === "aelvar") overlay(P(900), function(p){ var e = Math.sin(p * Math.PI), X = cx(u.x), Y = cx(u.y) - T * 0.35; ctx.globalAlpha = e; ctx.shadowColor = "#7FE4FF"; ctx.shadowBlur = 14; ctx.fillStyle = "rgba(90,200,240,.35)"; ctx.strokeStyle = "#D8FAFF"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(X, Y, T * 0.5 * e + 1, T * 0.95 * e + 1, 0, 0, TAU); ctx.fill(); ctx.stroke(); });
+    else dust(u.x, u.y, under ? 1.8 : 1);
+    tween(P(under ? 700 : 520), function(p){ v.a = Math.min(1, p * 2); if(u.rose === b.round && f === "husks" && !under){ v.tilt = looks(u).x * -1.45 * (1 - out(p)); return; } v.s = 0.4 + 0.6 * out(p); v.y = u.y + (1 - out(p)) * 0.3; if(under) v.lift = Math.sin(p * Math.PI) * T * 0.5; }, function(){ delete vis[u.id]; });
+  }
   function floatText(u, text, col){ overlay(P(1100), function(p){
     ctx.globalAlpha = p < 0.7 ? 1 : (1 - p) / 0.3; ctx.font = "700 " + Math.round(T * 0.48) + "px -apple-system,system-ui,sans-serif"; ctx.textAlign = "center";
     var y = cx(u.y) - T * (0.75 + 0.45 * out(p)); ctx.lineWidth = 4; ctx.strokeStyle = "#0E1318"; ctx.lineJoin = "round"; ctx.strokeText(text, cx(u.x), y); ctx.fillStyle = col; ctx.fillText(text, cx(u.x), y); }); }
@@ -2349,27 +2754,52 @@
     });
   }
   // what comes out of the end of it
-  var FIRES = { "Flamer":"#F5934A", "Burna":"#F5934A", "Acid spray":"#A8D24A" };
-  var BEAMS = { "Melta gun":"#FFB37A", "Witchfire":"#9FD0FF", "Green lightning":"#7BFF6A", "Mind lance":"#C79BFF", "Flaying beam":"#5CFF8F", "Flaying carbine":"#5CFF8F", "Annihilator beam":"#5CFF8F", "Staff of dust":"#5CFF8F", "Doom bolt":"#B07BFF" };
+  var FIRES = { "Flamer":"#F5934A", "Burna":"#F5934A", "Acid spray":"#A8D24A", "Twin flamers":"#F5934A" };
+  var BEAMS = { "Melta gun":"#FFB37A", "Inferno pistol":"#FFB37A", "Witchfire":"#9FD0FF", "Green lightning":"#7BFF6A", "Mind lance":"#C79BFF", "Flaying beam":"#5CFF8F", "Flaying carbine":"#5CFF8F", "Annihilator beam":"#5CFF8F", "Staff of dust":"#5CFF8F", "Doom bolt":"#B07BFF",
+    "Fusion lance":"#FFB347", "Bright lance":"#8FE4FF", "Soul fire":"#C79BFF", "Mind storm":"#8FE4FF", "Rift cannon":"#B07BFF" };
+  // where the shot leaves him, in the units he is drawn in
+  function muzzle(u){
+    var v = at(u), l = looks(u), m = mini(u.kind, u.look, T, l.back), w = HOLDS[u.kind], p;
+    if(u.kind === "lord") p = [2.6, -1.2]; else if(LONG[w]) p = l.back ? [1.85, -0.25] : [w === "long" || u.kind === "ranger" ? 2.5 : 1.85, 1.6];
+    else if(w === "staff" || w === "glaive") p = [1.9, -0.5]; else if(w || u.kind === "seraph") p = l.back ? [-1.6, 1.4] : [-2.1, 1.85]; else p = [0, 0.4];
+    return { x:v.x + l.x * p[0] * m.u, y:v.y + T * STAND - v.lift - (WHOLE[u.kind] ? T * 0.5 : (FEET - p[1]) * m.u) };
+  }
   function shoot(a){
     face(a.att, a.def); if(a.def.side) face(a.def, a.att);
-    var A = at(a.att), D = at(a.def), n = a.hits.length; if(a.att.kind){ var l = looks(a.att); A.x += l.x * T * (l.back ? 0.42 : 0.34); A.y -= T * (l.back ? 0.42 : 0.12); } D.y -= T * 0.2;
-    var dx = D.x - A.x, dy = D.y - A.y, name = a.w.name;
+    var u = a.att, D = at(a.def), n = a.hits.length, name = a.w.name, gap = P(130), ready = P(200), v = null, caster = HOLDS[u.kind] === "staff" || HOLDS[u.kind] === "glaive", A;
+    if(u.kind){
+      v = vis[u.id] = vis[u.id] || {}; v.pose = posed(u, caster ? "wind" : "aim");
+      setTimeout(function(g){ return function(){ if(g === gen && !v.dying){ delete v.pose; delete v.lean; draw(); } }; }(gen), ready + gap * n + P(FIRES[name] ? 700 : 420));
+    }
+    A = u.kind ? muzzle(u) : at(u); D.y -= T * 0.2;
+    var dx = D.x - A.x, dy = D.y - A.y;
+    function kick(i){
+      if(!v || v.dying) return;
+      if(!caster) v.pose = posed(u, "kick");
+      tween(P(110), function(p){ v.lean = -0.13 * (1 - p); }, function(){ if(v.dying) return; delete v.lean; if(!caster) v.pose = posed(u, "aim"); });
+      var col = BEAMS[name] || (/Plasma|Shard|Sun/.test(name) ? "#8FF0FF" : "#FFD98A");
+      overlay(P(100), function(p){ var r = T * (0.3 - p * 0.16) * (/cannon|Rokkit|Long rifle|lance/i.test(name) ? 1.5 : 1); ctx.globalAlpha = 1 - p; ctx.translate(A.x, A.y); ctx.rotate(Math.atan2(dy, dx) + (i % 2 ? 0.2 : -0.1)); ctx.shadowColor = col; ctx.shadowBlur = 10; shape(ctx, col, [[r * 1.7, 0], [r * 0.3, r * 0.3], [0, r * 0.8], [-r * 0.2, 0], [0, -r * 0.8], [r * 0.3, -r * 0.3]]); disc(ctx, "#FFFFFF", r * 0.2, 0, r * 0.3); });
+    }
+    function later(ms, fn){ setTimeout(function(g){ return function(){ if(g === gen) fn(); }; }(gen), ms); }
     if(FIRES[name]){
-      overlay(P(620), function(p){ for(var i = 0; i < 16; i++){ var q = p * 1.5 - i * 0.03; if(q < 0 || q > 1) continue; var s = Math.sin(i * 2.4) * T * 0.4 * q; ctx.globalAlpha = 1 - q; disc(ctx, i % 3 ? FIRES[name] : "#FFE3A0", A.x + dx * q - dy / 60 * s * 0.4, A.y + dy * q + dx / 60 * s * 0.4, T * (0.07 + 0.17 * q)); } });
+      later(ready, function(){
+        if(v) tween(P(620), function(p){ v.lean = -0.07 + Math.sin(p * 40) * 0.015; }, function(){ delete v.lean; });
+        overlay(P(620), function(p){ for(var i = 0; i < 16; i++){ var q = p * 1.5 - i * 0.03; if(q < 0 || q > 1) continue; var s = Math.sin(i * 2.4) * T * 0.4 * q; ctx.globalAlpha = 1 - q; disc(ctx, i % 3 ? FIRES[name] : "#FFE3A0", A.x + dx * q - dy / 60 * s * 0.4, A.y + dy * q + dx / 60 * s * 0.4, T * (0.07 + 0.17 * q)); } });
+      });
       return;
     }
-    var gap = P(110), beam = BEAMS[name], slow = /Rokkit|cannon/i.test(name) ? 1.5 : 1;
+    var beam = BEAMS[name], slow = /Rokkit|cannon/i.test(name) ? 1.5 : 1;
     a.hits.forEach(function(roll, i){
       var hit = roll >= a.hitNeed || a.w.auto, off = hit ? 0 : (i % 2 ? 1 : -1) * 0.28, far = hit ? 1 : 1.25;
       var ex = A.x + dx * far - dy * off * 0.6, ey = A.y + dy * far + dx * off * 0.6;
-      setTimeout(function(g){ return function(){ if(g !== gen) return;
+      later(ready + gap * i, function(){
+        kick(i);
         overlay(P(beam ? 300 : 190 + 11 * dist(a.att, a.def)) * slow, function(p){
           if(beam){ ctx.globalAlpha = 1 - p; ctx.shadowColor = beam; ctx.shadowBlur = 8; var m = [[A.x, A.y]]; for(var q = 1; q < 5; q++) m.push([A.x + (ex - A.x) * q / 5 + Math.sin(q * 9 + i) * 3, A.y + (ey - A.y) * q / 5 + Math.cos(q * 7 + i) * 3]); m.push([ex, ey]); line(ctx, beam, 3, m); line(ctx, "#fff", 1, m); return; }
-          var hx = A.x + (ex - A.x) * p, hy = A.y + (ey - A.y) * p, t = Math.max(0, p - 0.16), col = /Plasma/.test(name) ? "#6FE7FF" : "#FFE3A0";
+          var hx = A.x + (ex - A.x) * p, hy = A.y + (ey - A.y) * p, t = Math.max(0, p - 0.16), col = /Plasma|Shard|Sun/.test(name) ? "#6FE7FF" : "#FFE3A0";
           line(ctx, col, /Rokkit/.test(name) ? 5 : 2.6, [[A.x + (ex - A.x) * t, A.y + (ey - A.y) * t], [hx, hy]]);
         });
-      }; }(gen), gap * i);
+      });
     });
   }
 
@@ -2417,6 +2847,7 @@
   function prime(list){ list.forEach(function(a){ if(dispW[a.def.id] === undefined) dispW[a.def.id] = a.before; }); }
   function land_(a){
     dispW[a.def.id] = a.before - a.dmg;
+    if(a.dmg) spray(a.def, a.slain ? 16 : 9, SPILL[KINDS[a.def.kind].f] || "#FFC65C"); else if(a.wounds.length && !a.quick) spray(a.def, 5, "#DCE6EE");
     if(a.dmg){ flashOn(a.def); floatText(a.def, a.slain ? "✕" : "−" + a.dmg, a.def.side === "p" ? "#FF7A6A" : "#FFD98A"); }
     if(a.slain){ fall(a.def); if(KINDS[a.def.kind].big) rattle(0.8); voice(a.att, "kill", 0.55); }
     else if(a.dmg) voice(a.def, "hurt", 0.4);
@@ -2436,7 +2867,7 @@
       focus([a.def, a.att]);
       if(a.quick){ land_(a); renderLog(); wait(560, nextAttack); return; }
       renderLog();
-      if(a.w.melee) lunge(a.att, a.def); else shoot(a);
+      if(a.w.melee) lunge(a.att, a.def, a.hits.length); else shoot(a);
       wait(700, function nextStage(){
         if(++k >= stages.length){ nextAttack(); return; }
         var g = a.stage = stages[k] && k;
@@ -2605,6 +3036,7 @@
       tween(P(700), function(p){ v.x = p < 0.5 ? res.from.x : u.x; v.y = p < 0.5 ? res.from.y : u.y; v.a = Math.abs(1 - 2 * p); }, function(){ delete vis[u.id]; finale(); }); return;
     }
     if(id === "frag" || id === "burn"){
+      var th = vis[u.id] = vis[u.id] || {}; tween(P(420), function(p){ th.lean = p < 0.35 ? -0.3 * smooth(p / 0.35) : -0.3 + 0.6 * Math.sin((p - 0.35) / 0.65 * Math.PI) + 0.3 * (p - 0.35) / 0.65; }, function(){ delete th.lean; });
       overlay(P(520), function(p){ disc(ctx, "#C5CCD2", cx(u.x) + (cx(t.x) - cx(u.x)) * p, cx(u.y) + (cx(t.y) - cx(u.y)) * p - Math.sin(p * Math.PI) * T * 1.4, T * 0.11); }, blastOff); return;
     }
     if(b.units.length > had) arrive(b.units[b.units.length - 1]);
@@ -2688,7 +3120,12 @@
             if(plan.act === "charge"){ if(plan.target.w > 0) showAttacks(fight(b, u, plan.target, true), done); else done(); return; }
             if(plan.act === "mend"){ plan.target.w = Math.min(plan.target.maxW, plan.target.w + 2); floatText(plan.target, "+2", "#7BE0A8"); wait(600, done); return; }
             var t = tempting(b, u, alive(b, "p").filter(function(q){ return canShoot(b, u, q); }));
-            if(t) showAttacks([attack(b, u, t, weapon(u, "ranged"), { moved:moved })], done); else wait(350, done);
+            if(t) showAttacks([attack(b, u, t, weapon(u, "ranged"), { moved:moved })], function(){
+              var to = slip(b, u);
+              if(!to){ done(); return; }
+              note = KINDS[u.kind].name + " is gone before you can answer."; renderBattle();
+              walk(u, KINDS[u.kind].fly ? [{ x:u.x, y:u.y }, to] : pathTo(reach(b, u, 3), to.x, to.y), function(){ showAttacks(scorch(b, u), done); });
+            }); else wait(350, done);
           });
         });
       });
@@ -2709,7 +3146,7 @@
     if(view && view.kind === "card") renderCard(sc, view.id);
     else if(view && view.kind === "lore") renderLore(sc, view.k);
     else if(camp.report) renderDebrief(sc);
-    else if(!camp.seen["act" + Math.min(4, camp.act)]) renderStory(sc);
+    else if(!camp.seen["act" + Math.min(ACTS.length, camp.act)]) renderStory(sc);
     else if(view && view.kind === "muster") renderMuster(sc, view.m);
     else { app.appendChild(campHead()); renderCamp(sc); }
     app.appendChild(sc);
@@ -2735,8 +3172,8 @@
   function row(a, v){ return '<div class="row"><span>' + a + '</span><span style="text-align:right">' + v + "</span></div>"; }
 
   function renderStory(sc){
-    var n = Math.min(4, camp.act), last = n === 4, foe = last ? "varkesh" : ACTS[n].boss;
-    sc.appendChild(h("div", { "class":"banner" }, "<p>" + (last ? "The oath is kept" : "Act " + (n + 1)) + "</p><h2>" + (last ? "The long war" : ACTS[n].name) + "</h2>"));
+    var n = Math.min(ACTS.length, camp.act), last = n === ACTS.length, foe = last ? "varkesh" : ACTS[n].boss;
+    sc.appendChild(h("div", { "class":"banner" }, "<p>" + (last ? "The door is shut" : "Act " + (n + 1)) + "</p><h2>" + (last ? "The long war" : ACTS[n].name) + "</h2>"));
     var p = h("div", { "class":"faces" });
     if(last) camp.roster.slice(0, 6).forEach(function(s){ p.appendChild(pic(54, s)); }); else p.appendChild(kindPic(150, foe));
     sc.appendChild(p);
@@ -2747,8 +3184,8 @@
   }
 
   function campHead(){
-    var d = h("div", { "class":"head" }), long = camp.act >= 4;
-    d.appendChild(h("div", { "class":"statline" }, '<span class="big">' + (long ? camp.step + '<span class="lbl">Held</span>' : camp.act + 1 + '<span class="lbl">of 4</span>') + '</span><span class="mid">' + (long ? "The long war" : ACTS[camp.act].name) + '</span><span class="big">' + camp.rp + '<span class="lbl">Req.</span></span>'));
+    var d = h("div", { "class":"head" }), long = camp.act >= ACTS.length;
+    d.appendChild(h("div", { "class":"statline" }, '<span class="big">' + (long ? camp.step + '<span class="lbl">Held</span>' : camp.act + 1 + '<span class="lbl">of ' + ACTS.length + '</span>') + '</span><span class="mid">' + (long ? "The long war" : ACTS[camp.act].name) + '</span><span class="big">' + camp.rp + '<span class="lbl">Req.</span></span>'));
     var t = h("div", { "class":"tabs" }), todo = camp.roster.some(function(s){ return s.picks > 0; });
     [["war", "War"], ["company", "Company"], ["stores", "Stores"], ["book", "Field book"]].forEach(function(o){
       t.appendChild(button("", o[1] + (o[0] === "company" && todo ? '<i class="dot"></i>' : ""), function(){ tab = o[0]; render(); }, { "aria-pressed":String(tab === o[0]) }));
@@ -2772,7 +3209,7 @@
     return camp.offers;
   }
   function renderWar(sc){
-    if(camp.act < 4){
+    if(camp.act < ACTS.length){
       var pips = h("div", { "class":"pips" });
       for(var i = 0; i < 4; i++) pips.appendChild(h("i", { "data-s":i < camp.step ? "done" : i === camp.step ? "now" : "" }, i === 3 ? "✕" : ""));
       sc.appendChild(pips);
@@ -2780,6 +3217,11 @@
     var list = theOffers();
     sc.appendChild(h("p", { "class":"dim c" }, list.length > 1 ? "Choose where to go. The other will not wait." : "There is only one place left to go."));
     list.forEach(function(m){ sc.appendChild(button("panel mission", missionHtml(m), function(){ go({ kind:"muster", m:m }); })); });
+    var also = sides(camp);
+    if(also.length){
+      sc.appendChild(h("p", { "class":"dim c" }, "Elsewhere. Take one of these first if you like: it pays, and the war waits."));
+      also.forEach(function(m){ var d = button("panel mission side", "", function(){ go({ kind:"muster", m:m }); }); d.appendChild(kindPic(58, ACTS.filter(function(a){ return a.f === m.f; })[0].boss)); d.appendChild(h("div", {}, "<h3>" + FACTIONS[m.f].name + '</h3><p class="place">' + TYPES[m.type].name + " · " + cap(m.place) + '</p><p class="pay">' + tag("+" + m.pay + " requisition") + tag(BONUS[m.bonus].name + ": +" + BONUS[m.bonus].pay) + "</p>")); sc.appendChild(d); });
+    }
     var set = h("div", { "class":"panel" }, "<h3>Pace</h3>"), seg = h("div", { "class":"seg" });
     [["slow", "Slow"], ["normal", "Normal"], ["brisk", "Brisk"]].forEach(function(o){ seg.appendChild(button("", o[1], function(){ camp.pace = o[0]; save(); render(); }, { "aria-pressed":String(camp.pace === o[0]) })); });
     seg.appendChild(button("", "Step through their turns", function(){ camp.step1 = !camp.step1; save(); render(); }, { "aria-pressed":String(!!camp.step1) }));
@@ -2958,7 +3400,7 @@
     app.appendChild(h("div", { "class":"log", id:"log" }));
 cam.w = 0; wide = false; fingers = {}; facing = {}; goal = null;
     handle(canvas);
-    renderBattle(); size(); renderBattle(); warm();
+    renderBattle(); size(); renderBattle(); warm(); stirred = performance.now(); if(!idling) stir();
     // show them what is waiting at the far end, then come home
     if(b.phase === "deploy" && !CALM){ var home = cam.y; cam.y = 0; keepIn(cam); draw(); wait(700, function(){ if(!Object.keys(fingers).length && !wide) glide(cam.x, home, cam.z, P(1300)); }); }
     if(b.phase !== "deploy" && b.turn === "e" && !b.over){ if(camp.step1){ waitingStep = true; renderBattle(); } else wait(500, enemyGo); }
@@ -3049,6 +3491,8 @@ cam.w = 0; wide = false; fingers = {}; facing = {}; goal = null;
     camp.recalled = !!(old && old.roster);
     save();
   }
+  // the war went on after the chapel: a company that was already holding on picks the story up again
+  if(!camp.six){ camp.six = 1; if(camp.act === 4){ camp.step = 0; camp.offers = null; if(camp.battle){ camp.battle = null; } delete camp.seen.act4; } save(); }
   b = camp.battle || null;
   // a battle left half way on the old, smaller field cannot be finished on this one: fight it again
   if(b && b.cols !== COLS){ b = null; save(); }
@@ -3056,7 +3500,7 @@ cam.w = 0; wide = false; fingers = {}; facing = {}; goal = null;
   render();
 
   window.__oath = { get camp(){ return camp; }, get b(){ return b; }, get busy(){ return busy; }, get sel(){ return sel; }, get aim(){ return aim; }, set rush(v){ rush = v; }, tap:tap, render:render, save:save,
-                    set(c, bb){ camp = c; b = bb || null; view = null; stack = []; sel = null; aim = null; render(); }, KINDS:KINDS, ABIL:ABIL, newCampaign:newCampaign, newBattle:newBattle, makeSoldier:makeSoldier, aims:aims, tab:function(t){ tab = t; view = null; render(); }, at:function(id){ return at(b.units.filter(function(u){ return u.id === id; })[0]); }, T:function(){ return T; }, cam:cam, get gliding(){ return !!goal; }, get acting(){ return acting; }, get atk(){ return lastAtk; }, facing:function(id){ return facing[id]; } };
+                    set(c, bb){ camp = c; b = bb || null; view = null; stack = []; sel = null; aim = null; render(); }, KINDS:KINDS, ABIL:ABIL, newCampaign:newCampaign, newBattle:newBattle, makeSoldier:makeSoldier, aims:aims, tab:function(t){ tab = t; view = null; render(); }, at:function(id){ return at(b.units.filter(function(u){ return u.id === id; })[0]); }, T:function(){ return T; }, cam:cam, get gliding(){ return !!goal; }, get acting(){ return acting; }, get atk(){ return lastAtk; }, facing:function(id){ return facing[id]; }, vis:function(id){ return vis[id]; }, get idling(){ return idling; }, sides:sides, ACTS:ACTS };
 })();
 </script>
 </body>
