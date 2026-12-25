@@ -154,7 +154,7 @@
     </svg>
     <div>
       <h2>Iron Oath</h2>
-      <p>Lead a company of super-soldiers across four acts and four enemies. Seventeen kinds of brother, each with a name, a record and something only he can do.</p>
+      <p>Lead a company through ten acts against ten very different armies, or set any army against any other in a skirmish. Over a hundred characters.</p>
       <div class="meta" id="oath-meta"></div>
     </div>
   </a>
@@ -420,7 +420,7 @@
 
   var oa = read("arcade.oath.v2"), oa1 = read("arcade.oath.v1");
   if(oa && oa.roster){
-    document.getElementById("oath-meta").textContent = (oa.act >= 6 ? "The long war" : "Act " + (oa.act + 1) + " of 6") + "  \u00B7  " + oa.roster.length + " brothers" + (oa.battle ? "  \u00B7  in battle" : "");
+    document.getElementById("oath-meta").textContent = (oa.act >= 10 ? "The long war" : "Act " + (oa.act + 1) + " of 10") + "  \u00B7  " + oa.roster.length + " in the company" + (oa.battle ? "  \u00B7  in battle" : "");
   } else if(oa1 && oa1.roster) document.getElementById("oath-meta").textContent = "Your old squad is waiting";
 
   var fo = read("arcade.frontoffice.v1");
