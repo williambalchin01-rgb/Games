@@ -303,7 +303,7 @@
     flame:   { side:"p", name:"Flame-bearer",   M:4, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"flamer",  melee:"knife",  abil:"burn",
                about:"Fire does not miss, and does not care what you hide behind." },
     scout:   { side:"p", name:"Scout",          M:5, WS:3, BS:3, T:4, W:2, Sv:4, ranged:"shotgun", melee:"knife",  abil:"mark", stealth:true, ahead:true,
-               about:"Not yet a full brother. Deploys forward, hard to hit from afar." },
+               about:"Not yet a full brother, but born to the hunt. Deploys forward, hard to hit from afar." },
     plasma:  { side:"p", name:"Plasma gunner",  M:4, WS:3, BS:3, T:4, W:2, Sv:3, ranged:"plasma",  melee:"knife",  abil:"over",
                about:"Carries a small sun. It cuts armour, and now and then its owner." },
     shield:  { side:"p", name:"Shieldbearer",   M:4, WS:3, BS:3, T:4, W:3, Sv:3, inv:4, ranged:"pistol", melee:"hammer", abil:"wall",
@@ -313,7 +313,7 @@
     forge:   { side:"p", name:"Forge-brother",  M:4, WS:3, BS:3, T:4, W:3, Sv:2, ranged:"pistol",  melee:"axe",    abil:"sentry",
                about:"Half his heart belongs to machines. Brings one with him." },
     seer:    { side:"p", name:"Seer",           M:4, WS:3, BS:3, T:4, W:3, Sv:3, inv:5, ranged:"witch", melee:"force", abil:"stasis",
-               about:"Hears things before they are said. The others sit a little apart." },
+               about:"Hears the weather talking, and answers it. The others sit a little apart." },
     blade:   { side:"p", name:"Blademaster",    M:4, WS:2, BS:3, T:4, W:3, Sv:3, ranged:"pistol",  melee:"power",  abil:"whirl", parry:true,
                about:"Has practised one thing for a hundred years. Hard to land a blow on." },
     iron:    { side:"p", name:"Ironclad",       M:3, WS:3, BS:3, T:5, W:4, Sv:2, inv:4, ranged:"storm", melee:"fist", abil:"jump",
@@ -952,11 +952,11 @@
       places:["the Observatory Road","the Sundial Court","Meridian Bridge","the Clock Works","the Dome","the Star Cellar","the Long Pendulum","Eclipse Field"], lair:"the Great Orrery" }
   ];
   var STORY = [
-    "Calder is a farming world that never hurt anybody. Skarg's warband came down on it eleven days ago. The company can spare seven brothers and one ship. Break the tide, then break Skarg.",
+    "Calder is a farming world that never hurt anybody. Skarg's warband came down on it eleven days ago. The White Riders can spare seven brothers and one ship: sons of the grass plains, in white armour that never stays white for long. Strike fast. Break the tide, then break Skarg.",
     "Skarg is dead, and his guns carried a long way down. Something under the salt had been asleep since before there were farms. It is awake now, and it is hungry.",
     "The Skarn were not living under Calder. They were digging. Beneath the nest there is a stair, and at the foot of the stair a door, sixty million years shut. It is open.",
     "The Overseer said one word before it went dark, in your own company's battle-tongue. A name: Varkesh. He swore the oath beside your founders and was struck from the roll. He has come for what is under the stair, and he has brought the others who broke faith.",
-    "Varkesh is dead, and the oath is whole. But he had already sent a confession to every shrine in the sector: all his crimes, signed with your company's name. The Ember Sisters believe it. They have come to Calder to burn a chapter of traitors, and nobody will be heard until their Canoness is made to stop.",
+    "Varkesh is dead, and the oath is whole. But he had already sent a confession to every shrine in the sector: all his crimes, signed in the name of the White Riders. The Ember Sisters believe it. They have come to Calder to burn a chapter of traitors, and nobody will be heard until their Canoness is made to stop.",
     "Beaten, Avelyne asked to see the roll of names, and read it to the end. The Sisters were gone by morning. They left one warning: lights on the stair. The Unsleeping never shut that door. The Aelvar did, sixty million years ago, and they are back to seal it for good, with all of Calder on the wrong side.",
     "The door is shut, and Calder is still here. Ilthaen said it would hold for a thousand years, and seemed sorry it was so few. The names of those who paid for it are cut into the chapel wall. Nobody who was there believes it will stay quiet, and so the company stays.\n\nIn the spring it begins to rain, and does not stop. By the ninth week the salt pans are a sea, and on the ninth night the coast guard hears singing. It is coming from the water.",
     "The tide has gone out and taken Mother Fathom with it. In the chapel on the west front, where the names are cut, somebody has noticed the great window. It was finished four hundred years ago. This morning there is a gap in the middle of it, in the shape of a man.",
@@ -1359,21 +1359,21 @@
      dies on the relay was somebody - where he came from, how he carries
      himself, what he says when it goes well and when it does not.
      --------------------------------------------------------------------- */
-  var NAMES = ["Varn","Castor","Ivo","Darrus","Hale","Orsan","Tarik","Benedek","Lucan","Mattias","Ser","Aldric","Corvin","Kade","Remus","Talon","Voss","Adrel",
-               "Joric","Cassian","Brannoch","Thane","Osric","Leoric","Galen","Hadrak","Isembard","Kaelo","Maur","Nestor","Perrin","Quill","Rusk","Sevran","Toma","Ulric",
-               "Wendel","Yorick","Zander","Ambrose","Bastian","Cato","Dace","Emeric","Falk","Gideon","Harkon","Idris"];
-  var HOMEWORLDS = ["the hive-world Calvex","the ash wastes of Morrow","feral Tharsis","the shrine-moon Ilos","orbital hab Kessel-9","the ice world Haldane",
+  var NAMES = ["Temur","Batu","Boroghul","Khasar","Toluy","Orda","Berke","Arslan","Kutlug","Altan","Bayan","Chagan","Dorji","Erdene","Ganzorig","Jelme",
+               "Mongke","Nomu","Qadan","Sartaq","Tegus","Togan","Ulagan","Yesun","Bolad","Chuluun","Dayir","Gansukh","Muqali","Naran","Otgon","Sukh",
+               "Tarkhan","Temuge","Belgut","Tumen","Barak","Esen","Kaidu","Nogai","Alagh","Buri","Sorkan","Toghrul","Bataar","Oktai","Shirgun","Zorig"];
+  var HOMEWORLDS = ["the grass sea of Khorul","the horse-camps of Ulaan Tal","the high passes of Sayan","the hive-world Calvex","the ash wastes of Morrow","the shrine-moon Ilos","orbital hab Kessel-9","the ice world Haldane",
                     "the forge-world Vey","the ocean world Pelagia","the death world Ruun","the frontier colony Gaunt's Reach","the prison moon Carrow","the orchard world Emmer",
                     "the gas-mines of Tull","the drowned cities of Asce"];
   var TRAITS = [
     { n:"Stoic",       d:"Says little. Misses less.",                          q:"Words are ammunition. Spend them carefully.",   kill:["Down.","Next.","One."],                 hurt:["Hm.","It is nothing."] },
-    { n:"Zealous",     d:"First into the breach, every time.",                 q:"Every one I kill is a prayer answered.",        kill:["For the oath!","Purged!","Another!"],   hurt:["Is that all?","Pain is a lesson!"] },
+    { n:"Zealous",     d:"First into the breach, every time.",                 q:"Every one I kill is a prayer answered.",        kill:["For the oath!","Ridden down!","Another!"],   hurt:["Is that all?","Pain is a lesson!"] },
     { n:"Grim humour", d:"Jokes in the worst moments. Keeps the squad sane.",  q:"Cheer up, brother. They can only kill us once.", kill:["He'll feel that.","Mind the step.","Oops."], hurt:["My good arm, too.","Rude."] },
     { n:"Methodical",  d:"Counts every round and checks every angle.",         q:"Patience. The gap always comes.",               kill:["As planned.","Confirmed.","Tick."],     hurt:["Miscalculated.","Noted."] },
-    { n:"Hot-blooded", d:"Fights as if it were personal. It usually is.",      q:"Let them come. All of them.",                   kill:["Who's next?!","Come on!","Ha!"],        hurt:["You'll pay for that!","Now I'm angry."] },
+    { n:"Hot-blooded", d:"Fights as if it were personal. It usually is.",      q:"Why wait for them? Ride.",                   kill:["Who's next?!","Come on!","Ha!"],        hurt:["You'll pay for that!","Now I'm angry."] },
     { n:"Devout",      d:"Recites the litanies under fire.",                   q:"My armour is my faith, and it has never failed.", kill:["So it is written.","Be still.","Judged."], hurt:["I am tested.","The oath holds."] },
     { n:"Old soldier", d:"Has outlived three squads. Does not talk about it.", q:"I have seen worse. Not much worse.",            kill:["Same as the last.","Still got it.","Easy now."], hurt:["Had worse.","Getting old."] },
-    { n:"Proud",       d:"Keeps his armour immaculate, even in the mud.",      q:"We are watched. Fight like it.",                kill:["Cleanly done.","Write that down.","Naturally."], hurt:["My armour!","Unacceptable."] },
+    { n:"Proud",       d:"Keeps his armour white, even in the mud.",      q:"We are watched. Fight like it.",                kill:["Cleanly done.","Write that down.","Naturally."], hurt:["My armour!","Unacceptable."] },
     { n:"Vengeful",    d:"Lost his first squad. Keeps count.",                 q:"That is forty-one. I will tell you when I am done.", kill:["That's for Hollis.","Forty-two.","Not enough."], hurt:["Add it to the list.","Worth it."] },
     { n:"Steady",      d:"The one the others look to when it goes wrong.",     q:"Breathe. Aim. Again.",                          kill:["Good. Again.","Clear.","Keep moving."], hurt:["I'm all right.","Still here."] },
     { n:"Curious",     d:"Collects things from every battlefield.",            q:"Did you see how it moved? Wonderful.",          kill:["Fascinating.","Keeping that.","So that's inside."], hurt:["Interesting.","That's new."] },
@@ -1381,7 +1381,10 @@
     { n:"Haunted",     d:"Sleeps badly. Fights very well.",                    q:"I know how this one ends.",                     kill:["I saw that.","Quiet, now.","Again."],   hurt:["I saw that too.","Not today."] },
     { n:"Boastful",    d:"Every story is a little bigger each time.",          q:"There were twenty of them. Thirty.",            kill:["Did everyone see?!","Too easy!","Another legend!"], hurt:["Lucky shot!","I let him."] }
   ];
-  var STRIPES = ["#C9B26B","#B8432F","#E6EBEF","#4FA88B","#7A9CC6","#D08A3A","#9C6FC1","#D9779B"];
+  var STRIPES = ["#B8262A","#1F2126","#7E1A20","#C8862C","#3B444E","#D4502C","#6A4630","#8E2048"];
+  // the old company wore other colours: the same brother, in the new ones
+  var OLD_STRIPES = ["#C9B26B","#B8432F","#E6EBEF","#4FA88B","#7A9CC6","#D08A3A","#9C6FC1","#D9779B"];
+  function repaint(o){ if(!o || typeof o !== "object") return; if(o.stripe){ var i = OLD_STRIPES.indexOf(o.stripe); if(i >= 0) o.stripe = STRIPES[i]; else if(o.stripe === "#C9A95A") o.stripe = STRIPES[0]; return; } Object.keys(o).forEach(function(k){ repaint(o[k]); }); }
   var LENSES = ["#5CE07A","#E0574A","#6FC7FF","#FFD45C"];
   var RANKS = [0, 4, 9, 16, 25], RANK_NAMES = ["", "Veteran", "Honoured", "Paragon", "Legend"];
   var BARRACKS = 14;
@@ -1592,7 +1595,7 @@
      stand, grain, and a coloured light from behind. All in units of the
      head's own radius. Each picture is painted once and kept.
      --------------------------------------------------------------------- */
-  var TAU = Math.PI * 2, TRIM = "#C9A95A";
+  var TAU = Math.PI * 2, TRIM = "#C9A95A", RED = "#B8262A", WHITE = "#DEDFDA";
   // flat ones, for the board
   function shape(c, fill, pts){ c.fillStyle = fill; c.beginPath(); pts.forEach(function(p, i){ c[i ? "lineTo" : "moveTo"](p[0], p[1]); }); c.closePath(); c.fill(); }
   function disc(c, fill, x, y, r, ry){ c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, r, ry || r, 0, 0, TAU); c.fill(); }
@@ -1654,8 +1657,9 @@
   }
 
   /* ---- a brother's helm, which most of the others are cut from ---- */
-  var COATS = { medic:"#D3D9DD", forge:"#A03A2C", seer:"#3A6CC0", oath:"#2C2F37", iron:"#41669B", ancient:"#41659A", traitor:"#6E2622", raptor:"#542032", havoc:"#6B3320", changed:"#7A303B", sorc:"#4A2C69", hulk:"#6B3826", varkesh:"#24272E" };
-  function coat(kind){ return COATS[kind] || "#34588C"; }
+  var COATS = { medic:"#F0F3F2", forge:"#9E2F27", seer:"#CBD6DC", oath:"#2C2A2E", iron:"#D2D3CD", ancient:"#D2D3CD", scout:"#B7AA90", traitor:"#6E2622", raptor:"#542032", havoc:"#6B3320", changed:"#7A303B", sorc:"#4A2C69", hulk:"#6B3826", varkesh:"#24272E" };
+  function coat(kind){ return COATS[kind] || WHITE; }
+  function trimOf(kind){ return { medic:"#2F7A5A", forge:"#DDD8C8" }[kind] || RED; }
   var DOME = "M-.8 .34C-.93-.6-.5-1 0-1C.5-1 .93-.6 .8 .34L.62 .5L-.62 .5Z";
 
   function helm(a, look, o){
@@ -1697,7 +1701,7 @@
     plate("M-.42-.7L.42-.7L.54-.3L.48 .56L-.48 .56L-.54-.3Z", d, { w:0.06 });
     dark("M-.4-.36L.4-.36L.36-.12L-.36-.12Z"); G.fillStyle = eye; G.fillRect(-0.32, -0.29, 0.64, 0.1); glow(0, -0.24, 0.6, eye, 0.6);
     for(var i = -1; i <= 1; i++) dark("M" + (i * 0.2 - 0.06) + " .12l.12 0l0 .3l-.12 0Z", "#07090D");
-    ink("M-.56-.96L.56-.96L.83-.49", bad ? "#8A6A3A" : TRIM, 0.05);
+    ink("M-.56-.96L.56-.96L.83-.49", bad ? "#8A6A3A" : RED, 0.07);
     if(bad){ twin("M-.42-.94C-.6-1.2-.62-1.44-.5-1.6C-.32-1.4-.24-1.2-.2-.96Z", "#C9BC9C"); for(i = -2; i <= 2; i++) plate("M" + (i * 0.3 - 0.07) + " .84l.14 0l-.07 .24Z", "#8A8172", { w:0.03 }); }
     else { plate("M-.8 .62L.8 .62L.8 .78L-.8 .78Z", stripe, { w:0.04 }); plate("M0-.02l.1 .12l-.1 .2l-.1-.2Z", TRIM, { w:0.03, line:0.02 }); }
     rivets([[-0.74, -0.36], [0.74, -0.36], [-0.72, 0.5], [0.72, 0.5]]); wear(10, -0.75, -0.8, 1.5, 1.5);
@@ -1720,37 +1724,37 @@
       ball(0, 0.08, 0.6, skin, { hi:0.3, lo:0.45, w:0.12 }, 0.76); mirror(function(){ ball(-0.6, 0.08, 0.11, skin, { w:0.04 }, 0.16); });
       if(G.back){
         dark("M-.5 .1C-.3 .5 .3 .5 .5 .1L.42 .6C.2 .72-.2 .72-.42 .6Z", "#2B1C12");
-        plate("M-.7 .2C-.8-.86-.38-1.04 0-1.04C.38-1.04 .8-.86 .7 .2C.34 .34-.34 .34-.7 .2Z", "#46593F"); plate("M-.74 .12C-.36 .3 .36 .3 .74 .12L.72 .3C.34 .46-.34 .46-.72 .3Z", "#2F3D2B", { w:0.04 }); plate("M-.09-1.03L.09-1.03L.09 .22L-.09 .22Z", look.stripe, { w:0.04 }); return;
+        plate("M-.7 .2C-.8-.86-.38-1.04 0-1.04C.38-1.04 .8-.86 .7 .2C.34 .34-.34 .34-.7 .2Z", "#7A3A2C"); fur(function(t){ return [-0.72 + t * 1.44, 0.16 + Math.sin(t * Math.PI) * 0.14, 0]; }, 11, "#8A7458"); plate("M-.09-1.03L.09-1.03L.09 .22L-.09 .22Z", look.stripe, { w:0.04 }); return;
       }
       dark("M-.46 .3C-.3 .74 .3 .74 .46 .3C.5 .7 .28 .88 0 .88C-.28 .88-.5 .7-.46 .3Z", "rgba(30,20,14,.35)");
       mirror(function(){ dark("M-.4-.02C-.3-.1-.16-.08-.1 0C-.18 .08-.32 .08-.4-.02Z", "#EFE9E0"); G.fillStyle = "#23170F"; G.beginPath(); G.arc(-0.24, 0, 0.065, 0, TAU); G.fill(); ink("M-.44-.14C-.32-.22-.18-.2-.08-.12", "#2B1C12", 0.06); });
       ink("M0 .02L-.05 .24L.05 .27", tint("#3A2416", 0.65), 0.045); ink("M-.17 .5C-.05 .46 .08 .46 .19 .49", "#5A3022", 0.05);
-      plate("M-.66-.12C-.74-.86-.38-1.04 0-1.04C.38-1.04 .74-.86 .66-.12C.34-.3-.34-.3-.66-.12Z", "#46593F"); plate("M-.72-.12C-.36-.34 .36-.34 .72-.12L.68 .02C.34-.16-.34-.16-.68 .02Z", "#2F3D2B", { w:0.04 });
-      plate("M-.09-1.03L.09-1.03L.07-.3L-.07-.3Z", look.stripe, { w:0.04 }); ball(0.64, 0.06, 0.17, "#2A323B"); tube("M.64 .2C.62 .5 .42 .58 .26 .5", "#2A323B", 0.06);
+      plate("M-.66-.12C-.74-.86-.38-1.04 0-1.04C.38-1.04 .74-.86 .66-.12C.34-.3-.34-.3-.66-.12Z", "#7A3A2C");
+      plate("M-.09-1.03L.09-1.03L.07-.3L-.07-.3Z", look.stripe, { w:0.04 }); fur(function(t){ return [-0.7 + t * 1.4, -0.2 - Math.sin(t * Math.PI) * 0.12, 0]; }, 11, "#8A7458"); ball(0.66, 0.1, 0.17, "#2A323B"); tube("M.64 .2C.62 .5 .42 .58 .26 .5", "#2A323B", 0.06);
       if(look.scar) ink("M-.42-.16L-.28 .3", "rgba(110,50,40,.8)", 0.035); return;
     }
     if(kind === "assault" && !G.back) jetpack("#F5934A");
     if(G.back && (kind === "sniper" || kind === "seer")){
-      plate("M-1 1.12C-1.2-.9-.6-1.34 0-1.34C.6-1.34 1.2-.9 1 1.12C.4 1.3-.4 1.3-1 1.12Z", kind === "seer" ? "#24477F" : "#3F5238", { w:0.18 }); ink("M0-1.3C.08-.6-.06 .2 0 1.1M-.5-.9C-.6-.2-.5 .5-.6 1M.5-.9C.6-.2 .5 .5 .6 1", "rgba(0,0,0,.35)", 0.05);
+      plate("M-1 1.12C-1.2-.9-.6-1.34 0-1.34C.6-1.34 1.2-.9 1 1.12C.4 1.3-.4 1.3-1 1.12Z", kind === "seer" ? "#34505F" : "#84754A", { w:0.18 }); ink("M0-1.3C.08-.6-.06 .2 0 1.1M-.5-.9C-.6-.2-.5 .5-.6 1M.5-.9C.6-.2 .5 .5 .6 1", "rgba(0,0,0,.35)", 0.05);
       plate("M-.1-1.3L.1-1.3L.08-.5L0-.36L-.08-.5Z", look.stripe, { w:0.04 }); if(kind === "seer") glow(0, -0.7, 1.1, "#6FA8FF", 0.35); return;
     }
-    if(kind === "sniper" || kind === "seer"){ var hood = kind === "seer" ? "#24477F" : "#3F5238"; plate("M-1.06 1.02C-1.3-.9-.6-1.34 0-1.34C.6-1.34 1.3-.9 1.06 1.02Z", hood, { w:0.16 }); dark("M-.86 1C-1-.6-.5-1.04 0-1.04C.5-1.04 1-.6 .86 1Z", "rgba(4,6,9,.6)"); }
+    if(kind === "sniper" || kind === "seer"){ var hood = kind === "seer" ? "#34505F" : "#84754A"; plate("M-1.06 1.02C-1.3-.9-.6-1.34 0-1.34C.6-1.34 1.3-.9 1.06 1.02Z", hood, { w:0.16 }); dark("M-.86 1C-1-.6-.5-1.04 0-1.04C.5-1.04 1-.6 .86 1Z", "rgba(4,6,9,.6)"); }
     if(kind === "iron"){
-      plate("M-1.3 .95C-1.4-.5-.7-1.12 0-1.12C.7-1.12 1.4-.5 1.3 .95Z", mixed(a, "#05080E", 0.25)); ink("M-1.2-.1C-1-.75-.5-1 0-1C.5-1 1-.75 1.2-.1", TRIM, 0.07);
+      plate("M-1.3 .95C-1.4-.5-.7-1.12 0-1.12C.7-1.12 1.4-.5 1.3 .95Z", mixed(a, "#05080E", 0.1)); ink("M-1.2-.1C-1-.75-.5-1 0-1C.5-1 1-.75 1.2-.1", RED, 0.09);
       if(G.back){ plate("M-.8-.5L.8-.5L.9 .8L-.9 .8Z", mixed(a, "#05080E", 0.45), { w:0.1 }); for(i = 0; i < 4; i++) dark("M-.56 " + (-0.3 + i * 0.27) + "l1.12 0l0 .12l-1.12 0Z"); plate("M-.1-1.1L.1-1.1L.1-.5L-.1-.5Z", look.stripe, { w:0.04 }); wear(8, -1.1, -0.8, 2.2, 1.4); return; }
       dark("M-.72 .95C-.8-.3-.4-.66 0-.66C.4-.66 .8-.3 .72 .95Z", "#0A0E13"); rivets([[-1.02, 0.3], [1.02, 0.3], [-0.9, -0.3], [0.9, -0.3]]); wear(8, -1.1, -0.8, 2.2, 1.4);
-      G.save(); G.translate(0, 0.22); G.scale(0.66, 0.66); helm(a, look); G.restore(); return;
+      G.save(); G.translate(0, 0.22); G.scale(0.66, 0.66); helm(a, look, { trim:RED }); G.restore(); return;
     }
-    if(kind === "sgt" || kind === "blade"){
-      var red = kind === "sgt", n = red ? 6 : 8;
-      for(i = -n; i <= n; i++){ var X = i * (red ? 0.05 : 0.1), t = -1.5 + Math.abs(i) * (red ? 0.02 : 0.055) + HAND() * 0.06; tube("M" + X + " -.82Q" + X * 1.5 + " -1.2 " + X * (red ? 2.1 : 1.9) + " " + t, i % 2 ? (red ? "#C4442F" : "#DDE3E8") : (red ? "#8E2A1E" : "#A9B3BC"), 0.075); }
-    }
+    // horsehair: the sergeant's is black and falls to one side, the blademaster's stands and streams
+    if(kind === "sgt"){ var L_ = G.back ? -1 : 1; for(i = 0; i < 11; i++) tube("M" + (-0.1 + i * 0.02) + " -1.22C" + L_ * (0.3 + i * 0.03) + " " + (-1.86 + i * 0.05) + " " + L_ * (1 + i * 0.03) + " " + (-1.6 + i * 0.07) + " " + L_ * (1.34 - i * 0.035) + " " + (-0.5 + i * 0.05 + HAND() * 0.1), i % 3 ? "#1C1A1E" : "#4A4248", 0.08); plate("M-.17-1.32L.17-1.32L.22-.9L-.22-.9Z", RED, { w:0.05 }); ink("M-.17-1.18L.18-1.18M-.19-1.05L.2-1.05", TRIM, 0.035); }
+    if(kind === "blade"){ for(i = -8; i <= 8; i++){ var X = i * 0.1, t = -1.56 + Math.abs(i) * 0.055 + HAND() * 0.06; tube("M" + X * 0.7 + " -.86Q" + X * 1.5 + " -1.25 " + X * 1.9 + " " + t, i % 2 ? "#F2F0E8" : "#C4302C", 0.08); } }
     if(kind === "plasma") mirror(function(){ plate("M-1.2-.7L-.84-.7L-.84 .6L-1.2 .6Z", "#3B4650"); for(i = 0; i < 4; i++){ G.fillStyle = "#8FF0FF"; G.fillRect(-1.16, -0.58 + i * 0.29, 0.28, 0.13); } glow(-1.02, -0.05, 0.75, "#4FD8F5", 0.7); });
     if(kind === "forge"){ tube("M.6 .6C1.2 .5 1.32-.4 .98-.86", "#7B8792", 0.12); plate("M.72-1.06L1.12-1.14L1.16-.84L.8-.76Z", "#8A959F", { w:0.04 }); ball(0.94, -0.95, 0.07, "#FFC65C", { line:0 }); glow(0.94, -0.95, 0.35, "#FFC65C"); }
 
     var o = {};
     if(kind === "oath" || kind === "breacher") o = { noeyes:true, nomouth:true };
     if(kind === "flame") o = { noeyes:true };
+    o.trim = trimOf(kind);
     helm(a, look, o);
     if(G.back) return;
 
@@ -1770,14 +1774,15 @@
     if(kind === "gunner"){ ball(0.38, 0.01, 0.31, "#5E6A75", { w:0.07 }); ball(0.38, 0.01, 0.21, "#1A0806"); ball(0.38, 0.01, 0.15, "#E0483A", { line:0 }); glow(0.38, 0, 0.55, "#FF4A38", 0.85); dark("M.31-.06l.07 0l0 .05l-.07 0Z", "#FFD9D0"); tube("M.66 .1C.9 .2 .92 .5 .74 .66", "#5E6A75", 0.07); }
     if(kind === "sniper"){ plate("M-.72-.16L-.1-.12L-.1 .14L-.72 .2Z", "#4A555F", { w:0.05 }); ball(-0.4, 0.02, 0.2, "#12161B"); ball(-0.4, 0.02, 0.12, look.lens, { line:0 }); glow(-0.4, 0.02, 0.45, look.lens); }
     if(kind === "sgt" || kind === "blade") mirror(function(){ for(i = 0; i < 5; i++){ var A = 3.35 + i * 0.24, x = Math.cos(A) * 0.8, y = 0.12 + Math.sin(A) * 0.84; G.save(); G.translate(x, y); G.rotate(A + 0.9); plate("M0-.1C.09-.03 .09 .06 0 .11C-.07 .06-.07-.03 0-.1Z", TRIM, { w:0.02, line:0.02 }); G.restore(); } });
-    if(kind === "medic"){ plate("M-.08-.9L.08-.9L.08-.72L.26-.72L.26-.56L.08-.56L.08-.38L-.08-.38L-.08-.56L-.26-.56L-.26-.72L-.08-.72Z", "#C2362D", { w:0.03 }); }
+    if(kind === "medic"){ herb(0, -0.62, 1); }
     if(kind === "seer"){ G.globalCompositeOperation = "lighter"; mirror(function(){ ink("M-.6-.5L-.82-.74L-.7-.9L-1-1.16", "#9FD0FF", 0.05); ink("M-.82-.74L-1.04-.7", "#9FD0FF", 0.03); }); G.globalCompositeOperation = "source-over"; glow(0, -0.7, 1.1, "#6FA8FF", 0.35); ball(0, -0.5, 0.12, "#8FC6FF", { w:0.04 }); glow(0, -0.5, 0.35, "#8FC6FF"); }
     if(kind === "shield" && !G.body) shieldAt(look, -0.62, 0.62, 0.56, a);
   }
+  function herb(x, y, s){ G.save(); G.translate(x, y); G.scale(s, s); plate("M0 .3L-.04-.02C-.3 .02-.36-.2-.3-.36C-.1-.34 0-.2 0-.06C0-.2 .1-.34 .3-.36C.36-.2 .3 .02 .04-.02L0 .3Z", "#2F8A5E", { w:0.03, line:0.04 }); G.restore(); }
   function shieldAt(look, x, y, s, a){
     G.save(); G.translate(x, y); G.scale(s, s);
     plate("M-.9-.95L.9-.95L.9 .5L0 1.25L-.9 .5Z", "#BFC7CD", { w:0.14 }); plate("M-.72-.76L.72-.76L.72 .42L0 1.02L-.72 .42Z", a, { w:0.1 });
-    plate("M-.12-.6L.12-.6L.12-.22L.46-.22L.46 0L.12 0L.12 .72L0 .84L-.12 .72L-.12 0L-.46 0L-.46-.22L-.12-.22Z", look.stripe, { w:0.05 }); rivets([[-0.8, -0.84], [0.8, -0.84], [-0.8, 0.4], [0.8, 0.4]]); wear(8, -0.7, -0.8, 1.4, 1.4); G.restore();
+    ink("M-.72-.42L.72-.42", RED, 0.12); steed(0, 0.18, 0.5, RED); rivets([[-0.8, -0.84], [0.8, -0.84], [-0.8, 0.4], [0.8, 0.4]]); wear(8, -0.7, -0.8, 1.4, 1.4); G.restore();
   }
 
   /* ---- the Grukk ---- */
@@ -1941,7 +1946,7 @@
     hornsOf(k === "varkesh" ? "#4A505A" : "#CDBF9C", k === "sorc" ? 1.05 : 1.25, k === "sorc" ? 1.6 : k === "traitor" || k === "havoc" ? 1.05 : 1.4);
     helm(a, look, { trim:brass });
     if(G.back){ if(k === "changed") tube("M.6 .7C.9 .8 .8 1.1 1.06 1.06", "#A8555F", 0.13); return; }
-    if(k === "varkesh"){ G.save(); G.beginPath(); G.rect(-1.2, -1.2, 1.2, 2.4); G.clip(); helm("#34588C", { stripe:TRIM, lens:eye }); G.restore(); ink("M.02-1L-.1-.7L.1-.4L-.06-.1L.08 .2L-.04 .5L.04 .92", "#06080B", 0.08); ink("M.02-1L-.1-.7L.1-.4L-.06-.1L.08 .2", "rgba(255,75,51,.55)", 0.025); }
+    if(k === "varkesh"){ G.save(); G.beginPath(); G.rect(-1.2, -1.2, 1.2, 2.4); G.clip(); helm(WHITE, { stripe:RED, lens:eye }, { trim:RED }); G.restore(); ink("M.02-1L-.1-.7L.1-.4L-.06-.1L.08 .2L-.04 .5L.04 .92", "#06080B", 0.08); ink("M.02-1L-.1-.7L.1-.4L-.06-.1L.08 .2", "rgba(255,75,51,.55)", 0.025); }
     if(k === "changed"){ plate("M.02-.96C.6-.9 .92-.4 .8 .3C.7 .7 .3 .96 .02 .92C.16 .5-.06 .2 .1-.1C.16-.4-.02-.6 .02-.96Z", "#A8555F", { w:0.13 }); dark("M-.18 .34C.1 .2 .5 .22 .72 .36C.6 .74 .1 .86-.18 .34Z", "#26060A"); for(i = 0; i < 6; i++) plate("M" + (-0.1 + i * 0.13) + " .3l.1 0l-.05 .2Z", "#E6DABB", { w:0.02, line:0.015 }); ball(0.42, -0.14, 0.17, "#E8DFC4"); ball(0.44, -0.13, 0.09, "#FFB020", { line:0 }); dark("M.42-.2l.04 0l0 .14l-.04 0Z"); ball(0.5, -0.58, 0.1, "#E8DFC4"); ball(0.5, -0.58, 0.05, "#FFB020", { line:0 }); tube("M.6 .86C.9 .9 .8 1.2 1.06 1.16", "#A8555F", 0.11); }
     if(k === "raptor") plate("M-.26 .14L.26 .14L.1 .8L0 1.24L-.1 .8Z", "#CDBF9C");
     if(k === "traitor" || k === "havoc") for(i = -2; i <= 2; i++) plate("M" + (i * 0.2 - 0.05) + "-.98l.1 0l-.05-.24Z", brass, { w:0.02, line:0.02 });
@@ -2172,13 +2177,24 @@
   function candle(x, y, s){ G.save(); G.translate(x, y); G.scale(s, s); plate("M-.1 0L.1 0L.1-.4L-.08-.36Z", "#EADFC2", { w:0.06, line:0.035 }); plate("M-.13-.34C-.14-.2-.08-.1-.07-.2C0-.3 .06-.06 .1-.24L.1-.42L-.1-.4Z", "#F4ECD6", { w:0.03, line:0 }); dark("M-.06-.42C-.1-.56 0-.62 .02-.8C.12-.62 .1-.5 .06-.42Z", "#FFC65C"); dark("M-.02-.43C-.04-.52 .01-.56 .02-.62C.07-.54 .06-.48 .04-.43Z", "#FFFFFF"); G.restore(); glow(x, y - 0.55 * s, 0.7 * s, "#FFB347", 0.6); }
   function rune(x, y, s, n, col, th){ var R = ["M-.3-.5L-.3 .5M-.3-.5L.3-.1L-.3 .1", "M0-.5L0 .5M-.35-.2L0-.5L.35-.2M-.3 .3L.3 .3", "M-.3 .5L0-.5L.3 .5M-.18 .15L.18 .15", "M-.3-.5L.3 0L-.3 .5M.1-.5L.1 .5", "M0-.5L.35 0L0 .5L-.35 0ZM0-.2L0 .2", "M-.3-.4L.3-.4M0-.4L0 .5M-.25 .1L.25 .1"]; G.save(); G.translate(x, y); G.scale(s, s); ink(R[n % R.length], col, th || 0.13); G.restore(); }
   function cog(x, y, r, col, n){ n = n || 10; for(var i = 0; i < n; i++){ G.save(); G.translate(x, y); G.rotate(i * TAU / n); plate("M-" + r * 0.17 + "-" + r * 0.86 + "L-" + r * 0.12 + "-" + r * 1.24 + "L" + r * 0.12 + "-" + r * 1.24 + "L" + r * 0.17 + "-" + r * 0.86 + "Z", col, { w:0.02, line:r * 0.09 }); G.restore(); } ball(x, y, r, col, { w:r * 0.3, line:r * 0.12 }); ball(x, y, r * 0.42, "#14181D", { w:r * 0.1, line:r * 0.08 }); }
-  function mark(x, y, s, col, open){ G.save(); G.translate(x, y); G.scale(s, s); G.strokeStyle = "rgba(6,8,12,.7)"; G.lineWidth = 0.34; G.beginPath(); G.arc(0, 0, 0.6, open ? 0.9 : 0, open ? 5.4 : TAU); G.stroke(); G.strokeStyle = col; G.lineWidth = 0.2; G.stroke(); plate("M-.13-1L.13-1L.1 .7L0 1.05L-.1 .7Z", col, { w:0.06, line:0.06 }); G.restore(); }
+  // the company's own badge: a horse, seen from the side, with the wind in its mane
+  function steed(x, y, s, col){
+    G.save(); G.translate(x, y); G.scale(s, s);
+    plate("M-.72 .2L-.4-.36C-.3-.62-.1-.78-.02-1.08L.18-.8C.62-.62 .84-.14 .8 .34L.98 .5L.76 .62L.84 .98L-.1 .98C.1 .66 .08 .4-.04 .2C-.2 .26-.36 .32-.46 .46L-.7 .42Z", col, { w:0.06, line:0.07, lo:0.3 });
+    ink("M.2-.62C.48-.44 .56-.1 .5 .24M.34 .3C.42 .5 .42 .7 .36 .9", "rgba(255,255,255,.5)", 0.07); dark("M-.26-.32l.14 .04l-.1 .08Z", "#FFFFFF"); G.restore();
+  }
+  // three strokes of red paint, drawn on with the fingers
+  function paint3(x, y, s, col, tilt){ G.save(); G.translate(x, y); G.rotate(tilt || 0); G.scale(s, s); for(var i = 0; i < 3; i++) dark("M" + (-0.5 + i * 0.36) + " " + (-0.5 + i * 0.07) + "C" + (-0.36 + i * 0.36) + " -.1 " + (-0.42 + i * 0.36) + " .3 " + (-0.56 + i * 0.36) + " " + (0.62 - i * 0.12) + "C" + (-0.6 + i * 0.36) + " .2 " + (-0.62 + i * 0.36) + " -.2 " + (-0.5 + i * 0.36) + " " + (-0.5 + i * 0.07) + "Z", col); G.restore(); }
+  // a horse's tail, tied
+  function tail(x, y, len, col, sway, w){ G.save(); G.translate(x, y); for(var i = -3; i <= 3; i++) tube("M0 0C" + (i * 0.05 * w + sway * 0.3) + " " + len * 0.3 + " " + (i * 0.1 * w + sway) + " " + len * 0.65 + " " + (i * 0.08 * w + sway * 1.3) + " " + len * (1 - Math.abs(i) * 0.05), i % 2 ? col : mixed(col, "#FFFFFF", 0.16), 0.07 * w); plate("M-.1-.08L.1-.08L.09 .1L-.09 .1Z", RED, { w:0.03, line:0.03 }); G.restore(); }
+  function fur(d, n, col){ for(var i = 0; i < n; i++){ var t = i / (n - 1), p = d(t), k = HAND(); plate("M" + (p[0] - 0.13) + " " + (p[1] - 0.1) + "C" + (p[0] - 0.02) + " " + (p[1] - 0.2) + " " + (p[0] + 0.12) + " " + (p[1] - 0.14) + " " + (p[0] + 0.14) + " " + p[1] + "L" + (p[0] + p[2] * 0.3 + (k - 0.5) * 0.1) + " " + (p[1] + 0.26 + k * 0.1) + "Z", i % 2 ? col : mixed(col, "#FFFFFF", 0.14), { w:0.03, line:0.02 }); } }
+  function mark(x, y, s, col, open){ if(!open){ steed(x, y, s * 0.95, col); return; } G.save(); G.translate(x, y); G.scale(s, s); G.strokeStyle = "rgba(6,8,12,.7)"; G.lineWidth = 0.34; G.beginPath(); G.arc(0, 0, 0.6, open ? 0.9 : 0, open ? 5.4 : TAU); G.stroke(); G.strokeStyle = col; G.lineWidth = 0.2; G.stroke(); plate("M-.13-1L.13-1L.1 .7L0 1.05L-.1 .7Z", col, { w:0.06, line:0.06 }); G.restore(); }
   function kneeOf(col, trim, x){ mirror(function(){ plate("M-" + (x + 0.27) + " 2.56L-" + (x - 0.27) + " 2.56L-" + (x - 0.2) + " 2.9L-" + x + " 3.02L-" + (x + 0.22) + " 2.9Z", col, { w:0.07, line:0.035 }); ink("M-" + (x + 0.23) + " 2.6L-" + (x - 0.23) + " 2.6", trim, 0.04); }); }
   function grime(x, y, w, hh, n, col){ for(var i = 0; i < n; i++){ var X = x + HAND() * w, Y = y + HAND() * hh, r = 0.04 + HAND() * 0.13, g = G.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, tint(col || "#2A1C10", 0.35)); g.addColorStop(1, tint(col || "#2A1C10", 0)); G.save(); G.globalCompositeOperation = "source-atop"; G.fillStyle = g; G.fillRect(X - r, Y - r, r * 2, r * 2); G.restore(); } }
 
   // on a helm of the usual cut
   function helmWork(kind, look, bad){
-    var gold = bad ? "#A17B34" : TRIM, i;
+    var gold = bad ? "#A17B34" : trimOf(kind), i;
     mirror(function(){ seam("M-.46-.86C-.62-.66-.7-.5-.72-.36"); seam("M-.7 .16L-.52 .28L-.46 .66"); for(i = 0; i < 3; i++) ink("M" + (-0.68 + i * 0.05) + " " + (0.4 + i * 0.09) + "l.13 .05", "rgba(0,0,0,.6)", 0.03); ball(-0.86, 0.06, 0.05, "#2A3138", { w:0.02, line:0.02 }); ink("M-.8 .28C-.72 .52-.62 .66-.44 .76", "rgba(255,255,255,.12)", 0.025); });
     ink("M-.06-.96L-.05-.36M.06-.96L.05-.36", "rgba(255,255,255,.25)", 0.014);
     if(!bad && kind !== "breacher") plate("M0-.44L.06-.36L0-.24L-.06-.36Z", gold, { w:0.03, line:0.02 });
@@ -2190,17 +2206,17 @@
     if(!f){
       if(kind === "sentry") return;
       if(kind === "ancient"){ seam("M-.8 .1L-.54 .1M.54 .1L.8 .1M-.3-.96L-.36-.72M.3-.96L.36-.72"); mark(0, 0.32, 0.0001, TRIM); seal(0.62, 0.02, 0.5, -0.1); skull(0, -0.82, 0.24, "#DDD3BA"); scrawl(-0.44, 0.66, 0.88, 1, 0.1, "rgba(20,24,30,.7)", 0.025); return; }
-      if(kind === "scout"){ stitches(0.3, -0.72, 0.5, -0.4, 4, "#1D2A1A"); seam("M-.3-1C-.44-.8-.5-.6-.5-.3M.3-1C.44-.8 .5-.6 .5-.3"); ink("M-.42 .16L-.16 .24M-.44 .24L-.2 .32", "#3D5236", 0.06); ink("M.44 .14L.2 .22M.46 .22L.24 .3", "#3D5236", 0.06); for(i = 0; i < 14; i++) dark("M" + (HAND() * 0.7 - 0.35) + " " + (0.58 + HAND() * 0.22) + "l.012 0l0 .02l-.012 0Z", "rgba(40,24,16,.6)"); return; }
-      if(kind === "iron"){ mirror(function(){ seam("M-1.16 .5L-.84 .56M-1.12 .7L-.82 .74"); ball(-0.98, 0.02, 0.1, TRIM, { w:0.03, line:0.03 }); }); skull(0, -0.86, 0.24); return; }
+      if(kind === "scout"){ stitches(0.3, -0.72, 0.5, -0.4, 4, "#3A1C14"); seam("M-.3-1C-.44-.8-.5-.6-.5-.3M.3-1C.44-.8 .5-.6 .5-.3"); ink("M-.42 .16L-.16 .24M-.44 .24L-.2 .32", "#B8262A", 0.06); ink("M.44 .14L.2 .22M.46 .22L.24 .3", "#B8262A", 0.06); for(i = 0; i < 14; i++) dark("M" + (HAND() * 0.7 - 0.35) + " " + (0.58 + HAND() * 0.22) + "l.012 0l0 .02l-.012 0Z", "rgba(40,24,16,.6)"); return; }
+      if(kind === "iron"){ mirror(function(){ seam("M-1.16 .5L-.84 .56M-1.12 .7L-.82 .74"); ball(-0.98, 0.02, 0.1, RED, { w:0.03, line:0.03 }); }); skull(0, -0.86, 0.24); return; }
       helmWork(kind, look);
       if(kind === "sgt") seal(-0.62, 0.32, 0.42, 0.12);
       if(kind === "bro"){ for(i = 0; i < 3; i++) ink("M" + (0.4 + i * 0.07) + "-.62l0 .14", "#E8DEC4", 0.028); }
       if(kind === "gunner"){ ink("M-.6-.5L-.24-.56", "#D9A23A", 0.05); scrawl(-0.6, 0.34, 0.24, 2, 0.07, "rgba(230,235,240,.5)", 0.018); }
-      if(kind === "sniper"){ mirror(function(){ for(i = 0; i < 6; i++) plate("M" + (-0.95 + HAND() * 0.12) + " " + (-0.7 + i * 0.24) + "l-.2 .02l.07 .14l.16-.04Z", i % 2 ? "#5C7040" : "#78794A", { w:0.03, line:0.02 }); }); for(i = 0; i < 4; i++) ink("M" + (0.28 + i * 0.07) + "-.7l0 .13", "#E8DEC4", 0.025); }
-      if(kind === "medic"){ mirror(function(){ tube("M-.72 .2L-.7 .5", "#C2362D", 0.07); }); scrawl(0.3, -0.62, 0.3, 2, 0.08, "rgba(140,30,24,.8)", 0.022); }
+      if(kind === "sniper"){ mirror(function(){ for(i = 0; i < 6; i++) plate("M" + (-0.95 + HAND() * 0.12) + " " + (-0.7 + i * 0.24) + "l-.2 .02l.07 .14l.16-.04Z", i % 2 ? "#A8965C" : "#8E7E48", { w:0.03, line:0.02 }); }); for(i = 0; i < 4; i++) ink("M" + (0.28 + i * 0.07) + "-.7l0 .13", "#E8DEC4", 0.025); }
+      if(kind === "medic"){ mirror(function(){ tube("M-.72 .2L-.7 .5", "#2F7A5A", 0.07); }); scrawl(0.36, -0.62, 0.26, 2, 0.08, "rgba(30,90,64,.8)", 0.022); }
       if(kind === "flame"){ grime(-0.6, 0.2, 1.2, 0.7, 14, "#0A0604"); hose("M.3 .74C.6 1 .8 .8 .84 .5", "#7A6A4A", 0.09); }
       if(kind === "plasma"){ mirror(function(){ hose("M-.76 .1C-.98 .2-1 .4-1.02 .56", "#59636E", 0.07); }); ink("M-.5-.62L-.3-.56M.5-.62L.3-.56", "#7FEBFF", 0.035); }
-      if(kind === "shield"){ plate("M-.07-.86L.07-.86L.07-.72L.18-.72L.18-.6L.07-.6L.07-.46L-.07-.46L-.07-.6L-.18-.6L-.18-.72L-.07-.72Z", "#E6EBEF", { w:0.02, line:0.02 }); seal(0.6, 0.36, 0.34, -0.14); }
+      if(kind === "shield"){ paint3(-0.5, 0.3, 0.26, RED, 0.2); seal(0.6, 0.36, 0.34, -0.14); }
       if(kind === "breacher"){ rivets([[-0.42, 0.3], [0.42, 0.3], [-0.32, 0.84], [0.32, 0.84]]); grime(-0.7, -0.3, 1.4, 1, 10, "#1A1410"); }
       if(kind === "forge"){ cog(-0.42, -0.56, 0.13, "#C99A3E", 8); hose("M-.76 .34C-1.02 .5-.94 .8-.7 .86", "#8E3A2C", 0.08); hose("M-.6 .44C-.84 .66-.7 .94-.46 .94", "#59636E", 0.06); }
       if(kind === "seer"){ rune(-0.52, -0.5, 0.2, 0, "#9FD0FF", 0.14); rune(0.52, -0.5, 0.2, 2, "#9FD0FF", 0.14); beads(-0.76, 0.36, -0.5, 0.86, 0.05, "#D8CDB2", 0.035); }
@@ -2248,13 +2264,13 @@
 
   // below the neck, on the board and on the stand
   function kit(kind, look, k){
-    var i, gold = KINDS[kind].f ? "#A17B34" : TRIM;
+    var i, gold = KINDS[kind].f ? "#A17B34" : trimOf(kind);
     switch(kind){
       case "bro": nade(0.52, 2.44); nade(0.76, 2.42); pouch(-0.52, 2.3, 0.16, 0.26); seal(-0.62, 0.98, 0.5, 0.1); break;
       case "sgt": skull(0, 2.2, 0.34); seal(0.64, 0.96, 0.5, -0.1); links(-0.7, 2.24, -0.16, 2.24, 0.14, gold, 0.045); links(0.16, 2.24, 0.7, 2.24, 0.14, gold, 0.045); break;
       case "gunner": belt([[-0.92, 0.9], [-0.7, 1.9], [0.24, 1.86]], 15); nade(0.6, 2.44); break;
-      case "sniper": belt([[-0.66, 0.9], [0, 1.4], [0.66, 1.8]], 10); mirror(function(){ for(i = 0; i < 7; i++) plate("M" + (-1.5 + HAND() * 0.3) + " " + (1.6 + i * 0.22) + "l-.2 .05l.09 .15l.15-.06Z", i % 2 ? "#5C7040" : "#78794A", { w:0.03, line:0.02 }); }); break;
-      case "assault": ink("M-.8 .8L.7 2M.8 .8L-.7 2", "#3A2A1C", 0.12); ball(0, 1.42, 0.13, gold, { w:0.04, line:0.03 }); mirror(function(){ for(i = 0; i < 3; i++) ink("M" + (-0.78 + i * 0.14) + " 2.7l.08 .2", "#D9A23A", 0.055); }); break;
+      case "sniper": belt([[-0.66, 0.9], [0, 1.4], [0.66, 1.8]], 10); mirror(function(){ for(i = 0; i < 7; i++) plate("M" + (-1.5 + HAND() * 0.3) + " " + (1.6 + i * 0.22) + "l-.2 .05l.09 .15l.15-.06Z", i % 2 ? "#A8965C" : "#8E7E48", { w:0.03, line:0.02 }); }); break;
+      case "assault": ink("M-.74 .8L-.56 2M.74 .8L.56 2", "#3A2A1C", 0.12); mirror(function(){ for(i = 0; i < 3; i++) ink("M" + (-0.78 + i * 0.14) + " 2.7l.08 .2", "#D9A23A", 0.055); }); break;
       case "medic": for(i = 0; i < 4; i++){ plate("M" + (0.18 + i * 0.15) + " 2.36l.09 0l0 .26l-.09 0Z", ["#E0574A", "#5CC79F", "#E8C46A", "#7AA8E0"][i], { w:0.03, line:0.025, hi:0.8 }); } mirror(function(){}); hose("M-1.2 2.2C-1 2.6-.7 2.4-.6 1.8", "#B8C0C6", 0.07); break;
       case "flame": hose("M.9 1.1C1.2 1.5 .9 1.9 .5 1.94", "#7A6A4A", 0.12); nade(-0.56, 2.44, 1, "#A8542A"); grime(-0.9, 2.4, 1.8, 1, 12, "#0A0604"); break;
       case "scout": belt([[-0.6, 0.8], [0, 1.3], [0.62, 1.9]], 9, "#A8483A"); pouch(-0.5, 2.3, 0.15, 0.24, "#5A4C34"); pouch(0.16, 2.34, 0.13, 0.22, "#5A4C34"); plate("M.62 2.3L.8 2.34L.74 2.86L.62 2.8Z", "#2F2A20", { w:0.04, line:0.03 }); break;
@@ -2277,18 +2293,19 @@
   function fineBody(kind, look){
     var f = KINDS[kind].f, i; if(G.back || WHOLE[kind]) return;
     if(kind === "ancient" || kind === "hulk"){
-      var bad = kind === "hulk", g0 = bad ? "#A17B34" : TRIM;
+      var bad = kind === "hulk", g0 = bad ? "#A17B34" : RED;
       mirror(function(){ ink("M-1.34 .78L-2.02 .78L-2.02 1.6", g0, 0.06); rivets([[-1.42, 1.58], [-1.94, 1.58], [-1.42, 0.92]]); hose("M-1.1 1.9C-1.3 2.3-1 2.5-.8 2.5", "#59636E", 0.12); seam("M-1.1 2.9L-.4 2.9", 0.04); });
       if(bad){ links(-1.2, 1, 1.2, 1, 0.4, "#8D979F", 0.07); for(i = 0; i < 3; i++) skull(-0.5 + i * 0.5, 1.9, 0.34, "#DDD3BA"); rune(1.72, 1.2, 0.5, 2, "#FF6A4A"); glow(1.72, 1.2, 0.5, "#FF4B33", 0.6); grime(-2, 0.6, 4, 2.8, 20, "#160606"); }
-      else { mark(1.72, 1.22, 0.36, TRIM); seal(-0.86, 1, 0.7, 0.08); seal(0.8, 1.05, 0.6, -0.1); plate("M-.5 1.5L.5 1.5L.46 1.84L-.46 1.84Z", "#D9CDB0", { w:0.05, line:0.03 }); scrawl(-0.4, 1.62, 0.8, 2, 0.12); }
+      else { mark(1.72, 1.22, 0.4, RED); seal(-0.86, 1, 0.7, 0.08); seal(0.8, 1.05, 0.6, -0.1); plate("M-.5 1.5L.5 1.5L.46 1.84L-.46 1.84Z", "#D9CDB0", { w:0.05, line:0.03 }); scrawl(-0.4, 1.62, 0.8, 2, 0.12); }
       return;
     }
     if(!f || f === "sworn" && kind !== "cultist" && kind !== "zealot"){
-      var a = kind === "scout" ? "#46593F" : coat(kind), trim = f ? "#A17B34" : TRIM, big = kind === "iron" ? 0.66 : kind === "scout" ? 0.48 : 0.56;
-      kneeOf(kind === "scout" ? "#39482F" : mixed(a, "#FFFFFF", 0.08), trim, big);
+      var a = coat(kind), trim = f ? "#A17B34" : trimOf(kind), big = kind === "iron" ? 0.66 : kind === "scout" ? 0.48 : 0.56;
+      kneeOf(kind === "scout" ? "#8E8066" : mixed(a, "#FFFFFF", 0.08), trim, big);
       mirror(function(){ seam("M-" + (big + 0.18) + " 3.16L-" + (big - 0.3) + " 3.16", 0.035); seam("M-" + (big + 0.4) + " 3.32L-" + (big - 0.38) + " 3.32", 0.03); seam("M-" + (big + 0.1) + " 2.38L-" + (big - 0.22) + " 2.46", 0.03); if(kind !== "scout"){ rivets([[-1.76, 1.5], [-1.2, 1.5], [-1.5, 0.66]], trim); seam("M-.86 1.54L-.5 1.7", 0.03); } });
-      if(kind !== "scout" && kind !== "seer" && kind !== "sorc") mark(1.42, 1.14, 0.24, trim, !!f);
+      if(kind !== "scout" && kind !== "seer" && kind !== "sorc") mark(1.42, 1.14, f ? 0.24 : 0.3, trim, !!f);
       if(f){ mirror(function(){ plate("M-" + big + " 2.6l.1 .22l-.1-.04l-.1 .04Z", "#CDBF9C", { w:0.02, line:0.02 }); }); }
+      if(FURS[kind]) fur(function(t){ var q = t * 2 - 1; return [q * 0.98, 0.66 + 0.3 * (1 - q * q), q]; }, 11, FURS[kind]); if(!f && kind !== "scout") tail(0.84, 2.2, 0.8, "#241E20", 0.12, 1);
       kit(kind, look); wear(12, -1.8, 0.7, 3.6, 2.7); grime(-1.2, 2.9, 2.4, 0.6, 8, "#3A2C1C"); return;
     }
     if(f === "grukk"){
@@ -2327,11 +2344,11 @@
   function fineBust(kind, who){
     var f = KINDS[kind].f, i, x;
     if(!f || f === "sworn" && kind !== "cultist" && kind !== "zealot" && kind !== "hulk"){
-      if(kind === "sentry") return; if(kind === "ancient"){ seal(-1.5, 1.2, 1, 0.1); mark(1.6, 1.4, 0.34, TRIM); return; }
-      var trim = f ? "#A17B34" : TRIM; if(kind !== "scout"){ mirror(function(){ rivets([[-2.02, 2.2], [-1.96, 1.5], [-1.6, 1.12]], trim); seam("M-1.06 1.24L-.98 2.4", 0.035); }); mark(1.62, 1.66, 0.24, trim, !!f); for(i = 0; i < 3; i++) seam("M-.78 " + (2.44 + i * 0.12) + "L.78 " + (2.44 + i * 0.12), 0.025); }
+      if(kind === "sentry") return; if(kind === "ancient"){ seal(-1.5, 1.2, 1, 0.1); mark(1.6, 1.4, 0.42, RED); return; }
+      var trim = f ? "#A17B34" : trimOf(kind); if(kind !== "scout"){ mirror(function(){ rivets([[-2.02, 2.2], [-1.96, 1.5], [-1.6, 1.12]], trim); seam("M-1.06 1.24L-.98 2.4", 0.035); }); mark(1.62, 1.66, f ? 0.24 : 0.34, trim, !!f); for(i = 0; i < 3; i++) seam("M-.78 " + (2.44 + i * 0.12) + "L.78 " + (2.44 + i * 0.12), 0.025); }
       if(kind === "sgt" || kind === "shield" || kind === "iron" || kind === "bro") seal(-0.74, 1.36, 0.7, 0.12); if(kind === "shield" || kind === "iron" || kind === "oath") seal(0.78, 1.36, 0.64, -0.12);
       if(kind === "gunner" || kind === "havoc") belt([[-1.02, 1.1], [-0.5, 2], [0.9, 2.3]], 17, f ? "#A8843A" : 0); if(kind === "sniper" || kind === "scout") belt([[-1, 1.3], [0, 1.9], [1, 2.3]], 13, kind === "scout" ? "#A8483A" : 0); if(kind === "flame") hose("M1.1 1C1.4 1.5 1 2 .6 2.4", "#7A6A4A", 0.16); if(kind === "plasma"){ hose("M-1 1.1C-1.3 1.6-1 2.1-.5 2.4", "#59636E", 0.14); }
-      if(kind === "medic") for(i = 0; i < 4; i++) plate("M" + (-0.98 + i * 0.2) + " 1.5l.12 0l0 .42l-.12 0Z", ["#E0574A", "#5CC79F", "#E8C46A", "#7AA8E0"][i], { w:0.04, line:0.025, hi:0.8 }); if(kind === "assault") ink("M-1 1.1L.8 2.6M1 1.1L-.8 2.6", "#3A2A1C", 0.14); if(kind === "breacher") for(i = 0; i < 5; i++) dark("M" + (-2.02 + i * 0.2) + " " + (2.1 - i * 0.02) + "l.1 0l-.08 .28l-.1 0Z", "#D9A23A");
+      if(kind === "medic") for(i = 0; i < 4; i++) plate("M" + (-0.98 + i * 0.2) + " 1.5l.12 0l0 .42l-.12 0Z", ["#E0574A", "#5CC79F", "#E8C46A", "#7AA8E0"][i], { w:0.04, line:0.025, hi:0.8 }); if(kind === "assault") ink("M-.96 1.1L-.5 1.5L-.62 3M.96 1.1L.5 1.5L.62 3", "#3A2A1C", 0.13); if(kind === "breacher") for(i = 0; i < 5; i++) dark("M" + (-2.02 + i * 0.2) + " " + (2.1 - i * 0.02) + "l.1 0l-.08 .28l-.1 0Z", "#D9A23A");
       if(kind === "forge"){ cog(0, 1.8, 0.4, "#C99A3E", 12); hose("M-.9 1.2C-.6 1.8-.9 2.2-.6 2.6", "#8E3A2C", 0.12); } if(kind === "seer" || kind === "sorc") [-1.62, -1.24].forEach(function(q, n){ x = kind === "seer" ? "#9FD0FF" : "#C79BFF"; rune(q, 1.5 + n * 0.02, 0.3, n + 1, x, 0.12); glow(q, 1.5, 0.35, x, 0.5); }); if(kind === "oath"){ beads(-0.9, 1.2, 0.9, 1.2, 0.9, "#D8CDB2", 0.07); candle(-1.7, 1.02, 0.7); } if(kind === "blade") links(-0.9, 1.24, 0.9, 1.24, 0.4, TRIM, 0.06);
       if(kind === "traitor" || kind === "varkesh" || kind === "raptor") links(-1.1, 1.2, 1.1, 1.2, 0.8, kind === "varkesh" ? "#C9A95A" : "#8D979F", 0.08); if(kind === "changed"){ ball(-0.4, 1.9, 0.2, "#E8DFC4", { w:0.05 }); ball(-0.38, 1.92, 0.1, "#FFB020", { line:0 }); }
       grime(-2.1, 1, 4.2, 1.5, 14); return;
@@ -2346,7 +2363,7 @@
   }
 
   function figure(kind, look){
-    var f = KINDS[kind].f; look = look || { stripe:TRIM, lens:"#5CE07A" };
+    var f = KINDS[kind].f; look = look || { stripe:RED, lens:"#5CE07A" };
     if(ODD[kind]){ oddHead(kind); return; }
     if(!f) brother(kind, look); else ({ grukk:grukk, skarn:skarn, husks:husk, sworn:sworn, ember:ember, aelvar:aelvar })[f](kind);
     fineHead(kind, look);
@@ -2365,6 +2382,7 @@
     if(w === "saw" || w === "sword" || w === "cleaver"){
       tube("M0 .7L0 .1", "#4A3626", 0.14);
       if(w === "saw"){ for(i = 0; i < 9; i++) mirror(function(){ plate("M-.16 " + (-0.1 - i * 0.24) + "l-.13 .05l.13 .1Z", "#C5CDD3", { w:0.02, line:0.015 }); }); plate("M-.18 .1L.18 .1L.18-2.2L0-2.42L-.18-2.2Z", "#5A2F28"); ink("M0-.1L0-2.1", steel, 0.08); }
+      else if(w === "sword" && kind === "blade"){ plate("M-.13 .1L.13 .1C.16-.9 .1-1.7-.34-2.62C-.3-1.8-.2-1-.13 .1Z", "#D8E2EA", { hi:0.6 }); ink("M.06 0C.08-.9 0-1.6-.28-2.4", "#FFFFFF", 0.03); tail(0, 0.72, 0.6, "#B8262A", 0.1, 0.9); }
       else if(w === "sword"){ plate("M-.14 .1L.14 .1L.12-2.3L0-2.7L-.12-2.3Z", EDGE[kind] ? EDGE[kind][0] : "#C3D3E2", { hi:0.6 }); ink("M0 0L0-2.4", EDGE[kind] ? EDGE[kind][1] : "#DDF2FF", 0.03); glow(0, -1.4, 1.1, EDGE[kind] ? EDGE[kind][1] : "#7FC8FF", 0.35); }
       else { plate("M-.1 .1L.12 .1L.34-1.9L.1-2.3L-.24-2L-.16-1Z", "#98A2AA"); dark("M-.2-1.5l.1 .06l-.1 .08Z"); wear(8, -0.15, -2, 0.4, 1.8); }
       plate("M-.36 .06L.36 .06L.36 .2L-.36 .2Z", TRIM, { w:0.04 });
@@ -2390,27 +2408,30 @@
     }
     G.restore();
   }
+  var FURS = { sgt:"#7A6248", blade:"#C9BDA4", iron:"#5E4C3C", oath:"#4A3E3A", seer:"#8C949A" };
   function bust(kind, who){
     var f = KINDS[kind].f, a = coat(kind), i, look = who.look || {};
     if(f === "ember" || f === "aelvar"){ bust2(kind, f); return; }
     if(!f && kind !== "sentry" && kind !== "ancient" || f === "sworn" && kind !== "cultist" && kind !== "zealot" && kind !== "hulk"){
-      var d = mixed(a, "#05080E", 0.35), trim = f ? "#A17B34" : TRIM, sc = kind === "scout";
-      if(sc) a = "#46593F";
-      if(kind === "sniper" || kind === "seer" || kind === "oath" || kind === "sorc") plate("M-2.1 3C-2 1.2-1.1 .6 0 .6C1.1 .6 2 1.2 2.1 3Z", { sniper:"#3F5238", seer:"#24477F", oath:"#3A2A22", sorc:"#38204F" }[kind], { w:0.2 });
+      var d = mixed(a, "#05080E", f || kind === "oath" || kind === "forge" ? 0.35 : 0.12), trim = f ? "#A17B34" : trimOf(kind), sc = kind === "scout";
+      
+      if(kind === "sniper" || kind === "seer" || kind === "oath" || kind === "sorc") plate("M-2.1 3C-2 1.2-1.1 .6 0 .6C1.1 .6 2 1.2 2.1 3Z", { sniper:"#84754A", seer:"#34505F", oath:"#6A1C1E", sorc:"#38204F" }[kind], { w:0.2 });
       plate("M-1.05 1.05L1.05 1.05L1.25 3L-1.25 3Z", d, { w:0.14 });
-      // the company's mark: a ring, and a blade through it
-      if(!sc){ G.strokeStyle = trim; G.lineWidth = 0.1; G.beginPath(); G.arc(0, 1.78, 0.32, f ? 0.9 : 0, f ? 5.4 : TAU); G.stroke(); plate("M-.07 1.3L.07 1.3L.06 2.16L0 2.34L-.06 2.16Z", trim, { w:0.03, line:0.02 }); mirror(function(){ plate("M-.42 1.7C-.7 1.5-.95 1.5-1.02 1.56C-.9 1.8-.7 1.94-.42 1.9Z", trim, { w:0.04, line:0.02 }); }); }
-      else { mirror(function(){ plate("M-.85 1.7L-.35 1.7L-.35 2.3L-.85 2.3Z", "#39482F", { w:0.06 }); }); }
+      // the company's mark; the others wear the older one, a ring with a blade through it
+      if(!f && !sc){ G.strokeStyle = trim; G.lineWidth = 0.08; G.beginPath(); G.arc(0, 1.82, 0.42, 0, TAU); G.stroke(); steed(-0.02, 1.84, 0.3, trim); paint3(-0.72, 1.86, 0.36, trim, 0.2); paint3(0.76, 1.86, 0.36, trim, -0.2); }
+      else if(!sc){ G.strokeStyle = trim; G.lineWidth = 0.1; G.beginPath(); G.arc(0, 1.78, 0.32, f ? 0.9 : 0, f ? 5.4 : TAU); G.stroke(); plate("M-.07 1.3L.07 1.3L.06 2.16L0 2.34L-.06 2.16Z", trim, { w:0.03, line:0.02 }); mirror(function(){ plate("M-.42 1.7C-.7 1.5-.95 1.5-1.02 1.56C-.9 1.8-.7 1.94-.42 1.9Z", trim, { w:0.04, line:0.02 }); }); }
+      else { mirror(function(){ plate("M-.85 1.7L-.35 1.7L-.35 2.3L-.85 2.3Z", "#6E4A34", { w:0.06 }); }); }
       plate("M-.8 .9C-.4 1.2 .4 1.2 .8 .9L.92 1.2C.4 1.56-.4 1.56-.92 1.2Z", a, { w:0.08 });
       mirror(function(){ plate(sc ? "M-1.95 2.6C-2 1.6-1.5 1.2-1 1.22C-.9 1.7-1.1 2.3-1.3 2.6Z" : "M-2.16 2.5C-2.3 1.3-1.66 .84-1.12 .98C-.74 1.14-.78 2-1.1 2.56Z", a, { w:0.16 }); if(!sc) ink("M-2.13 2.46C-2.24 1.32-1.64 .9-1.13 1.02C-.8 1.16-.84 1.96-1.12 2.5", trim, 0.085); });
+      if(FURS[kind]) fur(function(t){ var q = t * 2 - 1; return [q * 1.24, 1.02 + 0.5 * (1 - q * q), q]; }, 17, FURS[kind]);
       if(f) mirror(function(){ for(i = 0; i < 3; i++) plate("M-" + (2 - i * 0.3) + " " + (1.36 - i * 0.18) + "l-.1-.34l.24 .24Z", "#CDBF9C", { w:0.03 }); });
       else if(!sc){
-        G.fillStyle = look.stripe; G.font = "800 .5px -apple-system,system-ui,sans-serif"; G.textAlign = "center"; G.save(); G.translate(-1.6, 2.02); if(who.id >= 0) G.fillText(String(who.id + 1), 0, 0); G.restore();
-        for(i = 0; i < (who.rank || 0); i++) ink("M1.34 " + (2.16 - i * 0.2) + "l.24 .13l.24-.13", TRIM, 0.075);
+        G.fillStyle = kind === "oath" ? "#D8CDB2" : kind === "forge" ? "#DDD8C8" : look.stripe; G.font = "800 .5px -apple-system,system-ui,sans-serif"; G.textAlign = "center"; G.save(); G.translate(-1.6, 2.02); if(who.id >= 0) G.fillText(String(who.id + 1), 0, 0); G.restore();
+        for(i = 0; i < (who.rank || 0); i++) ink("M1.34 " + (2.3 - i * 0.16) + "l.24 .13l.24-.13", trimOf(kind), 0.075);
       }
       wear(16, -2, 1.1, 4, 1.4); return;
     }
-    if(kind === "ancient" || kind === "hulk" || kind === "kan"){ var m = kind === "kan" ? "#6B3D22" : mixed(a, "#05080E", 0.3); twin("M-2.3 .7L-1.1 .5L-1 2L-2.2 2.2Z", m, { w:0.16 }); plate("M-1 .8L1 .8L1.2 3L-1.2 3Z", mixed(m, "#000000", 0.2)); mirror(function(){ tube("M-1.7 2.1L-1.8 3", "#5C6670", 0.3); }); rivets([[-1.9, 0.9], [-1.3, 0.8], [1.3, 0.8], [1.9, 0.9]]); wear(18, -2, 0.7, 4, 1.8); return; }
+    if(kind === "ancient" || kind === "hulk" || kind === "kan"){ var m = kind === "kan" ? "#6B3D22" : mixed(a, "#05080E", f ? 0.3 : 0.1); twin("M-2.3 .7L-1.1 .5L-1 2L-2.2 2.2Z", m, { w:0.16 }); plate("M-1 .8L1 .8L1.2 3L-1.2 3Z", mixed(m, "#000000", 0.2)); mirror(function(){ tube("M-1.7 2.1L-1.8 3", "#5C6670", 0.3); }); rivets([[-1.9, 0.9], [-1.3, 0.8], [1.3, 0.8], [1.9, 0.9]]); wear(18, -2, 0.7, 4, 1.8); return; }
     if(f === "grukk" && kind !== "gnash"){
       var s = { snik:"#86A83C", weird:"#55AC50" }[kind] || "#5F9030", n = kind === "snik" ? 0.72 : 1; G.save(); G.scale(n, 1);
       plate("M-2.3 3C-2.3 1.4-1.4 .8-.7 .8L.7 .8C1.4 .8 2.3 1.4 2.3 3Z", s, { w:0.22 }); plate("M-1 1.2C-.5 1.5 .5 1.5 1 1.2L1.2 3L-1.2 3Z", kind === "dok" ? "#BDB4A2" : "#5A3E28", { w:0.14 }); ink("M-.9 1.9L.9 1.9M-1 2.4L1 2.4", "rgba(0,0,0,.4)", 0.06);
@@ -2423,7 +2444,7 @@
   }
 
   /* ---- where they stand ---- */
-  var SKY = { p:["#3E5A78", "#141B26", "#0A0E14", "#8FB4E0"], grukk:["#8A4A20", "#2C1A10", "#0E0A07", "#FF9A4A"], skarn:["#5C2F6E", "#1E1228", "#0B070F", "#D08BFF"], husks:["#1E6A4C", "#0C211B", "#050C0A", "#4DFF88"], sworn:["#7A241C", "#240E0E", "#0C0606", "#FF6A4A"], ember:["#8A5A24", "#2A1712", "#0E0808", "#FFC27A"], aelvar:["#2C6E86", "#101F33", "#070C16", "#8FE4FF"],
+  var SKY = { p:["#5E6C78", "#232A33", "#0C0F14", "#D6E2EC"], grukk:["#8A4A20", "#2C1A10", "#0E0A07", "#FF9A4A"], skarn:["#5C2F6E", "#1E1228", "#0B070F", "#D08BFF"], husks:["#1E6A4C", "#0C211B", "#050C0A", "#4DFF88"], sworn:["#7A241C", "#240E0E", "#0C0606", "#FF6A4A"], ember:["#8A5A24", "#2A1712", "#0E0808", "#FFC27A"], aelvar:["#2C6E86", "#101F33", "#070C16", "#8FE4FF"],
     drown:["#1E6A68", "#0C2A30", "#050F14", "#7FF0E0"], glass:["#6A3A78", "#241A3A", "#0C0A16", "#FFD8A0"], rot:["#7A5A1E", "#2A200E", "#0E0B06", "#FFC860"], orrery:["#2E3A7A", "#141A3C", "#070919", "#FFE09A"] };
   var GRAIN = null;
   function grain(){ if(GRAIN) return GRAIN; GRAIN = document.createElement("canvas"); GRAIN.width = GRAIN.height = 128; var c = GRAIN.getContext("2d"), d = c.createImageData(128, 128), r = mulberry(9); for(var i = 0; i < d.data.length; i += 4){ var v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } c.putImageData(d, 0, 0); return GRAIN; }
@@ -2431,7 +2452,8 @@
     var s = SKY[f], r = mulberry(f.length * 31 + 7), i, g = c.createRadialGradient(px * 0.6, px * 0.34, 0, px * 0.5, px * 0.45, px * 0.8);
     g.addColorStop(0, s[0]); g.addColorStop(0.55, s[1]); g.addColorStop(1, s[2]); c.fillStyle = g; c.fillRect(0, 0, px, px);
     c.save(); c.scale(px, px); c.fillStyle = tint(s[2], 0.6);
-    if(f === "p" || f === "sworn") [0.06, 0.8].forEach(function(x){ c.fill(new Path2D("M" + x + " 1L" + x + " .34L" + (x + 0.07) + " .16L" + (x + 0.14) + " .34L" + (x + 0.14) + " 1Z")); c.fill(new Path2D("M" + (x + 0.17) + " 1l0-.5l.05-.1l.05 .1l0 .5Z")); });
+    if(f === "p"){ c.fill(new Path2D("M0 1L0 .62C.14 .54 .2 .5 .34 .57C.5 .64 .62 .46 .78 .5C.88 .52 .94 .58 1 .56L1 1Z")); [[0.1, 0.12], [0.9, 0.06]].forEach(function(q){ c.fill(new Path2D("M" + q[0] + " 1l0-" + (0.96 - q[1]) + "l.012 0l0 .9Z")); c.fill(new Path2D("M" + (q[0] + 0.01) + " " + (q[1] + 0.05) + "c.05-.03 .07 .03 .13 0l-.03 .07l.04 .06c-.06 .03-.09-.02-.14 .01Z")); }); }
+    if(f === "sworn") [0.06, 0.8].forEach(function(x){ c.fill(new Path2D("M" + x + " 1L" + x + " .34L" + (x + 0.07) + " .16L" + (x + 0.14) + " .34L" + (x + 0.14) + " 1Z")); c.fill(new Path2D("M" + (x + 0.17) + " 1l0-.5l.05-.1l.05 .1l0 .5Z")); });
     if(f === "grukk") for(i = 0; i < 6; i++) c.fill(new Path2D("M" + i * 0.19 + " 1l.02-" + (0.35 + r() * 0.4) + "l.07-.05l.05 .1l0 .6Z"));
     if(f === "skarn") for(i = 0; i < 6; i++) c.fill(new Path2D("M" + (i * 0.2 - 0.05) + " 1C" + i * 0.2 + " .7 " + (i * 0.2 + 0.1) + " " + (0.3 + r() * 0.2) + " " + (i * 0.2 + (r() - 0.5) * 0.2) + " " + (0.05 + r() * 0.3) + "C" + (i * 0.2 + 0.16) + " .5 " + (i * 0.2 + 0.1) + " .8 " + (i * 0.2 + 0.12) + " 1Z"));
     if(f === "husks"){ c.fill(new Path2D("M.1 1L.3 .2L.7 .2L.9 1Z")); c.strokeStyle = tint(s[3], 0.35); c.lineWidth = 0.008; c.stroke(new Path2D("M.3 .2L.7 .2M.24 .44L.4 .44L.4 .32M.76 .44L.6 .44L.6 .32M.18 .68L.3 .68M.82 .68L.7 .68")); }
@@ -2476,25 +2498,25 @@
     }
     plate("M-.78 .66L.78 .66L.9 1.86L.6 2.06L-.6 2.06L-.9 1.86Z", m, { w:0.12 });
     mirror(function(){ ball(-0.72, 0.68, 0.27, "#6E7A85", { w:0.07 }); ball(-0.72, 0.68, 0.13, "#0E1318", { line:0 }); });
-    if(kind === "medic"){ plate("M-.12 .9L.12 .9L.12 1.18L.4 1.18L.4 1.42L.12 1.42L.12 1.7L-.12 1.7L-.12 1.42L-.4 1.42L-.4 1.18L-.12 1.18Z", "#C2362D", { w:0.03 }); return; }
+    if(kind === "medic"){ plate("M-.5 .92L.5 .92L.5 1.76L-.5 1.76Z", "#E8ECEA", { w:0.06 }); herb(0, 1.38, 1.15); return; }
     if(kind === "plasma"){ for(var i = 0; i < 4; i++){ G.fillStyle = "#8FF0FF"; G.fillRect(-0.4, 0.92 + i * 0.26, 0.8, 0.13); } glow(0, 1.35, 0.9, "#4FD8F5", 0.6); return; }
     if(kind === "flame" || kind === "breacher"){ mirror(function(){ plate("M-.6 .96C-.6 .8-.1 .8-.1 .96L-.1 1.86L-.6 1.86Z", kind === "flame" ? "#A8542A" : "#8A7A3A", { w:0.09 }); }); return; }
     if(kind === "gunner" || kind === "havoc"){ plate("M-.5 .9L.5 .9L.5 1.8L-.5 1.8Z", "#4A5A3A", { w:0.07 }); ink("M-.36 1.1L.36 1.1M-.36 1.35L.36 1.35M-.36 1.6L.36 1.6", TRIM, 0.09); return; }
     for(var q = 0; q < 3; q++) dark("M-.34 " + (1.1 + q * 0.24) + "l.68 0l0 .11l-.68 0Z"); ink("M-.6 .9L.6 .9", trim, 0.06);
   }
   function armouredBack(kind, look){
-    var f = KINDS[kind].f, a = kind === "scout" ? "#46593F" : coat(kind), d = mixed(a, "#05080E", 0.38), m = mixed(a, "#10161E", 0.55), trim = f ? "#A17B34" : TRIM, slim = kind === "scout", i;
-    var cloak = { sniper:"#3F5238", seer:"#24477F", oath:"#3A2A22", sorc:"#38204F", varkesh:"#5A1A16", blade:"#7E2A20" }[kind];
+    var f = KINDS[kind].f, a = coat(kind), d = mixed(a, "#05080E", 0.38), m = mixed(a, "#10161E", 0.55), trim = f ? "#A17B34" : trimOf(kind), slim = kind === "scout", i;
+    var cloak = { sniper:"#84754A", seer:"#34505F", oath:"#6A1C1E", sorc:"#38204F", varkesh:"#5A1A16", blade:"#8E2226" }[kind];
     var up = { shield:1, sgt:1, blade:1, assault:1, forge:1, seer:1, oath:1, raptor:1, sorc:1, varkesh:1 }[kind];
     if(up){ tube("M1.35 1.3L1.62 1.95", a, 0.42); arms(kind, held); hand(1.62, 2, d); if(kind === "shield") shieldAt(look, -1.5, 1.85, 0.86, a); tube("M-1.35 1.3L-1.55 1.95", a, 0.42); hand(-1.55, 2, d); }
     else { arms(kind, heldAway); tube("M1.35 1.3L1.5 1.8L1.25 1.75", a, 0.4); tube("M-1.35 1.3L-1.4 1.9L-1 1.9", a, 0.4); }
     legs(a, d, slim ? 0.85 : kind === "iron" ? 1.18 : 1);
-    plate("M-.95 .7L.95 .7L.86 1.8L.66 2.3L-.66 2.3L-.86 1.8Z", slim ? "#34422F" : a, { w:0.14 }); plate("M-.74 2.04L.74 2.04L.72 2.34L-.72 2.34Z", d, { w:0.05 });
+    plate("M-.95 .7L.95 .7L.86 1.8L.66 2.3L-.66 2.3L-.86 1.8Z", slim ? "#6E4A34" : a, { w:0.14 }); plate("M-.74 2.04L.74 2.04L.72 2.34L-.72 2.34Z", d, { w:0.05 });
     mirror(function(){
       if(slim){ plate("M-1.5 1.5C-1.55 1-1.3 .7-.95 .72L-.9 1.5Z", a, { w:0.1 }); return; }
       plate("M-1.92 1.62C-2.02 .86-1.55 .46-1.05 .56C-.7 .7-.74 1.36-1 1.72Z", a, { w:0.14 }); ink("M-1.9 1.6C-1.98 .9-1.54 .52-1.06 .61C-.78 .72-.8 1.32-1.02 1.68", trim, 0.1);
     });
-    if(!slim) plate("M-1.72 1.42C-1.76 1.12-1.6 .9-1.44 .84L-1.3 1.46Z", look.stripe, { w:0.04, line:0.03 });
+    if(!slim && !f) paint3(-1.44, 1.12, 0.46, look.stripe, 0.12); else if(!slim) plate("M-1.72 1.42C-1.76 1.12-1.6 .9-1.44 .84L-1.3 1.46Z", look.stripe, { w:0.04, line:0.03 });
     if(f) mirror(function(){ for(i = 0; i < 2; i++) plate("M-" + (1.8 - i * 0.4) + " " + (0.86 - i * 0.22) + "l-.16-.44l.36 .3Z", "#CDBF9C", { w:0.03 }); });
     if(cloak){ plate("M-1.05 .62C-1.45 1.6-1.5 2.6-1.4 3.25L-.75 3.1L0 3.35L.75 3.1L1.4 3.25C1.5 2.6 1.45 1.6 1.05 .62Z", cloak, { w:0.18 }); ink("M-.55 1C-.75 1.9-.65 2.6-.75 3M.55 1C.75 1.9 .65 2.6 .75 3M0 1.1L0 3.2", "rgba(0,0,0,.38)", 0.08); }
     figure(kind, look);
@@ -2514,14 +2536,14 @@
   }
   function heldRich(){ G.translate(1.4, G.pose === "wind" ? 1.6 : 2); G.rotate(G.pose === "wind" ? 0.08 : G.pose === "hit" ? -0.95 : 0.22); G.scale(0.86, 0.86); }
   function armoured(kind, look){
-    var f = KINDS[kind].f, a = kind === "scout" ? "#46593F" : coat(kind), d = mixed(a, "#05080E", 0.38), m = mixed(a, "#10161E", 0.6), trim = f ? "#A17B34" : TRIM, slim = kind === "scout", big = kind === "iron" ? 1.18 : 1, i;
-    var cloak = { sniper:"#3F5238", seer:"#24477F", oath:"#3A2A22", sorc:"#38204F", varkesh:"#5A1A16", blade:"#7E2A20" }[kind];
+    var f = KINDS[kind].f, a = coat(kind), d = mixed(a, "#05080E", 0.38), m = mixed(a, "#10161E", 0.6), trim = f ? "#A17B34" : trimOf(kind), slim = kind === "scout", big = kind === "iron" ? 1.18 : 1, i;
+    var cloak = { sniper:"#84754A", seer:"#34505F", oath:"#6A1C1E", sorc:"#38204F", varkesh:"#5A1A16", blade:"#8E2226" }[kind];
     if(cloak) plate("M-1.1 .7C-1.7 1.6-1.75 2.6-1.6 3.2L-.9 3.05L0 3.3L.9 3.05L1.6 3.2C1.75 2.6 1.7 1.6 1.1 .7Z", cloak, { w:0.16 });
     else if(!slim && kind !== "assault" && kind !== "raptor") mirror(function(){ plate("M-1.3 .1L-.7 .1L-.7 1.4L-1.3 1.2Z", m, { w:0.1 }); ball(-1, 0.1, 0.24, "#59636E"); });
     legs(a, d, slim ? 0.85 : big);
-    plate("M-.95 .7L.95 .7L.86 1.8L.66 2.3L-.66 2.3L-.86 1.8Z", slim ? "#34422F" : a, { w:0.14 });
+    plate("M-.95 .7L.95 .7L.86 1.8L.66 2.3L-.66 2.3L-.86 1.8Z", slim ? "#6E4A34" : a, { w:0.14 });
     plate("M-.74 2.04L.74 2.04L.72 2.34L-.72 2.34Z", d, { w:0.05 }); plate("M-.16 2L.16 2L.16 2.38L-.16 2.38Z", trim, { w:0.04 });
-    if(!slim){ plate("M-.07 1L.07 1L.05 1.7L0 1.84L-.05 1.7Z", trim, { w:0.03, line:0.02 }); mirror(function(){ plate("M-.14 1.3C-.4 1.12-.6 1.12-.7 1.18C-.6 1.4-.4 1.5-.14 1.48Z", trim, { w:0.03, line:0.02 }); }); }
+    if(!f && !slim) steed(0, 1.42, 0.36, trim); else if(!slim){ plate("M-.07 1L.07 1L.05 1.7L0 1.84L-.05 1.7Z", trim, { w:0.03, line:0.02 }); mirror(function(){ plate("M-.14 1.3C-.4 1.12-.6 1.12-.7 1.18C-.6 1.4-.4 1.5-.14 1.48Z", trim, { w:0.03, line:0.02 }); }); }
     if(kind === "oath" || kind === "varkesh") plate("M-.24 2.3L.24 2.3L.3 3.2L0 3.05L-.3 3.2Z", kind === "oath" ? "#D8CDB2" : "#8A2A20", { w:0.06 });
     var w = { shield:1, sgt:1, blade:1, assault:1, forge:1, seer:1, oath:1, raptor:1, sorc:1, varkesh:1 }[kind];
     // the arms: both to a gun, or one to a blade and one to whatever is in the other hand
@@ -2534,17 +2556,17 @@
     } else {
       tube("M1.35 1.3L1.3 2L.95 2.1", a, 0.4); tube("M-1.35 1.3L-1.25 2.1L-.5 2.15", a, 0.4);
       arms(kind, held); hand(0.95, 2.12, d); hand(-0.35, 2.2, d);
-      if(kind === "medic"){ plate("M-1.7 2.2L-1.05 2.2L-1.05 2.75L-1.7 2.75Z", "#C2362D", { w:0.05 }); ink("M-1.38 2.3L-1.38 2.65M-1.55 2.47L-1.2 2.47", "#FFFFFF", 0.09); }
+      if(kind === "medic"){ plate("M-1.72 2.18L-1.03 2.18L-1.03 2.77L-1.72 2.77Z", "#E8ECEA", { w:0.05 }); herb(-1.375, 2.49, 0.75); }
     }
     mirror(function(){
       if(slim){ plate("M-1.5 1.5C-1.55 1-1.3 .7-.95 .72L-.9 1.5Z", a, { w:0.1 }); return; }
       plate("M-1.92 1.62C-2.02 .86-1.55 .46-1.05 .56C-.7 .7-.74 1.36-1 1.72Z", a, { w:0.14 }); ink("M-1.9 1.6C-1.98 .9-1.54 .52-1.06 .61C-.78 .72-.8 1.32-1.02 1.68", trim, 0.1);
     });
-    if(!slim) plate("M-1.72 1.42C-1.76 1.12-1.6 .9-1.44 .84L-1.3 1.46Z", look.stripe, { w:0.04, line:0.03 });
+    if(!slim && !f) paint3(-1.44, 1.12, 0.46, look.stripe, 0.12); else if(!slim) plate("M-1.72 1.42C-1.76 1.12-1.6 .9-1.44 .84L-1.3 1.46Z", look.stripe, { w:0.04, line:0.03 });
     if(f) mirror(function(){ for(i = 0; i < 2; i++) plate("M-" + (1.8 - i * 0.4) + " " + (0.86 - i * 0.22) + "l-.16-.44l.36 .3Z", "#CDBF9C", { w:0.03 }); });
   }
   function hulking(kind){
-    var a = kind === "kan" ? "#8A4F2C" : coat(kind), d = mixed(a, "#05080E", 0.4), i;
+    var a = kind === "kan" ? "#8A4F2C" : coat(kind), d = mixed(a, "#05080E", kind === "ancient" ? 0.16 : 0.4), i;
     mirror(function(){ tube("M-.62 2L-.8 2.7", "#4C5761", 0.42); plate("M-1.2 2.6L-.32 2.6L-.24 " + FEET + "L-1.4 " + FEET + "Z", d, { w:0.14 }); for(i = 0; i < 2; i++) ink("M" + (-1.02 + i * 0.4) + " 3.15l0 .3", "rgba(0,0,0,.5)", 0.06); });
     plate("M-1.25 .6L1.25 .6L1.05 2.15L-1.05 2.15Z", d, { w:0.16 }); rivets([[-1, 0.85], [1, 0.85], [-0.9, 1.9], [0.9, 1.9]]);
     if(G.back) for(i = 0; i < 3; i++) dark("M-.6 " + (1.2 + i * 0.28) + "l1.2 0l0 .13l-1.2 0Z");
@@ -2655,7 +2677,7 @@
     wheel:{ f:"orrery", c:["#B8863A","#2A3358","#9FD8FF"], whole:0.72, sc:0.94, pu:0.2, py:0.38 }, royal:{ f:"orrery", c:["#E0B85A","#1E2348","#FFF0B8"], w:"starstaff", up:1, robe:1 },
     // those who came to help
     rifle:{ c:["#6B5A3E","#5A6242","#FFD98A"], w:"longgun" }, ox:{ c:["#7A5A3C","#6E4A34","#FFD98A"], w:"maulet", up:1, big:1 }, vow:{ c:["#B8482E","#2A2428","#FFB347"], w:"torchblade", up:1, robe:1 }, exile:{ c:["#4E7A78","#2A3E40","#7FEBFF"], w:"bow", up:1 },
-    savant:{ c:["#C99A3E","#34406E","#9FD8FF"], w:"starstaff", up:1 }, diver:{ c:["#C08A44","#34588C","#8FE8E0"], w:"gaff" , up:1 }, hound:{ c:["#6E6258","#34588C","#5CE07A"], whole:0.94, sc:1.15, pu:0.27, py:0.45 }, runner:{ c:["#2A2C34","#4A3440","#FF6A5A"], w:"knives", up:1 }, grower:{ c:["#8A6A3C","#4E6A3A","#C6E05A"], w:"crook", up:1 }
+    savant:{ c:["#C99A3E","#34406E","#9FD8FF"], w:"starstaff", up:1 }, diver:{ c:["#C08A44","#9E2F2C","#8FE8E0"], w:"gaff" , up:1 }, hound:{ c:["#6E6258","#9E2F2C","#5CE07A"], whole:0.94, sc:1.15, pu:0.27, py:0.45 }, runner:{ c:["#2A2C34","#4A3440","#FF6A5A"], w:"knives", up:1 }, grower:{ c:["#8A6A3C","#4E6A3A","#C6E05A"], w:"crook", up:1 }
   };
   function drip(x, y, n, col){ for(var i = 0; i < n; i++){ var L = 0.1 + HAND() * 0.3, X = x + (HAND() - 0.5) * 0.3; ink("M" + X + " " + y + "l.01 " + L, col, 0.03); ball(X, y + L, 0.035, col, { line:0, w:0.01 }); } }
   function weed(x, y, L, col, n){ for(var i = 0; i < (n || 3); i++){ var a = (HAND() - 0.5) * 0.5, X = x + (i - 1) * 0.09; tube("M" + X + " " + y + "C" + (X + a) + " " + (y + L * 0.3) + " " + (X - a) + " " + (y + L * 0.6) + " " + (X + a * 0.6) + " " + (y + L), i % 2 ? col : mixed(col, "#000000", 0.25), 0.055); } }
@@ -2729,7 +2751,7 @@
     else { G.save(); G.beginPath(); G.arc(0, 0.04, R - 0.05, 0, TAU); G.clip(); glow(0, 0.3, 0.8, g, 0.5); skull(0, 0.12, k === "fathom" ? 0.82 : 0.86, "#A8C0B0", g); for(i = 0; i < 6; i++){ G.strokeStyle = tint(g, 0.6); G.lineWidth = 0.015; G.beginPath(); G.arc(HAND() * 0.8 - 0.4, HAND() * 0.8 - 0.4, 0.02 + HAND() * 0.04, 0, TAU); G.stroke(); } G.restore(); }
     ink("M-.3-.24C-.22-.36-.1-.42 0-.43", "rgba(255,255,255,.65)", 0.05); if(k === "deckhand") ink("M.1-.46L.02-.1L.24 .02L.1 .3M.02-.1L-.24-.02", "rgba(230,255,250,.75)", 0.02); if(k === "lampman" || k === "fathom"){ [-0.2, 0.2].forEach(function(x){ ink("M" + x + " -.44L" + x + " .5", mixed(brass, "#000000", 0.2), 0.06); }); }
     if(k === "lampman"){ tube("M0-.9C0-1.6 .7-1.7 .75-1.15", brass, 0.09); plate("M.55-1.15L.95-1.15L1-.75L.5-.75Z", mixed(brass, "#000000", 0.2), { w:0.05 }); G.fillStyle = g; G.fillRect(0.6, -1.08, 0.3, 0.26); glow(0.75, -0.95, 1, g, 1); }
-    if(old){ grime(-0.9, -0.9, 1.8, 1.8, 16, "#1E6A5C"); barnacles([[0.62, -0.5, 0.09], [0.48, -0.66, 0.06], [-0.68, 0.46, 0.08], [-0.56, 0.6, 0.05]]); weed(-0.62, -0.5, 0.7, "#4E7A4A"); drip(0.2, 0.62, 2, "#8FE8E0"); } else { plate("M-.09-.96L.09-.96L.07-.6L-.07-.6Z", "#34588C", { w:0.04 }); }
+    if(old){ grime(-0.9, -0.9, 1.8, 1.8, 16, "#1E6A5C"); barnacles([[0.62, -0.5, 0.09], [0.48, -0.66, 0.06], [-0.68, 0.46, 0.08], [-0.56, 0.6, 0.05]]); weed(-0.62, -0.5, 0.7, "#4E7A4A"); drip(0.2, 0.62, 2, "#8FE8E0"); } else { plate("M-.09-.96L.09-.96L.07-.6L-.07-.6Z", "#9E2F2C", { w:0.04 }); }
   }
   function window_(k, c){
     var a = c[0], z = c[1], g = c[2], i, back = G.back;
@@ -2829,7 +2851,7 @@
     // the trunk
     var W = o.big ? 1.2 : 0.92;
     if(t === "drown"){
-      plate("M-" + W + " .8L" + W + " .8L.86 2L.8 2.4L-.8 2.4L-.86 2Z", z, { w:0.15 }); for(i = 0; i < 3; i++) ink("M-.8 " + (1.6 + i * 0.16) + "C-.3 " + (1.7 + i * 0.16) + " .3 " + (1.7 + i * 0.16) + " .8 " + (1.6 + i * 0.16), "rgba(0,0,0,.3)", 0.045); plate("M-1.35 .84C-1.2 .5 1.2 .5 1.35 .84C1.2 1.5 .6 1.64 0 1.64C-.6 1.64-1.2 1.5-1.35 .84Z", a, { w:0.14 }); for(i = -4; i <= 4; i++) ball(i * 0.27, 1.38 - Math.pow(Math.abs(i) / 4, 2) * 0.44, 0.06, "#E8D2A0", { w:0.02, line:0.02 }); seam("M-1 .9C-.5 1.2 .5 1.2 1 .9", 0.035); plate("M-.86 2.06L.86 2.06L.84 2.3L-.84 2.3Z", "#3A2C1E", { w:0.05 }); for(i = 0; i < 4; i++) plate("M" + (-0.76 + i * 0.4) + " 2.02l.3 0l0 .34l-.3 0Z", "#6A7178", { w:0.05, line:0.03 }); if(back){ mirror(function(){ plate("M-.66 .8C-.66 .56-.08 .56-.08 .8L-.08 2L-.66 2Z", mixed(a, "#000000", 0.15), { w:0.1 }); ink("M-.66 1.1L-.08 1.1M-.66 1.7L-.08 1.7", "#59636E", 0.06); }); hose("M-.36 .7C-.3 .3 .3 .3 .36 .7", "#2A3634", 0.12); } else { dial(0.42, 1.12, 0.17, "#F0E4C6", "#8A6420", 1, -0.6); hose("M-.6 .8C-.9 1.3-.5 1.8-.8 2.2", "#2A3634", 0.12); if(k === "diver"){ mark(-0.36, 1.12, 0.18, "#34588C"); } else { grime(-1.2, 0.7, 2.4, 1.6, 14, "#1E6A5C"); barnacles([[-0.8, 1.1, 0.08], [0.9, 1, 0.07]]); weed(0.8, 1.2, 0.9, "#4E7A4A"); } if(k === "ringer") for(i = 0; i < 3; i++) plate("M" + (-0.5 + i * 0.4) + " 2.36l.14 0c.02 .16 .1 .16 .12 .28l-.38 0c.02-.12 .1-.12 .12-.28Z", "#B88A44", { w:0.04, line:0.025 }); if(k === "fathom"){ skull(-0.5, 1.9, 0.34, "#A8C0B0", g); skull(0, 1.96, 0.38, "#A8C0B0", g); skull(0.5, 1.9, 0.34, "#A8C0B0", g); links(-1.1, 1.2, 1.1, 1.2, 0.5, "#C9A95A", 0.07); } }
+      plate("M-" + W + " .8L" + W + " .8L.86 2L.8 2.4L-.8 2.4L-.86 2Z", z, { w:0.15 }); for(i = 0; i < 3; i++) ink("M-.8 " + (1.6 + i * 0.16) + "C-.3 " + (1.7 + i * 0.16) + " .3 " + (1.7 + i * 0.16) + " .8 " + (1.6 + i * 0.16), "rgba(0,0,0,.3)", 0.045); plate("M-1.35 .84C-1.2 .5 1.2 .5 1.35 .84C1.2 1.5 .6 1.64 0 1.64C-.6 1.64-1.2 1.5-1.35 .84Z", a, { w:0.14 }); for(i = -4; i <= 4; i++) ball(i * 0.27, 1.38 - Math.pow(Math.abs(i) / 4, 2) * 0.44, 0.06, "#E8D2A0", { w:0.02, line:0.02 }); seam("M-1 .9C-.5 1.2 .5 1.2 1 .9", 0.035); plate("M-.86 2.06L.86 2.06L.84 2.3L-.84 2.3Z", "#3A2C1E", { w:0.05 }); for(i = 0; i < 4; i++) plate("M" + (-0.76 + i * 0.4) + " 2.02l.3 0l0 .34l-.3 0Z", "#6A7178", { w:0.05, line:0.03 }); if(back){ mirror(function(){ plate("M-.66 .8C-.66 .56-.08 .56-.08 .8L-.08 2L-.66 2Z", mixed(a, "#000000", 0.15), { w:0.1 }); ink("M-.66 1.1L-.08 1.1M-.66 1.7L-.08 1.7", "#59636E", 0.06); }); hose("M-.36 .7C-.3 .3 .3 .3 .36 .7", "#2A3634", 0.12); } else { dial(0.42, 1.12, 0.17, "#F0E4C6", "#8A6420", 1, -0.6); hose("M-.6 .8C-.9 1.3-.5 1.8-.8 2.2", "#2A3634", 0.12); if(k === "diver"){ mark(-0.36, 1.12, 0.18, "#9E2F2C"); } else { grime(-1.2, 0.7, 2.4, 1.6, 14, "#1E6A5C"); barnacles([[-0.8, 1.1, 0.08], [0.9, 1, 0.07]]); weed(0.8, 1.2, 0.9, "#4E7A4A"); } if(k === "ringer") for(i = 0; i < 3; i++) plate("M" + (-0.5 + i * 0.4) + " 2.36l.14 0c.02 .16 .1 .16 .12 .28l-.38 0c.02-.12 .1-.12 .12-.28Z", "#B88A44", { w:0.04, line:0.025 }); if(k === "fathom"){ skull(-0.5, 1.9, 0.34, "#A8C0B0", g); skull(0, 1.96, 0.38, "#A8C0B0", g); skull(0.5, 1.9, 0.34, "#A8C0B0", g); links(-1.1, 1.2, 1.1, 1.2, 0.5, "#C9A95A", 0.07); } }
     } else if(t === "glass"){
       if(k === "leadman"){ plate("M-1 .7L1 .7L.8 2.2L-.8 2.2Z", a, { w:0.15 }); if(!back){ [["M-.6 1L0 .9L0 1.5L-.5 1.6Z", "#C23A4A"], ["M0 .9L.6 1L.5 1.6L0 1.5Z", "#2F78C8"], ["M-.5 1.6L0 1.5L.5 1.6L0 2.1Z", "#E8C04A"]].forEach(function(p){ pane(p[0], p[1], 0.2); }); plate("M-.86 2.04L.86 2.04L.84 2.26L-.84 2.26Z", "#4A3626", { w:0.05 }); for(i = 0; i < 4; i++) tube("M" + (-0.6 + i * 0.36) + " 2.2l.04 .5", ["#C23A4A", "#2F78C8", "#35A88C", "#E8C04A"][i], 0.08); } }
       else { mirror(function(){ pane("M0 .7L-" + W + " .8L-.8 1.4L0 1.3Z", a, 0.12); pane("M0 1.3L-.8 1.4L-.66 2.3L0 2.4Z", z, 0.12); pane("M-" + W + " .8L-.8 1.4L-.5 1.36L-.4 .76Z", mixed(a, "#FFFFFF", 0.25), 0.12); }); lead("M0 .7L0 2.4M-.8 1.4L0 1.3L.8 1.4M-.66 2.3L-.3 1.36M.66 2.3L.3 1.36", 0.055); ball(0, 1.32, 0.2, "#59636E", { w:0.05 }); ball(0, 1.32, 0.13, g, { line:0, hi:0.9 }); glow(0, 1.32, 0.9, g, 0.6); if(k === "king" && !back) links(-0.9, 0.9, 0.9, 0.9, 0.34, TRIM, 0.06); }
@@ -2880,7 +2902,7 @@
   function tall(kind){ var k = KINDS[kind]; return k.tall ? k.tall : k.boss ? 1.36 : k.big || kind === "iron" ? 1.18 : kind === "snik" ? 0.8 : kind === "skitter" || kind === "mite" ? 0.72 : 1; }
   // drawn half as big again as it is shown, so that zooming in stays sharp; w and h are what it is on the board, and it stands at w/2, h - foot
   function mini(kind, look, T, back, pose){
-    look = look || { stripe:TRIM, lens:"#5CE07A" };
+    look = look || { stripe:RED, lens:"#5CE07A" };
     var key = kind + (pose || "") + (back ? "<" : ">") + T + look.stripe + look.lens + !!look.scar;
     if(MINIS[key]) return MINIS[key];
     var U = T * 0.245 * tall(kind), k = Math.min(dpr() * 1.35, 3.6), w = U * 6.2, h = U * 6.1, foot = U * 0.35, px = Math.ceil(Math.max(w, h) * k), f = KINDS[kind].f || "p";
@@ -3881,7 +3903,7 @@
   function back(){ view = stack.pop() || null; render(); }
   var stack = [];
   function pic(px, who, dead){ var cv = document.createElement("canvas"); portrait(cv, px, who, dead); return cv; }
-  function kindPic(px, k){ return pic(px, { kind:k, id:-1, rank:0, look:{ stripe:TRIM, lens:"#5CE07A" } }); }
+  function kindPic(px, k){ return pic(px, { kind:k, id:-1, rank:0, look:{ stripe:RED, lens:"#5CE07A" } }); }
   function tag(t, k){ return ' <span class="tag"' + (k ? ' data-k="' + k + '"' : "") + ">" + t + "</span>"; }
   function plural(n, w){ return n + " " + w + (n === 1 ? "" : "s"); }
 
@@ -3988,7 +4010,7 @@
   }
 
   function renderCompany(sc){
-    var r = h("div", { "class":"panel" }, "<h3>The company · " + camp.roster.length + " of " + BARRACKS + "</h3>");
+    var r = h("div", { "class":"panel" }, "<h3>The White Riders · " + camp.roster.length + " of " + BARRACKS + "</h3>");
     camp.roster.forEach(function(s){ r.appendChild(soldierRow(s)); });
     sc.appendChild(r);
     if(camp.stock.length) sc.appendChild(h("div", { "class":"panel" }, "<h3>In the armoury</h3><p>" + camp.stock.map(function(g){ return GEAR[g].name; }).join(", ") + '</p><p class="dim">Open anybody\'s card to hand it out.</p>'));
@@ -4035,12 +4057,12 @@
       p.appendChild(g); sc.appendChild(p);
     }
     var kinds = Object.keys(KINDS);
-    grid("The company", kinds.filter(function(k){ return KINDS[k].abil; }), function(){ return true; });
+    grid("The White Riders", kinds.filter(function(k){ return KINDS[k].abil; }), function(){ return true; });
     Object.keys(FACTIONS).forEach(function(f){ grid(FACTIONS[f].name, kinds.filter(function(k){ return KINDS[k].f === f; }), function(k){ return camp.seen[k]; }); });
   }
 
   /* ---- skirmish ---- */
-  function armyName(f){ return f === "company" ? "The company" : FACTIONS[f].name; }
+  function armyName(f){ return f === "company" ? "The White Riders" : FACTIONS[f].name; }
   function armyFace(f){ return f === "company" ? "sgt" : ACTS.filter(function(a){ return a.f === f; })[0].boss; }
   function skirm(){
     var k = camp.skirm;
@@ -4113,7 +4135,7 @@
   function renderLore(sc, k){
     var K = KINDS[k], rw = WEAPONS[K.ranged], mw = WEAPONS[K.melee], t = traitsOf(K);
     var top = h("div", { "class":"card" }); top.appendChild(kindPic(116, k));
-    top.appendChild(h("div", { "class":"cbody" }, '<div class="cname">' + K.name + "</div><small>" + (K.f ? FACTIONS[K.f].name : "The company") + '</small><div class="trait">' + K.about + "</div>")); sc.appendChild(top);
+    top.appendChild(h("div", { "class":"cbody" }, '<div class="cname">' + K.name + "</div><small>" + (K.f ? FACTIONS[K.f].name : "The White Riders") + '</small><div class="trait">' + K.about + "</div>")); sc.appendChild(top);
     sc.appendChild(h("div", { "class":"panel" }, "<h3>Profile</h3>" + statsHtml({ kind:k, maxW:K.W }, K, mw.A) + (rw ? gunHtml(rw, rw.A, rw.range) : "") + gunHtml(mw, mw.A) + (t.length ? '<p class="dim" style="margin-top:8px">' + t.join(" ") + "</p>" : "")));
     if(K.abil) sc.appendChild(h("div", { "class":"panel" }, "<h3>" + ABIL[K.abil].name + "</h3><p>" + ABIL[K.abil].how + "</p>"));
     sc.appendChild(button("btn quiet", "Back", back));
@@ -4203,7 +4225,7 @@ cam.w = 0; wide = false; fingers = {}; facing = {}; goal = null;
     bar.innerHTML = "";
     if(who){
       var k = KINDS[who.kind], s = who.sid !== undefined && find_(who.sid), w = weapon(who, "ranged"), inv = stat(who, "inv") || 7, st = [];
-      bar.appendChild(pic(44, s || { kind:who.kind, id:0, rank:0, look:who.look || { stripe:TRIM, lens:"#5CE07A" } }));
+      bar.appendChild(pic(44, s || { kind:who.kind, id:0, rank:0, look:who.look || { stripe:RED, lens:"#5CE07A" } }));
       if(who.pinned) st.push("pinned"); if(who.held) st.push("in stasis"); if(who.mark === b.round) st.push("marked"); if(who.hate === b.round) st.push("roused"); if(who.side === "p" && steady(b, who)) st.push("steadied");
       bar.appendChild(h("div", {}, '<div class="nm">' + (who.side === "p" && who.name || k.name) + (st.length ? tag(st.join(", "), "rank") : "") + "</div><small>" + (note && who !== peek ? '<span class="say">' + note + "</span>" :
         "W " + who.w + "/" + who.maxW + " · M" + moveOf(b, who) + " · T" + k.T + " · Sv " + (k.Sv > 6 ? "–" : k.Sv + "+") + (inv < 7 ? " · ward " + inv + "+" : "") + " · " + (w || weapon(who, "melee")).name) + "</small>"));
@@ -4277,6 +4299,7 @@ cam.w = 0; wide = false; fingers = {}; facing = {}; goal = null;
   if(!camp.six){ camp.six = 1; if(camp.act === 4){ camp.step = 0; camp.offers = null; if(camp.battle){ camp.battle = null; } delete camp.seen.act4; } save(); }
   if(!camp.ten){ camp.ten = 1; if(camp.act >= 6){ camp.act = 6; camp.step = 0; camp.offers = null; camp.battle = null; delete camp.seen.act6; } save(); }
   b = camp.battle || null;
+  if(!camp.white){ camp.white = 1; repaint(camp); save(); }
   // a battle left half way on the old, smaller field cannot be finished on this one: fight it again
   if(b && b.cols !== COLS){ b = null; save(); }
   if(b && b.captive) b.captive = b.units.filter(function(u){ return u.id === "cap"; })[0];
